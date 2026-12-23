@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import ActionButton from "./ActionButton.js";
 import OrderStatusPill from "./OrderStatusPill.js";
@@ -9,7 +9,9 @@ export interface OrderRow {
   id: string;
   /** Small line under the number: date, store… */
   detail: string;
-  status: OrderStatusKey;
+  status?: OrderStatusKey;
+  /** Shown instead of the order status, e.g. a payment status. */
+  badge?: ReactNode;
   amount: string;
 }
 
@@ -41,7 +43,7 @@ export default function OrderRows({ orders, onSelect, className = "" }: OrderRow
               <span className="truncate text-[12px] text-zinc-400">{o.detail}</span>
             </span>
             <span className="flex shrink-0 flex-col items-end gap-0.5">
-              <OrderStatusPill status={o.status} />
+              {o.status ? <OrderStatusPill status={o.status} /> : o.badge}
               <span className="text-[13px] font-semibold text-zinc-100">{o.amount}</span>
             </span>
             <ChevronRight size={16} aria-hidden className="shrink-0 text-zinc-500" />
