@@ -1,4 +1,5 @@
 import type { OrderStatusKey } from "../constants/orderStatusConfig.js";
+import { demoDate } from "./demoDates.js";
 
 export type NotificationReason =
   | "supplier_rejected"
@@ -29,22 +30,25 @@ export interface Notification {
   role: NotificationRole;
 }
 
-export const mockNotifications: Notification[] = [
-  { id: "a1", orderId: "#0046", reason: "supplier_rejected", title: "Supplier Rejected",    description: "Rejected by: Supplier A — reason: capacity full",     date: "2025-05-13", status: "open",        isNew: true,  role: "admin"  },
-  { id: "a2", orderId: "#0042", reason: "no_supplier",       title: "No Supplier Found",   description: "No match found in Tel Aviv area for FDM/PLA",          date: "2025-05-12", status: "open",        isNew: true,  role: "admin"  },
+// Dates are literals around DEMO_TODAY (demoDates.ts), moved to the present below.
+const rawNotifications: Notification[] = [
+  { id: "a1", orderId: "#0046", reason: "supplier_rejected", title: "Supplier Rejected",    description: "Rejected by: Supplier A — reason: capacity full",     date: "2025-05-14", status: "open",        isNew: true,  role: "admin"  },
+  { id: "a2", orderId: "#0042", reason: "no_supplier",       title: "No Supplier Found",   description: "No match found in Tel Aviv area for FDM/PLA",          date: "2025-05-14", status: "open",        isNew: true,  role: "admin"  },
   { id: "a3", orderId: "#0032", reason: "missing_data",      title: "Missing Data",        description: "Missing: print file for product SoldierXPT",           date: "2025-05-11", status: "in_progress", isNew: false, role: "admin"  },
-  { id: "a4", orderId: "#0040", reason: "shipping_issue",    title: "Shipping Delay",      description: "Package stuck at courier for 3 days",                  date: "2025-05-10", status: "open",        isNew: true,  role: "admin"  },
+  { id: "a4", orderId: "#0040", reason: "shipping_issue",    title: "Shipping Delay",      description: "Package stuck at courier for 3 days",                  date: "2025-05-14", status: "open",        isNew: true,  role: "admin"  },
   { id: "a5", orderId: "#0034", reason: "production_delay",  title: "Production Delay",    description: "Supplier reported 2-day delay on order #0034",         date: "2025-05-09", status: "resolved",    isNew: false, role: "admin"  },
   { id: "a6", orderId: "#0041", reason: "supplier_rejected", title: "Supplier Rejected",   description: "Your order was rejected by PrintLab Berlin",           date: "2025-05-13", status: "open",        isNew: true,  role: "seller" },
   { id: "a7", orderId: "#0038", reason: "shipping_issue",    title: "Shipping Delay",      description: "Your package has been delayed at the courier",         date: "2025-05-10", status: "open",        isNew: true,  role: "seller" },
   { id: "a8", orderId: "#0036", reason: "dispute_opened",    title: "Dispute Opened",      description: "A dispute has been opened on order #0036",             date: "2025-05-08", status: "in_progress", isNew: false, role: "seller" },
   { id: "a9", orderId: "#0035", reason: "order_delivered",   title: "Order Delivered",     description: "Order #0035 has been delivered successfully",          date: "2025-05-07", status: "resolved",    isNew: false, role: "seller" },
   { id: "s1", orderId: "#0041", reason: "new_order",         title: "New Order Proposed",  description: "A new print order has been assigned to you",           date: "2025-05-13", status: "open",        isNew: true,  role: "supplier" },
-  { id: "s2", orderId: "#0043", reason: "deadline_soon",     title: "Deadline Approaching", description: "Order #0043 must be shipped by tomorrow",             date: "2025-05-12", status: "open",        isNew: true,  role: "supplier" },
+  { id: "s2", orderId: "#0043", reason: "deadline_soon",     title: "Deadline Approaching", description: "Order #0043 must be shipped by tomorrow",             date: "2025-05-14", status: "open",        isNew: true,  role: "supplier" },
   { id: "s3", orderId: "#0038", reason: "dispute_opened",    title: "Dispute Opened",      description: "A dispute has been opened on order #0038",             date: "2025-05-10", status: "in_progress", isNew: false, role: "supplier" },
   { id: "s4", orderId: "#0033", reason: "payment_received",  title: "Payment Received",    description: "Payment of $14.00 received for order #0033",           date: "2025-05-08", status: "resolved",    isNew: false, role: "supplier" },
-  { id: "s5", orderId: "#0046", reason: "order_cancelled",   title: "Order Cancelled",     description: "Order #0046 has been cancelled by the platform",       date: "2025-05-07", status: "resolved",    isNew: false, role: "supplier" },
+  { id: "s5", orderId: "#0046", reason: "order_cancelled",   title: "Order Cancelled",     description: "Order #0046 has been cancelled by the platform",       date: "2025-05-14", status: "resolved",    isNew: false, role: "supplier" },
 ];
+
+export const mockNotifications: Notification[] = rawNotifications.map((n) => ({ ...n, date: demoDate(n.date) }));
 
 export function getNotificationsByRole(role: NotificationRole): Notification[] {
   return mockNotifications.filter((a) => a.role === role);

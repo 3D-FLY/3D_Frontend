@@ -11,7 +11,7 @@ import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/c
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
-import { type SupplierPayment } from "./mockSupplier.js";
+import { getSupplierEarningsByMonth, type SupplierPayment } from "./mockSupplier.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { CURRENT_SUPPLIER_ID } from "../../../data/currentUser.js";
 
@@ -50,38 +50,7 @@ const mockSupplierPayments: SupplierPayment[] = [...supplierOrders]
     status: o.status === "delivered" ? "paid" : "pending",
   }));
 
-function monthKey(iso: string) {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-const FALLBACK_EARNINGS = [320, 410, 380, 520, 470, 610, 540, 680];
-
-const mockSupplierRevenue = (() => {
-  const byMonth = new Map<string, { month: string; earnings: number }>();
-
-  for (let i = 7; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const label = d.toLocaleDateString("en-US", { month: "short" });
-    byMonth.set(key, { month: label, earnings: 0 });
-  }
-
-  for (const o of supplierOrders) {
-    const key = monthKey(o.createdAt);
-    if (byMonth.has(key)) {
-      byMonth.get(key)!.earnings += o.supplierCost * o.quantity;
-    }
-  }
-
-  let i = 0;
-  for (const point of byMonth.values()) {
-    if (point.earnings === 0) point.earnings = FALLBACK_EARNINGS[i] ?? 300;
-    i += 1;
-  }
-
-  return Array.from(byMonth.values());
-})();
+const earningsByMonth = getSupplierEarningsByMonth(8);
 
 function PaymentStatusBadge({ status }: { status: SupplierPayment["status"] }) {
   if (status === "paid") {
@@ -131,7 +100,7 @@ export default function SupplierPayments() {
           {/* ── Revenue chart ─────────────────────────────────────────────── */}
           <DashboardCard index={0} title="EARNINGS OVER TIME" autoHeight>
             <ResponsiveContainer width="100%" height={260}>
-              <LineChart data={mockSupplierRevenue} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <LineChart data={earningsByMonth} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis dataKey="month" tick={{ fill: "#71717a", fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis

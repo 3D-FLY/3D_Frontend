@@ -2,6 +2,7 @@ import { mockSuppliers } from "../../../data/mockSuppliers.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { CURRENT_SUPPLIER_ID } from "../../../data/currentUser.js";
+import { isSameMonth } from "../../../features/dashboard/monthStats.js";
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 
 export interface SupplierOrder {
@@ -56,6 +57,20 @@ export function getSupplierOrders(supplierId = CURRENT_SUPPLIER_ID): SupplierOrd
         modelFileName: product?.modelFileName ?? "",
       };
     });
+}
+
+/** Earnings per month, oldest first, ending with the current month. Pending and cancelled orders don't count. */
+export function getSupplierEarningsByMonth(months: number, orders = getSupplierOrders()): { month: string; earnings: number }[] {
+  const now = new Date();
+  return Array.from({ length: months }, (_, i) => {
+    const ref = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1);
+    return {
+      month: ref.toLocaleDateString("en-US", { month: "short" }),
+      earnings: orders
+        .filter((o) => isSameMonth(o.date, ref) && o.status !== "pending" && o.status !== "cancelled")
+        .reduce((sum, o) => sum + o.payment, 0),
+    };
+  });
 }
 
 export interface SupplierCapabilities {

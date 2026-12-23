@@ -12,7 +12,7 @@ import NotificationRowsMobile from "../../../features/dashboard/components/Notif
 import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
 import NewOrdersMobile from "./NewOrdersMobile.js";
 import RejectModal from "./RejectModal.js";
-import { getSupplierOrders, type SupplierOrder } from "./mockSupplier.js";
+import { getSupplierEarningsByMonth, getSupplierOrders, type SupplierOrder } from "./mockSupplier.js";
 import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { updateOrderStatus } from "../../../data/mockOrders.js";
@@ -61,12 +61,7 @@ export default function SupplierHome() {
     () => orders.filter((o) => o.status === "accepted" || o.status === "in_production"),
     [orders],
   );
-  const revenueThisMonth = useMemo(
-    () => orders.filter((o) => o.status !== "cancelled" && o.status !== "pending").reduce((s, o) => s + o.payment, 0),
-    [orders],
-  );
-
-  // Mobile figures are filtered by the real calendar month.
+  // Filtered by the real calendar month.
   const monthFigures = useMemo(() => {
     const now = new Date();
     const stats = (ref: Date) => {
@@ -89,14 +84,7 @@ export default function SupplierHome() {
   const openNotifications = getNotificationsByRole("supplier").filter((n) => n.status !== "resolved");
   const supplierNotifications = getNotificationsByRole("supplier").slice(0, 5);
 
-  const revenueChartData = [
-    { month: "Jan", revenue: 320 },
-    { month: "Feb", revenue: 410 },
-    { month: "Mar", revenue: 380 },
-    { month: "Apr", revenue: 520 },
-    { month: "May", revenue: 610 },
-    { month: "Jun", revenue: revenueThisMonth },
-  ];
+  const revenueChartData = getSupplierEarningsByMonth(6, orders);
 
   // The number always equals the list the tile opens.
   const statusTile = (status: OrderStatusKey, index: number) => (
@@ -157,7 +145,7 @@ export default function SupplierHome() {
             {statusTile("in_production", 1)}
             <StatusBadge
               index={2}
-              count={`$${revenueThisMonth.toFixed(0)}`}
+              count={`$${monthFigures.current.revenue.toFixed(0)}`}
               label="This Month"
               accentColor="green"
               onClick={() => navigate("/dashboard/supplier/revenue")}
@@ -357,7 +345,7 @@ export default function SupplierHome() {
                   />
                   <Line
                     type="monotone"
-                    dataKey="revenue"
+                    dataKey="earnings"
                     stroke="#5ac422"
                     strokeWidth={2}
                     dot={false}

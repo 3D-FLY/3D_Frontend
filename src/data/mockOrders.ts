@@ -1,4 +1,5 @@
 import type { OrderStatusKey } from "../constants/orderStatusConfig.js";
+import { demoDate } from "./demoDates.js";
 
 export interface ShippingAddress {
   street: string;
@@ -96,7 +97,18 @@ const CANCELLED_TIMELINE = (d1: string): TimelineStep[] => [
   { step: "DONE",        date: null, done: false },
 ];
 
-export const mockOrders: Order[] = [
+/** An older completed order: printed the next day, shipped after two, delivered after four. */
+function pastOrder(order: Omit<Order, "status" | "timeline">): Order {
+  const after = (hours: number) => new Date(Date.parse(order.createdAt) + hours * 3_600_000).toISOString();
+  return {
+    ...order,
+    status: "delivered",
+    timeline: DONE_TIMELINE(order.createdAt, after(0.25), after(24), after(48), after(96)),
+  };
+}
+
+// Dates below are literals around DEMO_TODAY; mockOrders holds them moved to the present.
+const rawOrders: Order[] = [
   {
     id: "#0041", productId: "SEL-001-PRD-001", sellerId: "SEL-001", supplierId: "SUP-001",
     platform: "shopify", material: "PLA", color: "#222222", colorName: "Black", quantity: 2,
@@ -207,7 +219,7 @@ export const mockOrders: Order[] = [
     shippingAddress: { street: "77 Prenzlauer Allee", city: "Berlin", country: "Germany" },
     status: "shipped", createdAt: "2025-05-14T08:00:00Z",
     sellerPrice: 28, supplierCost: 10, platformFee: 2.8,
-    timeline: SHIPPED_TIMELINE("2025-05-14 08:00", "2025-05-14 08:15", "2025-05-14 20:00", "2025-05-15 09:00"),
+    timeline: SHIPPED_TIMELINE("2025-05-14 08:00", "2025-05-14 08:15", "2025-05-14 10:00", "2025-05-14 12:30"),
   },
   {
     id: "#0044", productId: "SEL-003-PRD-002", sellerId: "SEL-003", supplierId: "SUP-004",
@@ -225,7 +237,157 @@ export const mockOrders: Order[] = [
     sellerPrice: 22, supplierCost: 8, platformFee: 0,
     timeline: CANCELLED_TIMELINE("2025-05-04 09:00"),
   },
+  // ─── History: completed orders of earlier months ───
+  pastOrder({
+    id: "#0031", productId: "SEL-001-PRD-001", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "PLA", color: "#facc15", colorName: "Yellow", quantity: 2,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-04-15T10:20:00Z",
+    sellerPrice: 22, supplierCost: 8, platformFee: 4.4,
+  }),
+  pastOrder({
+    id: "#0030", productId: "SEL-001-PRD-004", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "amazon", material: "ABS", color: "#6b7280", colorName: "Gray", quantity: 1,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-04-10T08:45:00Z",
+    sellerPrice: 35, supplierCost: 14, platformFee: 3.5,
+  }),
+  pastOrder({
+    id: "#0029", productId: "SEL-001-PRD-003", sellerId: "SEL-001", supplierId: "SUP-003",
+    platform: "etsy", material: "PETG", color: "#3b82f6", colorName: "Blue", quantity: 2,
+    shippingAddress: { street: "5 HaYarkon Street", city: "Tel Aviv", country: "Israel" },
+    createdAt: "2025-04-06T12:10:00Z",
+    sellerPrice: 18, supplierCost: 6, platformFee: 3.6,
+  }),
+  pastOrder({
+    id: "#0028", productId: "SEL-003-PRD-002", sellerId: "SEL-003", supplierId: "SUP-004",
+    platform: "amazon", material: "ABS", color: "#6b7280", colorName: "Gray", quantity: 1,
+    shippingAddress: { street: "10 Oxford Street", city: "London", country: "UK" },
+    createdAt: "2025-04-01T09:30:00Z",
+    sellerPrice: 28, supplierCost: 10, platformFee: 2.8,
+  }),
+  pastOrder({
+    id: "#0027", productId: "SEL-001-PRD-006", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "PETG", color: "#f97316", colorName: "Orange", quantity: 2,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-03-26T11:00:00Z",
+    sellerPrice: 45, supplierCost: 18, platformFee: 9.0,
+  }),
+  pastOrder({
+    id: "#0026", productId: "SEL-001-PRD-001", sellerId: "SEL-001", supplierId: "SUP-002",
+    platform: "woocommerce", material: "ABS", color: "#3b82f6", colorName: "Blue", quantity: 1,
+    shippingAddress: { street: "88 Wall Street", city: "New York", country: "USA" },
+    createdAt: "2025-03-19T14:05:00Z",
+    sellerPrice: 22, supplierCost: 8, platformFee: 2.2,
+  }),
+  pastOrder({
+    id: "#0025", productId: "SEL-002-PRD-001", sellerId: "SEL-002", supplierId: "SUP-005",
+    platform: "etsy", material: "PLA", color: "#facc15", colorName: "Yellow", quantity: 1,
+    shippingAddress: { street: "2-1 Shibuya", city: "Tokyo", country: "Japan" },
+    createdAt: "2025-03-12T07:50:00Z",
+    sellerPrice: 22, supplierCost: 8, platformFee: 2.2,
+  }),
+  pastOrder({
+    id: "#0024", productId: "SEL-001-PRD-005", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "ebay", material: "TPU", color: "#6b7280", colorName: "Gray", quantity: 3,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-03-05T10:15:00Z",
+    sellerPrice: 30, supplierCost: 12, platformFee: 9.0,
+  }),
+  pastOrder({
+    id: "#0023", productId: "SEL-001-PRD-002", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "PETG", color: "#ffffff", colorName: "White", quantity: 2,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-02-25T09:40:00Z",
+    sellerPrice: 28, supplierCost: 10, platformFee: 5.6,
+  }),
+  pastOrder({
+    id: "#0022", productId: "SEL-001-PRD-003", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "wix", material: "PLA", color: "#ef4444", colorName: "Red", quantity: 3,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-02-16T13:25:00Z",
+    sellerPrice: 18, supplierCost: 6, platformFee: 5.4,
+  }),
+  pastOrder({
+    id: "#0021", productId: "SEL-003-PRD-004", sellerId: "SEL-003", supplierId: "SUP-001",
+    platform: "amazon", material: "ABS", color: "#ffffff", colorName: "White", quantity: 1,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-02-08T08:30:00Z",
+    sellerPrice: 35, supplierCost: 14, platformFee: 3.5,
+  }),
+  pastOrder({
+    id: "#0020", productId: "SEL-001-PRD-004", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "ABS", color: "#6b7280", colorName: "Gray", quantity: 2,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-01-29T10:00:00Z",
+    sellerPrice: 35, supplierCost: 14, platformFee: 7.0,
+  }),
+  pastOrder({
+    id: "#0019", productId: "SEL-001-PRD-001", sellerId: "SEL-001", supplierId: "SUP-003",
+    platform: "etsy", material: "PLA", color: "#facc15", colorName: "Yellow", quantity: 1,
+    shippingAddress: { street: "5 HaYarkon Street", city: "Tel Aviv", country: "Israel" },
+    createdAt: "2025-01-18T11:45:00Z",
+    sellerPrice: 22, supplierCost: 8, platformFee: 2.2,
+  }),
+  pastOrder({
+    id: "#0018", productId: "SEL-001-PRD-002", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "amazon", material: "ABS", color: "#6b7280", colorName: "Gray", quantity: 3,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2025-01-07T09:10:00Z",
+    sellerPrice: 28, supplierCost: 10, platformFee: 8.4,
+  }),
+  pastOrder({
+    id: "#0017", productId: "SEL-001-PRD-006", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "PLA", color: "#facc15", colorName: "Gold", quantity: 1,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2024-12-27T12:30:00Z",
+    sellerPrice: 45, supplierCost: 18, platformFee: 4.5,
+  }),
+  pastOrder({
+    id: "#0016", productId: "SEL-001-PRD-001", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "ebay", material: "PLA", color: "#facc15", colorName: "Yellow", quantity: 3,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2024-12-15T10:50:00Z",
+    sellerPrice: 22, supplierCost: 8, platformFee: 6.6,
+  }),
+  pastOrder({
+    id: "#0015", productId: "SEL-002-PRD-003", sellerId: "SEL-002", supplierId: "SUP-001",
+    platform: "wix", material: "PLA", color: "#5ac422", colorName: "Green", quantity: 2,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2024-12-04T08:15:00Z",
+    sellerPrice: 18, supplierCost: 6, platformFee: 3.6,
+  }),
+  pastOrder({
+    id: "#0014", productId: "SEL-001-PRD-005", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "PLA", color: "#3b82f6", colorName: "Blue", quantity: 2,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2024-11-22T09:20:00Z",
+    sellerPrice: 30, supplierCost: 12, platformFee: 6.0,
+  }),
+  pastOrder({
+    id: "#0013", productId: "SEL-001-PRD-003", sellerId: "SEL-001", supplierId: "SUP-002",
+    platform: "woocommerce", material: "PLA", color: "#ef4444", colorName: "Red", quantity: 1,
+    shippingAddress: { street: "88 Wall Street", city: "New York", country: "USA" },
+    createdAt: "2024-11-09T13:00:00Z",
+    sellerPrice: 18, supplierCost: 6, platformFee: 1.8,
+  }),
+  pastOrder({
+    id: "#0012", productId: "SEL-001-PRD-004", sellerId: "SEL-001", supplierId: "SUP-001",
+    platform: "shopify", material: "ABS", color: "#6b7280", colorName: "Gray", quantity: 1,
+    shippingAddress: { street: "14 Alexanderplatz", city: "Berlin", country: "Germany" },
+    createdAt: "2024-10-28T10:40:00Z",
+    sellerPrice: 35, supplierCost: 14, platformFee: 3.5,
+  }),
 ];
+
+/** Newest first. */
+export const mockOrders: Order[] = rawOrders
+  .map((o) => ({
+    ...o,
+    createdAt: demoDate(o.createdAt),
+    timeline: o.timeline.map((t) => ({ ...t, date: t.date && demoDate(t.date) })),
+  }))
+  .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
 
 export function getOrdersByProductId(productId: string): Order[] {
   return mockOrders.filter((o) => o.productId === productId);

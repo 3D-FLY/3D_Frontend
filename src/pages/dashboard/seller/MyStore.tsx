@@ -7,6 +7,7 @@ import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import { roundMoney } from "../../../features/dashboard/money.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
@@ -245,7 +246,7 @@ export default function MyStore() {
               },
               {
                 label: "Revenues",
-                value: `$${revenueThisMonth.toLocaleString()}`,
+                value: roundMoney(revenueThisMonth),
                 trend: `${pctChange(revenueThisMonth, revenueLastMonth)} from last month`,
                 trendUp: revenueThisMonth > revenueLastMonth,
                 to: "/dashboard/seller/billing",

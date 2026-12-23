@@ -11,6 +11,7 @@ import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?ur
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import { money, roundMoney } from "../../../features/dashboard/money.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
@@ -85,13 +86,12 @@ interface Invoice {
   status: InvoiceStatus;
 }
 
-const mockInvoices: Invoice[] = [
-  { id: "INV-006", date: "2025-06-01", amount: "$49.00", status: "paid" },
-  { id: "INV-005", date: "2025-05-01", amount: "$49.00", status: "paid" },
-  { id: "INV-004", date: "2025-04-01", amount: "$49.00", status: "paid" },
-  { id: "INV-003", date: "2025-03-01", amount: "$29.00", status: "paid" },
-  { id: "INV-002", date: "2025-02-01", amount: "$29.00", status: "paid" },
-];
+/** One invoice on the 1st of each of the last five months, newest first. */
+const mockInvoices: Invoice[] = ["$49.00", "$49.00", "$49.00", "$29.00", "$29.00"].map((amount, i) => {
+  const today = new Date();
+  const first = new Date(Date.UTC(today.getFullYear(), today.getMonth() - i, 1));
+  return { id: `INV-00${6 - i}`, date: first.toISOString().slice(0, 10), amount, status: "paid" };
+});
 
 const PLAN_FEATURES = [
   "Up to 500 orders/month",
@@ -109,10 +109,16 @@ const ordersThisMonth = sellerOrders.filter((o) => {
 const paymentsThisMonth = ordersThisMonth.reduce((s, o) => s + o.sellerPrice * o.quantity, 0);
 const profitsThisMonth = ordersThisMonth.reduce((s, o) => s + (o.sellerPrice - o.supplierCost) * o.quantity, 0);
 
+const summaryFigures = [
+  { label: "Orders", value: ordersThisMonth.length },
+  { label: "Total Payments", value: roundMoney(paymentsThisMonth) },
+  { label: "Profits", value: roundMoney(profitsThisMonth) },
+];
+
 const primaryStatCards = [
   { value: String(ordersThisMonth.length),         label: "Orders",         color: "#ffffff"  },
-  { value: `$${paymentsThisMonth.toLocaleString()}`, label: "Total Payments", color: "#5ac422"  },
-  { value: `$${profitsThisMonth.toLocaleString()}`,  label: "Profits",        color: "#22a8c4"  },
+  { value: money(paymentsThisMonth), label: "Total Payments", color: "#5ac422"  },
+  { value: money(profitsThisMonth),  label: "Profits",        color: "#22a8c4"  },
 ];
 
 function ProductTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
@@ -160,7 +166,7 @@ export default function BillingPage() {
         <DashboardPage header={<DashboardPageTitle>BILLING</DashboardPageTitle>}>
 
           {/* ── Section 1a — Primary stats ──────────────────────────────── */}
-          <SummaryCard className="md:hidden" figures={primaryStatCards.map(({ label, value }) => ({ label, value }))} />
+          <SummaryCard className="md:hidden" figures={summaryFigures} />
           <div className="hidden min-h-[150px] w-full grid-cols-3 gap-6 md:grid">
             {primaryStatCards.map((card) => (
               <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />

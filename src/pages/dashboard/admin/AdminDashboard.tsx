@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import { roundMoney } from "../../../features/dashboard/money.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
@@ -105,7 +106,7 @@ export default function AdminDashboard() {
             },
             {
               label: "Commissions",
-              value: `$${thisMonth.fees.toLocaleString()}`,
+              value: roundMoney(thisMonth.fees),
               trend: `${pctChange(thisMonth.fees, lastMonth.fees)} from last month`,
               trendUp: thisMonth.fees > lastMonth.fees,
               to: "/dashboard/admin/payments",

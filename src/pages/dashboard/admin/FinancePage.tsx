@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import { money, roundMoney } from "../../../features/dashboard/money.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
@@ -111,16 +112,6 @@ const initialPayouts: Payout[] = mockSuppliers
 const totalRevenue = mockOrders.reduce((s, o) => s + o.sellerPrice * o.quantity, 0);
 const totalCommissions = mockOrders.reduce((s, o) => s + o.platformFee, 0);
 const totalPayouts = mockOrders.reduce((s, o) => s + o.supplierCost * o.quantity, 0);
-
-/** Exact amount, always with cents. */
-function money(n: number): string {
-  return `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-/** Whole dollars, for the narrow mobile summary. */
-function roundMoney(n: number): string {
-  return `$${Math.round(n).toLocaleString("en-US")}`;
-}
 
 const summaryFigures = [
   { label: "Revenue", value: roundMoney(totalRevenue) },
