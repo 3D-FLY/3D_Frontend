@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile homes: uniform skeleton (working draft)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*
+  Tokens from DESIGN.md (draft):
+  surface-page #222222 | surface-glass rgba(149,149,149,0.10) | surface-bar #222222 | border-hairline rgba(255,255,255,0.10)
+  ink-primary #FFFFFF | ink-secondary #A1A1AA (used for ALL secondary text; ink-tertiary #71717A is not used for text)
+  brand-green #5AC422
+  status colors (target grouping): action/Pending #FB923C | progress/Printing+Shipped #38BDF8 | queued/Ready #FACC15 | problem/Issue #F87171
+  Phone viewport 375x667 (small phone). Each phone scrolls on its own.
+  All names, numbers and notification texts are illustrative mock content.
+*/
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
+h1{font-size:20px;margin-bottom:6px}
+.lead{color:#a1a1aa;font-size:13px;max-width:900px;margin-bottom:20px;line-height:1.55}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.opt{width:375px}
+.opt h2{font-size:15px;margin-bottom:4px}
+.opt p.why{font-size:12px;color:#a1a1aa;line-height:1.5;margin-bottom:12px;min-height:54px}
+.phone{width:375px;height:667px;border:6px solid #000;border-radius:36px;background:#222222;overflow:hidden;position:relative}
+.top{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#222222;z-index:2}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-style:italic;font-size:18px}
+.dot{width:26px;height:26px;border-radius:8px;background:#5ac422}
+.av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15)}
+.scroll{position:absolute;top:56px;bottom:64px;left:0;right:0;overflow-y:auto;padding:16px 16px 24px}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:64px;background:#222222;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-around;align-items:center;font-size:11px;font-weight:500;color:#a1a1aa;z-index:2}
+.bottom span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;justify-content:center}
+.bottom i{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.22);display:block}
+.bottom.five{font-size:10px}.bottom .on{color:#5ac422;position:relative}.bottom .on:before{content:"";position:absolute;top:-10px;width:28px;height:3px;border-radius:0 0 3px 3px;background:#5ac422}.bottom .on i{background:#5ac422}
+.glass{background:rgba(149,149,149,.10);border:1px solid rgba(255,255,255,.10);border-radius:16px}
+.hello{font-size:22px;font-weight:600;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a1a1aa}
+.hr{height:1px;background:rgba(255,255,255,.10)}
+
+/* Summary card: same component in all three roles */
+.sum{display:grid;grid-template-columns:repeat(var(--n,2),1fr);padding:16px 6px;text-align:center}
+.sum>div+div{border-left:1px solid rgba(255,255,255,.10)}
+.sum small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
+.sum b{display:block;font-size:28px;font-weight:700;margin:6px 0 4px;text-shadow:0 0 30px rgba(255,255,255,.15)}
+.sum em{font-style:normal;font-size:12px;font-weight:600;color:#5ac422}
+.sum .open b{color:#a1a1aa;font-size:20px;margin:10px 0 8px}
+.sum .open em{color:#a1a1aa;font-weight:500}
+
+/* Status tiles: 2 per row, tappable, accent from the status color */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{position:relative;height:110px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.tile b{font-size:32px;font-weight:700;color:var(--c);line-height:1}
+.tile span{font-size:12px;font-weight:600;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.tile span i{font-style:normal;color:#a1a1aa;font-size:14px}
+.c-action{--c:#fb923c}.c-progress{--c:#38bdf8}.c-done{--c:#4ade80}.c-queued{--c:#facc15}.c-problem{--c:#f87171}
+.orphan{grid-column:1 / -1;height:auto;border:1px dashed rgba(251,146,60,.5);background:transparent;padding:10px 14px;font-size:11px;color:#fb923c;line-height:1.45}
+
+/* Cards with rows */
+.card{margin-top:16px;padding:4px 16px}
+.card .head{display:flex;justify-content:space-between;align-items:center;padding:12px 0 10px}
+.card .head a{font-size:12px;font-weight:600;color:#5ac422;text-decoration:none;padding:12px 0 12px 16px;margin:-12px 0}
+.rowi{display:flex;justify-content:space-between;align-items:center;min-height:52px;font-size:13px;gap:10px}
+.rowi .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rowi .t small{color:#a1a1aa;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowi .chev{color:#a1a1aa}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);white-space:nowrap}
+.rowi.act{flex-direction:column;align-items:stretch;padding:12px 0}.btns{display:flex;gap:8px}.btns .btn{flex:1}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.btn.ok{background:#5ac422;color:#111}
+.btn.no{border:1px solid rgba(255,255,255,.25);color:#fff}
+
+.rowi.n{position:relative;padding-left:14px}.rowi.n:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:2px;background:var(--c)}
+/* Marketing area */
+.mk{margin-top:22px}
+.mk .lbl{display:block;margin-bottom:2px}
+.best{display:flex;gap:16px;align-items:center;padding:16px}
+.best .img{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b5563,#1f2937);flex-shrink:0}
+.best .name{font-size:20px;font-weight:700;text-transform:uppercase;line-height:1.1;margin:6px 0}
+.best em{font-style:normal;color:#5ac422;font-size:13px;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:14px;height:130px;padding:16px 16px 8px}
+.bars div{flex:1;border-radius:6px 6px 0 0;background:#5ac422;position:relative}
+.bars div span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:10px;color:#a1a1aa}
+.chart{height:150px;padding:16px}
+.chart svg{width:100%;height:100%}
+.spacer{height:26px}
+.tag{font-size:11px;color:#a1a1aa;margin-top:18px;max-width:900px;line-height:1.55}
+.flag{display:inline-block;font-size:10px;font-weight:700;color:#fb923c;border:1px solid rgba(251,146,60,.5);border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:middle;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<h1>Mobile homes: one skeleton for all three roles</h1>
+<p class="lead">Same order in every role: <b>summary card</b> (how am I doing) &rarr; <b>status tiles</b> (what is waiting for me; tap opens Orders filtered by that status) &rarr; <b>lists that need action</b> &rarr; <b>charts and marketing</b>. Each phone is a 375&times;667 viewport and scrolls on its own, so what you see before scrolling is roughly the first screen on a small phone. An orange <span class="flag">OPEN</span> tag marks what is still undecided.</p>
+
+<div class="row">
+
+<!-- ═══ ADMIN ═══ -->
+<div class="opt">
+  <h2>Admin (Raz)</h2>
+  <p class="why">Same pair of figures as the other roles. Four real statuses; Ready is here because a printed order that never ships may be stuck.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="scroll">
+      <div class="hello">Welcome, Raz</div>
+      <div class="glass sum">
+        <div><small>Orders This Month</small><b>124</b><em>+8% from last month</em></div>
+        <div><small>Platform Fees <span class="flag">OPEN</span></small><b>$1,180</b><em>+5% from last month</em></div>
+      </div>
+      <div class="tiles">
+        <div class="glass tile c-action"><b>9</b><span>Pending <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-progress"><b>14</b><span>Printing <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-queued"><b>3</b><span>Ready <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-problem"><b>3</b><span>Issue <i>&rsaquo;</i></span></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">Notifications</span><a>View all</a></div>
+        <div class="hr"></div>
+        <div class="rowi n c-action"><div class="t"><span>#0041 &middot; Print failed</span><small>Supplier reported a failed print</small></div><span class="chev">&rsaquo;</span></div><div class="hr"></div>
+        <div class="rowi n c-progress"><div class="t"><span>#0038 &middot; Delayed shipment</span><small>No tracking update for 3 days</small></div><span class="chev">&rsaquo;</span></div><div class="hr"></div>
+        <div class="rowi n c-action"><div class="t"><span>#0035 &middot; No supplier match</span><small>Waiting for a nearby supplier</small></div><span class="chev">&rsaquo;</span></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="bottom five"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+<!-- ═══ SELLER ═══ -->
+<div class="opt">
+  <h2>Seller (Dana)</h2>
+  <p class="why">The pretty card stays on top, and now every role opens this way. Four status tiles from today's code fit two rows. Best Seller gets its own bigger card in the marketing area.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>MY STORE</div><div class="av"></div></div>
+    <div class="scroll">
+      <div class="hello">Welcome, Dana</div>
+      <div class="glass sum">
+        <div><small>Orders This Month</small><b>38</b><em>+12% from last month</em></div>
+        <div><small>Revenues</small><b>$4,210</b><em>+6% from last month</em></div>
+      </div>
+      <div class="tiles">
+        <div class="glass tile c-action"><b>4</b><span>Pending <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-progress"><b>7</b><span>Printing <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-progress"><b>5</b><span>Shipped <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-problem"><b>1</b><span>Issue <i>&rsaquo;</i></span></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">Notifications</span><a>View all</a></div>
+        <div class="hr"></div>
+        <div class="rowi n c-action"><div class="t"><span>#0041 &middot; Print delayed</span><small>Supplier needs one more day</small></div><span class="chev">&rsaquo;</span></div><div class="hr"></div>
+        <div class="rowi n c-progress"><div class="t"><span>#0039 &middot; Shipped</span><small>Tracking number added</small></div><span class="chev">&rsaquo;</span></div>
+      </div>
+      <div class="mk">
+        <span class="lbl">Marketing</span>
+        <div class="glass card" style="padding:0;margin-top:8px">
+          <div class="best"><div class="img"></div><div><span class="lbl">Best Seller</span><div class="name">Soldier XPT</div><em>18 orders &middot; $1,260</em></div></div>
+        </div>
+        <div class="glass card" style="padding:0">
+          <div class="head" style="padding:12px 16px 0"><span class="lbl">Top Platform</span></div>
+          <div class="bars"><div style="height:90%"><span>Shopify</span></div><div style="height:55%;background:#38bdf8"><span>eBay</span></div><div style="height:35%;background:#a855f7"><span>Woo</span></div><div style="height:20%;background:#fb923c"><span>Wix</span></div></div>
+          <div class="spacer"></div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Products</span><span class="on"><i></i>My Store</span></div>
+  </div>
+</div>
+
+<!-- ═══ SUPPLIER ═══ -->
+<div class="opt">
+  <h2>Supplier (Yossi)</h2>
+  <p class="why">Same pair of figures. Four real statuses. New orders with Accept and Reject sit right under them.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>SUPPLIER</div><div class="av"></div></div>
+    <div class="scroll">
+      <div class="hello">Welcome, Yossi</div>
+      <div class="glass sum">
+        <div><small>Orders This Month</small><b>21</b><em>+10% from last month</em></div>
+        <div><small>Revenues</small><b>$610</b><em>+17% from last month</em></div>
+      </div>
+      <div class="tiles">
+        <div class="glass tile c-action"><b>2</b><span>Pending <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-progress"><b>5</b><span>Printing <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-problem"><b>1</b><span>Issue <i>&rsaquo;</i></span></div>
+        <div class="glass tile c-queued"><b>3</b><span>Ready <i>&rsaquo;</i></span></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">New Orders</span><a>View all</a></div>
+        <div class="hr"></div>
+        <div class="rowi act"><div class="t"><span>#0044 &middot; Desk Organizer</span><small>FDM &middot; PLA black &middot; $42</small></div><div class="btns"><span class="btn no">Reject</span><span class="btn ok">Accept</span></div></div><div class="hr"></div>
+        <div class="rowi act"><div class="t"><span>#0045 &middot; Lamp Shade</span><small>SLA &middot; Resin clear &middot; $36</small></div><div class="btns"><span class="btn no">Reject</span><span class="btn ok">Accept</span></div></div><div class="hr"></div>
+        <div class="rowi act"><div style="display:flex;justify-content:space-between;align-items:center"><div class="t"><span>#0043 &middot; Phone Stand</span><small>FDM &middot; PETG white &middot; $18</small></div><span class="pill c-queued">Accepted</span></div><div class="btns"><span class="btn ok">Start Printing</span></div></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">Notifications</span><a>View all</a></div>
+        <div class="hr"></div>
+        <div class="rowi n c-action"><div class="t"><span>#0040 &middot; Reprint requested</span><small>Customer reported a broken part</small></div><span class="chev">&rsaquo;</span></div>
+      </div>
+      <div class="glass card" style="padding:0">
+        <div class="head" style="padding:12px 16px 0"><span class="lbl">Revenues by Date</span></div>
+        <div class="chart"><svg viewBox="0 0 300 110" preserveAspectRatio="none"><polyline fill="none" stroke="#5ac422" stroke-width="2.5" points="0,85 60,70 120,76 180,48 240,30 300,22"/><line x1="0" y1="109" x2="300" y2="109" stroke="rgba(255,255,255,.08)"/></svg></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Revenues</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+</div>
+<p class="tag">Working draft in .working/. Supersedes the colors and labels in mobile-card-options.html and mobile-card-combo.html. The tile look is a proposed mobile change to StatusBadge, which today centers the number and puts the label below the tile. Status colors follow the target grouping in DESIGN.md (Shipped joins Printing as blue). Names are illustrative.</p>
+</body>
+</html>

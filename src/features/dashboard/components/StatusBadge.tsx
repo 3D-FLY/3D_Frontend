@@ -1,12 +1,18 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+import { ChevronRight } from "lucide-react";
 import { EASE_SOFT, staggerDelay } from "../motion.js";
 
 type AccentColor = "green" | "yellow" | "orange" | "blue" | "red";
 
 function useCountUp(target: number, duration = 800): number {
+  const reducedMotion = useReducedMotion();
   const [count, setCount] = useState(0);
   useEffect(() => {
+    if (reducedMotion) {
+      setCount(target);
+      return;
+    }
     let current = 0;
     const step = target / (duration / 16);
     const timer = setInterval(() => {
@@ -19,7 +25,7 @@ function useCountUp(target: number, duration = 800): number {
       }
     }, 16);
     return () => clearInterval(timer);
-  }, [target, duration]);
+  }, [target, duration, reducedMotion]);
   return count;
 }
 
@@ -36,9 +42,9 @@ interface StatusBadgeProps {
 
 /** Mobile number size by text length, so long values (e.g. "$12,345") still fit. Desktop keeps its own size. */
 function mobileNumberClass(text: string): string {
-  if (text.length <= 4) return "max-md:text-[clamp(28px,36cqw,48px)]";
-  if (text.length <= 6) return "max-md:text-[clamp(24px,26cqw,40px)]";
-  return "max-md:text-[clamp(20px,20cqw,32px)]";
+  if (text.length <= 4) return "max-md:text-[clamp(26px,28cqw,42px)]";
+  if (text.length <= 6) return "max-md:text-[clamp(20px,24cqw,36px)]";
+  return "max-md:text-[clamp(16px,19cqw,30px)]";
 }
 
 const accentClasses: Record<AccentColor, string> = {
@@ -72,22 +78,22 @@ export default function StatusBadge({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.5, ease: EASE_SOFT, delay: staggerDelay(index, 0.07) }}
       {...(onClick ? { type: "button" as const, onClick } : {})}
-      className={`flex h-full w-full flex-col items-center justify-center gap-2 py-2 text-center ${
+      className={`@container flex h-full w-full flex-col items-center justify-center gap-2.5 rounded-2xl border border-white/10 bg-[rgba(149,149,149,0.1)] px-3 py-4 text-center ${
         onClick
-          ? "cursor-pointer border-0 bg-transparent p-0 font-inherit text-inherit transition-opacity hover:opacity-80"
+          ? "cursor-pointer transition-colors hover:border-white/20 hover:bg-[rgba(149,149,149,0.16)]"
           : ""
       } ${className}`}
     >
-      <div className="@container flex h-[80%] w-full items-center justify-center rounded-2xl border border-white/10 bg-[rgba(149,149,149,0.1)] px-3 py-4">
-        <span
-          className={`mx-auto block max-w-[90%] min-w-0 text-center text-[clamp(16px,17cqw,48px)] ${mobileNumberClass(String(display))} font-extrabold leading-none ${color ? "" : accentClasses[accentColor]}`}
-          style={color ? { color } : undefined}
-        >
-          {display}
-        </span>
-      </div>
-      <span className="text-[clamp(11px,1vw,14px)] font-semibold uppercase tracking-[0.05em] text-zinc-100">
+      <span
+        className={`block max-w-full min-w-0 text-[clamp(16px,17cqw,48px)] ${mobileNumberClass(String(display))} font-extrabold leading-none ${color ? "" : accentClasses[accentColor]}`}
+        style={color ? { color } : undefined}
+      >
+        {display}
+      </span>
+      <span className="flex max-w-full items-center justify-center gap-1 text-[clamp(11px,1vw,14px)] font-semibold uppercase leading-tight tracking-[0.05em] text-zinc-100">
         {label}
+        {/* The arrow marks tiles that open something */}
+        {onClick && <ChevronRight size={14} aria-hidden className="shrink-0 text-zinc-400" />}
       </span>
     </Tag>
   );

@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 type ModalSize = "sm" | "md" | "lg";
@@ -16,13 +17,14 @@ const SIZE: Record<ModalSize, string> = {
 };
 
 export default function Modal({ onClose, size = "md", children }: ModalProps) {
-  return (
+  // Rendered in <body>: inside the page it would sit below the fixed mobile bars.
+  return createPortal(
     <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center bg-[rgba(149,149,149,0.08)] backdrop-blur-[12px]"
+      className="fixed inset-0 z-[2000] flex items-center justify-center p-4 font-sans text-white bg-[rgba(149,149,149,0.08)] backdrop-blur-[12px]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`relative w-full ${SIZE[size]} rounded-2xl border border-white/10 bg-[rgba(5,10,7,0.97)] p-6 flex flex-col gap-5 shadow-2xl`}
+        className={`relative max-h-full w-full overflow-y-auto ${SIZE[size]} rounded-2xl border border-white/10 bg-[rgba(5,10,7,0.97)] p-6 flex flex-col gap-5 shadow-2xl`}
       >
         <button
           type="button"
@@ -33,6 +35,7 @@ export default function Modal({ onClose, size = "md", children }: ModalProps) {
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

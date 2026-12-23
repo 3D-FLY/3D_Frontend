@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import EntityFormPage, {
@@ -17,6 +17,9 @@ const LIST_PATH = "/dashboard/admin/suppliers";
 export default function AdminSupplierForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Edit opened from a detail page returns there; otherwise to the list.
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const backTo = from ?? LIST_PATH;
   const existing = id ? getAdminSupplierById(id) : undefined;
 
   if (id && !existing) {
@@ -40,14 +43,14 @@ export default function AdminSupplierForm() {
     const input = { name: v.name, city: v.city, email: v.email, phone: v.phone, active: v.active };
     if (existing) updateAdminSupplier(existing.id, input);
     else addAdminSupplier(input);
-    navigate(LIST_PATH, { replace: true });
+    navigate(backTo, { replace: true });
   };
 
   return (
     <EntityFormPage
       title={existing ? "Edit Supplier" : "Add Supplier"}
-      backTo={LIST_PATH}
-      backLabel="Back to Suppliers"
+      backTo={backTo}
+      backLabel={from ? "Back" : "Back to Suppliers"}
       accentColor="#5ac422"
       namePlaceholder="e.g. PrintHub TLV"
       cityPlaceholder="e.g. Tel Aviv, Israel"

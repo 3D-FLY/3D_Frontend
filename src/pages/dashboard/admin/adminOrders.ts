@@ -8,8 +8,10 @@ import { mockProducts } from "../../../data/mockProducts.js";
 
 export interface AdminOrderItem {
   name: string;
+  image: string;
   material: string;
   color: string;
+  colorHex: string;
   qty: number;
   unitPrice: string;
 }
@@ -61,8 +63,10 @@ function buildOrderRow(o: Order): AdminOrderRow {
     items: [
       {
         name: product?.name ?? "Unknown",
+        image: product?.image ?? "",
         material: o.material,
         color: o.colorName,
+        colorHex: o.color,
         qty: o.quantity,
         unitPrice: `$${o.sellerPrice.toFixed(2)}`,
       },

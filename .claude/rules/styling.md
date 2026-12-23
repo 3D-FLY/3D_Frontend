@@ -17,7 +17,7 @@ paths:
 - Dashboard surfaces are dark: page `bg-dark`, text `text-white` / `text-zinc-100…500`, dividers `bg-white/10`, borders `border-white/10`. Use `zinc-*` for neutrals in dashboard code (341 uses). `slate-*` appears in a few landing files only.
 - Glass card surface: `border border-white/10 bg-[rgba(149,149,149,0.1)] backdrop-blur-[12px] rounded-2xl`. Don't recreate it; use `DashboardCard` (see `src/features/dashboard/components/DashboardCard.tsx`) or `EntityCard`.
 - Text inputs on dark: `rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] … focus:border-green-500`. See `searchInputClass` in `src/pages/dashboard/admin/AdminDashboard.tsx`.
-- Status colors come from `ORDER_STATUS_CONFIG` (`dot`, `text`, `border`, `bg` classes) in `src/constants/orderStatusConfig.ts`. The KPI accent palette is `"green" | "yellow" | "orange" | "blue" | "red"` (`StatusBadge.tsx`). Never invent a status color.
+- Status colors come from `ORDER_STATUS_CONFIG` (`dot`, `text`, `border`, `bg` classes) in `src/constants/orderStatusConfig.ts`. The KPI accent palette is `"green" | "yellow" | "orange" | "blue" | "red"` (`StatusBadge.tsx`). Never invent a status color. Notification colors follow handling status (`NOTIFICATION_STATUS_*` in `src/data/mockNotifications.ts`), never the notification type.
 
 ## Tailwind vs inline style
 - Tailwind classes by default.

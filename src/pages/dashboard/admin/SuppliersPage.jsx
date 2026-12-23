@@ -5,6 +5,7 @@ import ActiveBadge from "../../../features/dashboard/components/ActiveBadge.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import { getAdminSuppliers, removeAdminSupplier } from "./adminSuppliers.js";
 
@@ -42,13 +43,11 @@ export default function SuppliersPage() {
                 {suppliers.length}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate("/dashboard/admin/suppliers/new")}
-              className="h-10 rounded-md bg-[#5ac422] px-3 md:px-5 text-[13px] font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-all whitespace-nowrap"
+            <ActionButton
+              onClick={() => navigate("/dashboard/admin/suppliers/new")} variant="primary"
             >
               Add Supplier
-            </button>
+            </ActionButton>
           </div>
         }
       >

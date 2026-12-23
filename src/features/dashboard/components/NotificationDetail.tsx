@@ -1,14 +1,20 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import DashboardLayout from "../DashboardLayout.js";
 import DashboardCard from "./DashboardCard.js";
-import DashboardPage, { DashboardPageTitle } from "./DashboardPage.js";
+import DashboardPage from "./DashboardPage.js";
+import ActionBar from "./ActionBar.js";
+import ActionButton from "./ActionButton.js";
+import DetailHeader from "./DetailHeader.js";
+import DetailRow from "./DetailRow.js";
 import OrderStatusPill from "./OrderStatusPill.js";
 import {
   mockNotifications,
   mockLinkedOrders,
+  NOTIFICATION_STATUS_DOT,
+  NOTIFICATION_STATUS_LABEL,
   type NotificationReason,
 } from "../../../data/mockNotifications.js";
 import type { SidebarRole } from "./Sidebar.js";
@@ -22,20 +28,17 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/5 py-2.5 last:border-0">
-      <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.15em] text-zinc-500">
-        {label}
-      </span>
-      <div className="flex items-center gap-1.5 text-right">{children}</div>
-    </div>
-  );
-}
-
 const DISPUTE_ELIGIBLE: NotificationReason[] = ["supplier_rejected", "shipping_issue"];
 const SUPPLIER_ASSIGNABLE: NotificationReason[] = ["supplier_rejected", "no_supplier"];
 const SUPPLIER_DISPLAY_ONLY: NotificationReason[] = ["payment_received", "order_cancelled"];
+
+/** The one main action, if this notification has one. */
+function getPrimaryAction(role: SidebarRole, reason: NotificationReason): string | undefined {
+  if (role === "admin") return SUPPLIER_ASSIGNABLE.includes(reason) ? "Assign to New Supplier" : undefined;
+  if (role === "seller") return DISPUTE_ELIGIBLE.includes(reason) ? "Open Dispute" : undefined;
+  if (reason === "new_order") return "Accept Order";
+  return reason === "deadline_soon" ? "Mark as Shipped" : undefined;
+}
 
 interface NotificationDetailProps {
   role: SidebarRole;
@@ -87,6 +90,8 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
     }
   };
 
+  const primaryAction = getPrimaryAction(role, notification.reason);
+
   const timelineSteps = [
     { label: "Notification Created", done: true, date: `${formatDate(notification.date)} 09:14` },
     { label: "Assigned to Team", done: true, date: `${formatDate(notification.date)} 09:20` },
@@ -101,68 +106,56 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
         className="w-full"
       >
         <DashboardPage
-          header={
-            <div className="flex min-w-0 items-center gap-4">
-              <button
-                type="button"
-                onClick={() => navigate(roleInboxPath(role))}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
-                title="Back to Notifications"
-              >
-                <ArrowLeft size={18} />
-              </button>
-              <DashboardPageTitle className="truncate">
-                {notification.title.toUpperCase()}
-              </DashboardPageTitle>
-            </div>
-          }
+          header={<DetailHeader title={notification.title} backTo={roleInboxPath(role)} backLabel="Back to Notifications" />}
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* ─── LEFT COLUMN ─────────────────────────────────────────── */}
-            <div className="flex flex-col gap-6">
-              <DashboardCard index={0} title="NOTIFICATION DETAILS" autoHeight withBackground={false}>
+            <div className="flex flex-col gap-6 max-lg:contents">
+              <DashboardCard index={0} title="Notification Details" autoHeight withBackground={false} className="max-lg:order-1">
                 <div className="flex flex-col">
-                  <InfoRow label="ORDER #">
+                  <DetailRow label="Order #">
                     <span className="font-mono text-[13px] text-zinc-200">{notification.orderId}</span>
-                  </InfoRow>
-                  <InfoRow label="TYPE">
+                  </DetailRow>
+                  <DetailRow label="Status">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${NOTIFICATION_STATUS_DOT[notification.status]}`} />
+                    {NOTIFICATION_STATUS_LABEL[notification.status]}
+                  </DetailRow>
+                  <DetailRow label="Type">
                     <span className="text-[13px] text-zinc-200">{notification.title}</span>
-                  </InfoRow>
-                  <InfoRow label="DATE">
+                  </DetailRow>
+                  <DetailRow label="Date">
                     <span className="text-[13px] text-zinc-200">{formatDate(notification.date)}</span>
-                  </InfoRow>
-                  <InfoRow label="DESCRIPTION">
+                  </DetailRow>
+                  <DetailRow label="Description">
                     <span className="max-w-[280px] text-[13px] leading-relaxed text-zinc-200">
                       {notification.description}
                     </span>
-                  </InfoRow>
+                  </DetailRow>
                 </div>
               </DashboardCard>
 
-              <DashboardCard index={1} title="LINKED ORDER" autoHeight withBackground={false}>
+              <DashboardCard index={1} title="Linked Order" autoHeight withBackground={false} className="max-lg:order-3">
                 {linkedOrder ? (
                   <div className="flex flex-col">
-                    <InfoRow label="PRODUCT">
+                    <DetailRow label="Product">
                       <span className="text-[13px] text-zinc-200">{linkedOrder.product}</span>
-                    </InfoRow>
-                    <InfoRow label="SUPPLIER">
+                    </DetailRow>
+                    <DetailRow label="Supplier">
                       <span className="text-[13px] text-zinc-200">{linkedOrder.supplier}</span>
-                    </InfoRow>
-                    <InfoRow label="STATUS">
+                    </DetailRow>
+                    <DetailRow label="Status">
                       <OrderStatusPill status={linkedOrder.status} />
-                    </InfoRow>
-                    <InfoRow label="TOTAL">
+                    </DetailRow>
+                    <DetailRow label="Total">
                       <span className="text-[13px] font-semibold text-green-500">
                         ${linkedOrder.total.toFixed(2)}
                       </span>
-                    </InfoRow>
-                    <button
-                      type="button"
-                      onClick={goToOrder}
-                      className="mt-4 flex items-center justify-center gap-2 self-end rounded-md border border-white/10 px-4 py-2 text-[12px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-green-500/40 hover:text-green-500"
+                    </DetailRow>
+                    <ActionButton
+                      onClick={goToOrder} size="sm" className="mt-4 self-end"
                     >
                       View Order <span>→</span>
-                    </button>
+                    </ActionButton>
                   </div>
                 ) : (
                   <p className="text-sm text-zinc-500">No linked order data available.</p>
@@ -171,153 +164,65 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
             </div>
 
             {/* ─── RIGHT COLUMN ────────────────────────────────────────── */}
-            <div className="flex flex-col gap-6">
-              <DashboardCard index={2} title="ACTIONS" autoHeight withBackground={false}>
+            <div className="flex flex-col gap-6 max-lg:contents">
+              <DashboardCard index={2} title="Actions" autoHeight withBackground={false} className="max-lg:order-2">
                 <div className="flex flex-col gap-3">
+                  {/* Below md the primary action is the fixed button of ActionBar */}
+                  {primaryAction && (
+                    <ActionButton variant="primary" className="max-md:hidden" onClick={fireMockAction}>
+                      {primaryAction}
+                    </ActionButton>
+                  )}
                   {role === "admin" ? (
                     <>
-                      {SUPPLIER_ASSIGNABLE.includes(notification.reason) && (
-                        <button
-                          type="button"
-                          onClick={fireMockAction}
-                          className="rounded-md bg-green-500 py-2.5 text-[13px] font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
-                        >
-                          Assign to New Supplier
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={fireMockAction}
-                        className="rounded-md border border-white/10 py-2.5 text-[13px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
-                      >
-                        Contact Seller
-                      </button>
-                      <button
-                        type="button"
-                        onClick={fireMockAction}
-                        className="rounded-md border border-white/10 py-2.5 text-[13px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
-                      >
-                        Contact Supplier
-                      </button>
-
+                      <ActionButton onClick={fireMockAction}>Contact Seller</ActionButton>
+                      <ActionButton onClick={fireMockAction}>Contact Supplier</ActionButton>
                       <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-4">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-zinc-500">
+                        <label htmlFor="internal-note" className="text-[12px] font-semibold text-zinc-400">
                           Add Internal Note
-                        </span>
+                        </label>
                         <textarea
+                          id="internal-note"
                           value={note}
                           onChange={(e) => setNote(e.target.value)}
                           placeholder="Write a note visible to admins only..."
                           rows={3}
-                          className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-white/25 transition-colors focus:border-green-500/40"
+                          className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-green-500/40"
                         />
-                        <button
-                          type="button"
+                        <ActionButton
+                          size="sm"
+                          className="self-end"
+                          disabled={!note.trim()}
                           onClick={() => {
                             fireMockAction();
                             setNote("");
                           }}
-                          disabled={!note.trim()}
-                          className="self-end rounded-md border border-white/10 px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-white/30 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           Save Note
-                        </button>
+                        </ActionButton>
                       </div>
                     </>
                   ) : role === "seller" ? (
-                    <>
-                      {DISPUTE_ELIGIBLE.includes(notification.reason) && (
-                        <button
-                          type="button"
-                          onClick={fireMockAction}
-                          className="rounded-md border border-yellow-400/40 py-2.5 text-[13px] font-bold uppercase tracking-wide text-yellow-400 transition-colors hover:bg-yellow-400/10"
-                        >
-                          Open Dispute
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={fireMockAction}
-                        className="rounded-md border border-white/10 py-2.5 text-[13px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
-                      >
-                        Contact Support
-                      </button>
-                      <button
-                        type="button"
-                        onClick={goToOrder}
-                        className="rounded-md border border-green-500/40 py-2.5 text-[13px] font-bold uppercase tracking-wide text-green-500 transition-colors hover:bg-green-500/10"
-                      >
-                        View Order
-                      </button>
-                    </>
+                    <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
                   ) : (
                     <>
                       {notification.reason === "new_order" && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={fireMockAction}
-                            className="rounded-md bg-green-500 py-2.5 text-[13px] font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
-                          >
-                            Accept Order
-                          </button>
-                          <button
-                            type="button"
-                            onClick={fireMockAction}
-                            className="rounded-md border border-red-400/30 bg-red-400/10 py-2.5 text-[13px] font-bold uppercase tracking-wide text-red-400 transition-colors hover:bg-red-400/20"
-                          >
-                            Reject
-                          </button>
-                        </>
-                      )}
-                      {notification.reason === "deadline_soon" && (
-                        <button
-                          type="button"
-                          onClick={fireMockAction}
-                          className="rounded-md bg-green-500 py-2.5 text-[13px] font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
-                        >
-                          Mark as Shipped
-                        </button>
+                        <ActionButton variant="danger" onClick={fireMockAction}>Reject</ActionButton>
                       )}
                       {notification.reason === "dispute_opened" && (
-                        <button
-                          type="button"
-                          onClick={fireMockAction}
-                          className="rounded-md border border-white/10 py-2.5 text-[13px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
-                        >
-                          Contact Support
-                        </button>
+                        <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
                       )}
                       {SUPPLIER_DISPLAY_ONLY.includes(notification.reason) && (
-                        <p className="text-center text-[12px] text-zinc-500">No action needed for this notification.</p>
+                        <p className="text-center text-[13px] text-zinc-400">No action needed for this notification.</p>
                       )}
-                      <button
-                        type="button"
-                        onClick={goToOrder}
-                        className="rounded-md border border-white/10 py-2.5 text-[13px] font-bold uppercase tracking-wide text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
-                      >
-                        View Order
-                      </button>
                     </>
                   )}
-
-                  <AnimatePresence>
-                    {actionMsg && (
-                      <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3, ease: "easeOut" }}
-                        className="text-center text-[12px] font-semibold text-green-500"
-                      >
-                        {actionMsg}
-                      </motion.p>
-                    )}
-                  </AnimatePresence>
+                  {/* The Linked Order card has its own View Order */}
+                  {role !== "admin" && !linkedOrder && <ActionButton onClick={goToOrder}>View Order</ActionButton>}
                 </div>
               </DashboardCard>
 
-              <DashboardCard index={3} title="TIMELINE" autoHeight withBackground={false}>
+              <DashboardCard index={3} title="Timeline" autoHeight withBackground={false} className="max-lg:order-4">
                 <div className="flex flex-col">
                   {timelineSteps.map((step, i) => {
                     const isLast = i === timelineSteps.length - 1;
@@ -342,6 +247,10 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
           </div>
         </DashboardPage>
       </motion.div>
+      <ActionBar
+        primary={primaryAction ? { label: primaryAction, onClick: fireMockAction } : undefined}
+        notice={actionMsg ? { text: actionMsg } : undefined}
+      />
     </DashboardLayout>
   );
 }

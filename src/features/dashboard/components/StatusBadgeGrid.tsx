@@ -9,7 +9,7 @@ interface StatusBadgeGridProps {
 export default function StatusBadgeGrid({ children, className = "" }: StatusBadgeGridProps) {
   return (
     <div
-      className={`grid w-full grid-cols-2 auto-rows-[150px] gap-3 md:min-h-[180px] md:auto-rows-auto md:gap-6 xl:grid-cols-4 ${className}`}
+      className={`grid w-full grid-cols-2 auto-rows-[110px] gap-3 md:min-h-[150px] md:auto-rows-auto md:gap-6 xl:grid-cols-4 ${className}`}
     >
       {children}
     </div>

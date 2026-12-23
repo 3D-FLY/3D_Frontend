@@ -73,26 +73,26 @@ export const NOTIFICATION_STATUS_LABEL: Record<NotificationStatus, string> = {
 };
 
 export const NOTIFICATION_STATUS_DOT: Record<NotificationStatus, string> = {
-  open: "bg-red-400",
-  in_progress: "bg-yellow-400",
+  open: "bg-orange-400",
+  in_progress: "bg-sky-400",
   resolved: "bg-green-400",
 };
 
 export const NOTIFICATION_STATUS_TEXT: Record<NotificationStatus, string> = {
-  open: "text-red-400",
-  in_progress: "text-yellow-400",
+  open: "text-orange-400",
+  in_progress: "text-sky-400",
   resolved: "text-green-500",
 };
 
 export const NOTIFICATION_STATUS_BORDER: Record<NotificationStatus, string> = {
-  open: "border-red-400/30",
-  in_progress: "border-yellow-400/30",
+  open: "border-orange-400/30",
+  in_progress: "border-sky-400/30",
   resolved: "border-green-400/30",
 };
 
 export const NOTIFICATION_STATUS_BG: Record<NotificationStatus, string> = {
-  open: "bg-red-400/10",
-  in_progress: "bg-yellow-400/10",
+  open: "bg-orange-400/10",
+  in_progress: "bg-sky-400/10",
   resolved: "bg-green-400/10",
 };
 
@@ -110,27 +110,20 @@ export const NOTIFICATION_REASON_LABEL: Record<NotificationReason, string> = {
   order_cancelled:   "Order Cancelled",
 };
 
-export const NOTIFICATION_REASON_ACCENT: Record<NotificationReason, string> = {
-  supplier_rejected: "border-l-red-400",
-  no_supplier:       "border-l-orange-400",
-  production_delay:  "border-l-orange-400",
-  missing_data:      "border-l-yellow-400",
-  shipping_issue:    "border-l-sky-400",
-  dispute_opened:    "border-l-purple-400",
-  order_delivered:   "border-l-green-400",
-  new_order:         "border-l-green-400",
-  deadline_soon:     "border-l-yellow-400",
-  payment_received:  "border-l-green-400",
-  order_cancelled:   "border-l-red-400",
+/** Left strip color. It shows how far the notification was handled, never its type (the title names the type). */
+export const NOTIFICATION_STATUS_ACCENT: Record<NotificationStatus, string> = {
+  open: "border-l-orange-400",
+  in_progress: "border-l-sky-400",
+  resolved: "border-l-green-400",
 };
 
-/** Returns card classes — left border = notification type. */
-export function getNotificationCardClasses(reason: NotificationReason): string {
+/** Returns card classes — left border = notification status. */
+export function getNotificationCardClasses(status: NotificationStatus): string {
   return [
     "mb-3 flex min-h-[60px] cursor-pointer items-center gap-3 rounded-2xl",
     "border border-white/10 border-l-4 bg-[rgba(149,149,149,0.05)] px-5 py-2",
     "transition-colors hover:bg-[rgba(149,149,149,0.1)]",
-    NOTIFICATION_REASON_ACCENT[reason],
+    NOTIFICATION_STATUS_ACCENT[status],
   ].join(" ");
 }
 

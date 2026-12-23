@@ -2,14 +2,15 @@ import { motion } from "framer-motion";
 import { EASE_SOFT, staggerDelay } from "../motion.js";
 import {
   getNotificationCardClasses,
-  type NotificationReason,
+  NOTIFICATION_STATUS_LABEL,
+  type NotificationStatus,
 } from "../../../data/mockNotifications.js";
 
 export interface NotificationListItemProps {
   orderId: string;
   title: string;
   description?: string;
-  reason: NotificationReason;
+  status: NotificationStatus;
   onClick: () => void;
   /** Position in the list, used to stagger the entrance animation. */
   index?: number;
@@ -21,7 +22,7 @@ export default function NotificationListItem({
   orderId,
   title,
   description,
-  reason,
+  status,
   onClick,
   index = 0,
   glassOnMobile = false,
@@ -40,7 +41,7 @@ export default function NotificationListItem({
           onClick();
         }
       }}
-      className={`${getNotificationCardClasses(reason)}${
+      className={`${getNotificationCardClasses(status)}${
         glassOnMobile ? " max-md:bg-[rgba(149,149,149,0.1)] max-md:backdrop-blur-[12px]" : ""
       }`}
     >
@@ -53,6 +54,7 @@ export default function NotificationListItem({
             {description}
           </span>
         )}
+        <span className="sr-only">Status: {NOTIFICATION_STATUS_LABEL[status]}</span>
       </div>
 
       <span className="shrink-0 text-sm text-zinc-300">→</span>

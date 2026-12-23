@@ -43,9 +43,11 @@ export default function MobileBottomNav({ role, items, className = "" }: MobileB
                 end={isRoleHome(item.to)}
                 className={({ isActive }) =>
                   [
-                    "flex min-h-[44px] w-full flex-col items-center justify-center gap-1 px-1",
-                    "text-[10px] font-medium uppercase tracking-wide transition-colors",
-                    isActive ? "text-green-500" : "text-zinc-400 hover:text-zinc-200",
+                    "relative flex min-h-[44px] w-full flex-col items-center justify-center gap-1",
+                    "text-[11px] font-medium transition-colors",
+                    isActive
+                      ? "text-green-500 before:absolute before:top-0 before:h-[3px] before:w-7 before:rounded-b before:bg-green-500"
+                      : "text-zinc-400 hover:text-zinc-200",
                   ].join(" ")
                 }
               >

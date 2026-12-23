@@ -5,10 +5,12 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
+import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import { type SupplierPayment } from "./mockSupplier.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { CURRENT_SUPPLIER_ID } from "../../../data/currentUser.js";
@@ -119,7 +121,8 @@ export default function SupplierPayments() {
       >
         <DashboardPage header={<DashboardPageTitle>REVENUES</DashboardPageTitle>}>
           {/* ── Stat cards ────────────────────────────────────────────────── */}
-          <div className="grid min-h-[180px] w-full grid-cols-1 gap-6 sm:grid-cols-3">
+          <SummaryCard className="md:hidden" figures={statCards.map(({ label, value }) => ({ label, value }))} />
+          <div className="hidden min-h-[150px] w-full grid-cols-3 gap-6 md:grid">
             {statCards.map((card) => (
               <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
             ))}
@@ -156,31 +159,29 @@ export default function SupplierPayments() {
 
           {/* ── Payout method ─────────────────────────────────────────────── */}
           <DashboardCard index={1} title="PAYOUT METHOD" autoHeight withBackground={false}>
-            <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 max-md:flex-col max-md:items-stretch max-md:border-0 max-md:bg-transparent max-md:p-0">
               <div className="flex items-center gap-4">
                 <Building2 size={24} className="shrink-0 text-white/40" />
                 <div className="flex flex-col gap-1">
                   <span className="text-[14px] font-semibold text-white">
                     DE89 3704 0044 0532 0130 00
                   </span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[12px] text-white/40">IBAN · Commerzbank Berlin</span>
+                  <div className="flex items-center gap-3 max-md:flex-col max-md:items-start max-md:gap-1.5">
+                    <span className="text-[12px] text-white/40 max-md:text-zinc-400">IBAN · Commerzbank Berlin</span>
                     <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
                       SWIFT: COBADEFFXXX
                     </span>
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
+              <ActionButton
                 onClick={() => {
                   setChangingAccount(true);
                   setTimeout(() => setChangingAccount(false), 2000);
-                }}
-                className="rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white/40 transition-colors hover:border-white/30 hover:text-white/70"
+                }} size="sm"
               >
                 {changingAccount ? "Request Sent ✓" : "Change Account"}
-              </button>
+              </ActionButton>
             </div>
           </DashboardCard>
 

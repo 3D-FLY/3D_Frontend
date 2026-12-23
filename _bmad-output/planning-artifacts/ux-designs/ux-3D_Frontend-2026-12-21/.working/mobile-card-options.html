@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin mobile: card cleanup options (working draft)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*
+  Brand tokens (from tailwind.config.js and .claude/rules/styling.md):
+  page bg dark        #222222
+  glass surface       rgba(149,149,149,0.10), border rgba(255,255,255,0.10), radius 16px
+  brand green-500     #5ac422
+  text                #ffffff, secondary #a1a1aa (zinc-400), tertiary #71717a (zinc-500)
+  divider             rgba(255,255,255,0.10)
+  Content is mock data for illustration only.
+*/
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
+h1{font-size:20px;margin-bottom:6px}
+.lead{color:#a1a1aa;font-size:13px;max-width:760px;margin-bottom:24px;line-height:1.5}
+.row{display:flex;gap:28px;overflow-x:auto;padding-bottom:24px}
+.opt{flex:0 0 auto;width:340px}
+.opt h2{font-size:14px;margin-bottom:4px}
+.opt p.why{font-size:12px;color:#a1a1aa;line-height:1.5;margin-bottom:12px;min-height:72px}
+.phone{width:340px;height:700px;border:6px solid #000;border-radius:34px;background:#222222;overflow:hidden;position:relative}
+.top{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#222222}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-style:italic;font-size:18px}
+.dot{width:26px;height:26px;border-radius:8px;background:#5ac422}
+.av{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15)}
+.body{padding:8px 16px 90px;height:calc(100% - 56px);overflow:hidden}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:64px;background:#1a1a1a;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#a1a1aa}
+.bottom span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bottom i{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.2);display:block}
+.bottom .on{color:#5ac422}.bottom .on i{background:#5ac422}
+.title{font-size:22px;font-weight:600;margin:8px 0 14px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a1a1aa}
+.glass{background:rgba(149,149,149,.10);border:1px solid rgba(255,255,255,.10);border-radius:16px;backdrop-filter:blur(12px)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid rgba(90,196,34,.4);color:#5ac422;background:rgba(90,196,34,.1)}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:10px 0}
+.kv span:first-child{color:#a1a1aa}
+.hr{height:1px;background:rgba(255,255,255,.10)}
+.stack>*+*{margin-top:12px}
+.tag{font-size:10px;color:#71717a;margin-top:10px}
+
+/* A: current (card on card) */
+.A .outer{padding:14px}
+.A .inner{padding:12px;margin-top:10px}
+.A .stat{display:flex;gap:10px;margin-top:10px}
+.A .stat .glass{flex:1;padding:10px;text-align:center}
+.A .stat b{display:block;font-size:18px}
+.A .stat small{font-size:10px;color:#a1a1aa}
+
+/* B: one sheet per section, rows separated by hairlines */
+.B .sec{padding:4px 16px}
+.B .head{padding:12px 0 4px}
+.B .stats{display:flex;padding:14px 0}
+.B .stats div{flex:1;text-align:center}
+.B .stats div+div{border-left:1px solid rgba(255,255,255,.10)}
+.B .stats b{display:block;font-size:18px}
+.B .stats small{font-size:10px;color:#a1a1aa}
+
+/* C: flat sections, no outer card, only tappable rows are cards */
+.C .section{margin-top:18px}
+.C .section .lbl{margin-bottom:8px;display:block}
+.C .figs{display:flex;gap:24px;margin:4px 0 2px}
+.C .figs b{display:block;font-size:22px}
+.C .figs small{font-size:10px;color:#a1a1aa}
+.C .item{padding:12px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.C .plain .kv{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+
+/* D: summary header + segmented control, one section visible at a time */
+.D .sum{padding:14px}
+.D .seg{display:flex;margin:14px 0 12px;border-radius:999px;background:rgba(255,255,255,.07);padding:3px}
+.D .seg span{flex:1;text-align:center;font-size:12px;padding:8px 0;border-radius:999px;color:#a1a1aa;font-weight:600}
+.D .seg .on{background:#5ac422;color:#111}
+.D .item{padding:12px 4px;display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.10)}
+.D .stats{display:flex;gap:16px;margin-top:12px}
+.D .stats b{display:block;font-size:18px}
+.D .stats small{font-size:10px;color:#a1a1aa}
+</style>
+</head>
+<body>
+<p id="notice" style="background:#fb923c;color:#111;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-weight:700">SUPERSEDED. Early exploration, kept for history. Use mobile-homes-uniform.html and DESIGN.md.</p>
+<h1>Admin mobile: cleaner detail pages (4 options)</h1>
+<p class="lead">Same page in all four: a store detail screen (mock data). Same brand colors, glass surface, green accent and bottom bar as today. Only the layering and grouping of cards changes. Option A shows the problem for comparison. Scroll sideways to compare.</p>
+
+<div class="row">
+
+<!-- A -->
+<div class="opt A">
+  <h2>A. Today (for comparison)</h2>
+  <p class="why">A glass card holds more glass cards. Every level adds a border and a tint, so the screen looks busy even with little content.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="body stack">
+      <div class="title" style="margin-bottom:4px">UrbanPrints NYC</div>
+      <div class="glass outer">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Store Detail</span><span class="pill">Active</span></div>
+        <div class="stat">
+          <div class="glass"><b>38</b><small>Orders</small></div>
+          <div class="glass"><b>$4,210</b><small>Revenue</small></div>
+          <div class="glass"><b>2</b><small>Issues</small></div>
+        </div>
+        <div class="glass inner"><div class="kv" style="padding:4px 0"><span>City</span><span>New York</span></div><div class="kv" style="padding:4px 0"><span>Plan</span><span>Pro</span></div></div>
+      </div>
+      <div class="glass outer">
+        <span class="lbl">Recent Orders</span>
+        <div class="glass inner"><div class="kv" style="padding:2px 0"><span>#0041</span><span class="pill">Printing</span></div></div>
+        <div class="glass inner"><div class="kv" style="padding:2px 0"><span>#0039</span><span class="pill">Shipped</span></div></div>
+      </div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+<!-- B -->
+<div class="opt B">
+  <h2>B. One sheet, hairlines inside</h2>
+  <p class="why">Each section is one glass card. Inside it there are no more boxes, only thin dividers. Same look as today with one layer instead of two or three. The smallest change from the current code.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="body stack">
+      <div class="title" style="margin-bottom:4px">UrbanPrints NYC</div>
+      <div class="glass sec">
+        <div class="head" style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Store Detail</span><span class="pill">Active</span></div>
+        <div class="hr"></div>
+        <div class="stats"><div><b>38</b><small>Orders</small></div><div><b>$4,210</b><small>Revenue</small></div><div><b>2</b><small>Issues</small></div></div>
+        <div class="hr"></div>
+        <div class="kv"><span>City</span><span>New York</span></div><div class="hr"></div>
+        <div class="kv"><span>Plan</span><span>Pro</span></div>
+      </div>
+      <div class="glass sec">
+        <div class="head"><span class="lbl">Recent Orders</span></div>
+        <div class="hr"></div>
+        <div class="kv"><span>#0041</span><span class="pill">Printing</span></div><div class="hr"></div>
+        <div class="kv"><span>#0039</span><span class="pill">Shipped</span></div>
+      </div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+<!-- C -->
+<div class="opt C">
+  <h2>C. Flat sections</h2>
+  <p class="why">No outer card at all. Sections sit on the page background with a small uppercase label. Glass is kept only for things you can tap (an order row), so glass always means "tap me".</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="body">
+      <div class="title" style="margin-bottom:6px">UrbanPrints NYC</div>
+      <span class="pill">Active</span>
+      <div class="section"><div class="figs"><div><b>38</b><small>Orders</small></div><div><b>$4,210</b><small>Revenue</small></div><div><b style="color:#5ac422">2</b><small>Issues</small></div></div></div>
+      <div class="section plain"><span class="lbl">Details</span><div class="kv"><span>City</span><span>New York</span></div><div class="kv"><span>Plan</span><span>Pro</span></div></div>
+      <div class="section"><span class="lbl">Recent Orders</span>
+        <div class="glass item"><span>#0041</span><span class="pill">Printing</span></div>
+        <div class="glass item"><span>#0039</span><span class="pill">Shipped</span></div>
+      </div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+<!-- D -->
+<div class="opt D">
+  <h2>D. Summary + tabs</h2>
+  <p class="why">One summary card at the top, then a segmented control (Orders, Info, Products). Only one section shows at a time, so a long page becomes a short one. Needs a new small component, so it costs the most to build.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="body">
+      <div class="glass sum">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">UrbanPrints NYC</b><span class="pill">Active</span></div>
+        <div class="stats"><div><b>38</b><small>Orders</small></div><div><b>$4,210</b><small>Revenue</small></div><div><b style="color:#5ac422">2</b><small>Issues</small></div></div>
+      </div>
+      <div class="seg"><span class="on">Orders</span><span>Info</span><span>Products</span></div>
+      <div class="item"><span>#0041</span><span class="pill">Printing</span></div>
+      <div class="item"><span>#0039</span><span class="pill">Shipped</span></div>
+      <div class="item"><span>#0036</span><span class="pill">DONE</span></div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+</div>
+<p class="tag">Working draft in .working/. Status labels, tab names and numbers here are illustrative; real labels come from orderStatusConfig.ts.</p>
+</body>
+</html>

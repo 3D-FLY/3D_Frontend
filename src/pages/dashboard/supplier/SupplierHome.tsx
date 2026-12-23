@@ -1,13 +1,19 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
-import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
+import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
+import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
+import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
+import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
+import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
+import NewOrdersMobile from "./NewOrdersMobile.js";
+import RejectModal from "./RejectModal.js";
 import { getSupplierOrders, type SupplierOrder } from "./mockSupplier.js";
-import { ORDER_STATUS_CONFIG } from "../../../constants/orderStatusConfig.js";
+import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { updateOrderStatus } from "../../../data/mockOrders.js";
 import { getNotificationsByRole, getNotificationCardClasses } from "../../../data/mockNotifications.js";
@@ -20,6 +26,8 @@ function formatDeadline(dateStr: string): string {
     month: "short",
   }  );
 }
+
+const MOBILE_TILE_STATUSES = ["pending", "in_production", "issue", "ready"] as const satisfies readonly OrderStatusKey[];
 
 const PROPOSED_COLUMNS = [
   { key: "id",        header: "Order #"    },
@@ -46,6 +54,7 @@ const ACTIVE_COLUMNS = [
 export default function SupplierHome() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<SupplierOrder[]>(() => getSupplierOrders());
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
 
   const pending = useMemo(() => orders.filter((o) => o.status === "pending"), [orders]);
   const active = useMemo(
@@ -57,15 +66,27 @@ export default function SupplierHome() {
     [orders],
   );
 
-  const handleAccept = (id: string) => {
-    updateOrderStatus(id, "accepted");
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: "accepted" } : o)));
-  };
-  const handleReject = (id: string) => {
-    updateOrderStatus(id, "cancelled");
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: "cancelled" } : o)));
+  // Mobile figures are filtered by the real calendar month.
+  const monthFigures = useMemo(() => {
+    const now = new Date();
+    const stats = (ref: Date) => {
+      const list = orders.filter((o) => isSameMonth(o.date, ref));
+      return {
+        count: list.length,
+        revenue: list
+          .filter((o) => o.status !== "cancelled" && o.status !== "pending")
+          .reduce((s, o) => s + o.payment, 0),
+      };
+    };
+    return { current: stats(now), previous: stats(previousMonth(now)) };
+  }, [orders]);
+
+  const changeStatus = (id: string, next: OrderStatusKey) => {
+    updateOrderStatus(id, next);
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: next } : o)));
   };
 
+  const openNotifications = getNotificationsByRole("supplier").filter((n) => n.status !== "resolved");
   const supplierNotifications = getNotificationsByRole("supplier").slice(0, 5);
 
   const revenueChartData = [
@@ -77,6 +98,18 @@ export default function SupplierHome() {
     { month: "Jun", revenue: revenueThisMonth },
   ];
 
+  // The number always equals the list the tile opens.
+  const statusTile = (status: OrderStatusKey, index: number) => (
+    <StatusBadge
+      key={status}
+      index={index}
+      count={orders.filter((o) => o.status === status).length}
+      label={ORDER_STATUS_CONFIG[status].label}
+      accentColor={ORDER_STATUS_CONFIG[status].accentColor}
+      onClick={() => navigate(`/dashboard/supplier/orders?status=${status}`)}
+    />
+  );
+
   return (
     <DashboardLayout role="supplier">
       <motion.div
@@ -86,15 +119,53 @@ export default function SupplierHome() {
         className="w-full"
       >
         <DashboardPage>
+          {/* ── MOBILE: title, summary, status tiles, new orders ───────────── */}
+          <DashboardPageTitle className="italic md:hidden">Welcome, David</DashboardPageTitle>
+          <SummaryCard
+            className="md:hidden"
+            figures={[
+              {
+                label: "Orders This Month",
+                value: monthFigures.current.count,
+                trend: `${pctChange(monthFigures.current.count, monthFigures.previous.count)} from last month`,
+                trendUp: monthFigures.current.count > monthFigures.previous.count,
+                to: "/dashboard/supplier/orders",
+              },
+              {
+                label: "Revenues",
+                value: `$${monthFigures.current.revenue.toLocaleString()}`,
+                trend: `${pctChange(monthFigures.current.revenue, monthFigures.previous.revenue)} from last month`,
+                trendUp: monthFigures.current.revenue > monthFigures.previous.revenue,
+                to: "/dashboard/supplier/revenue",
+              },
+            ]}
+          />
+          <StatusBadgeGrid className="md:hidden">
+            {MOBILE_TILE_STATUSES.map((status, i) => statusTile(status, i))}
+          </StatusBadgeGrid>
+          <DashboardCard title="New Orders" index={1} autoHeight className="md:hidden" viewAllTo="/dashboard/supplier/orders">
+            <NewOrdersMobile
+              orders={orders.filter((o) => o.status === "pending" || o.status === "accepted")}
+              onStatusChange={changeStatus}
+              onReject={setRejectingId}
+            />
+          </DashboardCard>
+
           {/* ── 1. STATUS CARDS ───────────────────────────────────────────── */}
-          <div className="grid min-h-[180px] grid-cols-1 gap-6 sm:grid-cols-3">
-            <StatusBadge count={pending.length} label={ORDER_STATUS_CONFIG.pending.label} accentColor={ORDER_STATUS_CONFIG.pending.accentColor} />
-            <StatusBadge count={active.length} label={ORDER_STATUS_CONFIG.in_production.label} accentColor={ORDER_STATUS_CONFIG.in_production.accentColor} />
-            <StatusBadge count={`$${revenueThisMonth.toFixed(0)}`} label="This Month" accentColor="green" />
+          <div className="hidden min-h-[150px] grid-cols-3 gap-6 md:grid">
+            {statusTile("pending", 0)}
+            {statusTile("in_production", 1)}
+            <StatusBadge
+              index={2}
+              count={`$${revenueThisMonth.toFixed(0)}`}
+              label="This Month"
+              accentColor="green"
+              onClick={() => navigate("/dashboard/supplier/revenue")}
+            />
           </div>
 
           {/* ── 2. PROPOSED ORDERS ────────────────────────────────────────── */}
-          <DashboardCard title="new orders" index={1} autoHeight viewAllTo="/dashboard/supplier/orders">
+          <DashboardCard title="new orders" index={1} autoHeight className="max-md:hidden" viewAllTo="/dashboard/supplier/orders">
             {pending.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No pending orders</p>
             ) : (
@@ -173,7 +244,7 @@ export default function SupplierHome() {
           </DashboardCard>
 
           {/* ── 3. IN PRODUCTION ──────────────────────────────────────────── */}
-          <DashboardCard title="IN PRODUCTION" index={2} autoHeight viewAllTo="/dashboard/supplier/orders">
+          <DashboardCard title="IN PRODUCTION" index={2} autoHeight className="max-md:hidden" viewAllTo="/dashboard/supplier/orders">
             {active.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No active orders</p>
             ) : (
@@ -234,7 +305,10 @@ export default function SupplierHome() {
 
             {/* Notifications */}
             <DashboardCard title="NOTIFICATIONS" index={3} autoHeight className="h-full" viewAllTo="/dashboard/supplier/notifications">
-              <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+              <div className="md:hidden">
+                <NotificationRowsMobile role="supplier" notifications={openNotifications} />
+              </div>
+              <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
                 <ScrollableContent scrollbarSide="left">
                   {supplierNotifications.length === 0 ? (
                     <p className="py-6 text-center text-sm text-zinc-500">No notifications</p>
@@ -243,7 +317,7 @@ export default function SupplierHome() {
                       <div
                         key={notification.id}
                         onClick={() => navigate(`/dashboard/supplier/notifications/${notification.id}`)}
-                        className={getNotificationCardClasses(notification.reason)}
+                        className={getNotificationCardClasses(notification.status)}
                       >
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="text-[clamp(13px,1vw,14.5px)] font-semibold uppercase tracking-wide text-zinc-100">
@@ -296,6 +370,18 @@ export default function SupplierHome() {
           </div>
         </DashboardPage>
       </motion.div>
+
+      <AnimatePresence>
+        {rejectingId && (
+          <RejectModal
+            key="reject-modal"
+            orderId={rejectingId}
+            onClose={() => setRejectingId(null)}
+            // Same result as rejecting from the order page.
+            onSubmit={() => changeStatus(rejectingId, "issue")}
+          />
+        )}
+      </AnimatePresence>
     </DashboardLayout>
   );
 }

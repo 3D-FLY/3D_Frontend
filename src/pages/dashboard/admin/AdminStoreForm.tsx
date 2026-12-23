@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import EntityFormPage, {
@@ -18,6 +18,9 @@ const LIST_PATH = "/dashboard/admin/users";
 export default function AdminStoreForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Edit opened from a detail page returns there; otherwise to the list.
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const backTo = from ?? LIST_PATH;
   const existing = id ? getAdminStoreById(id) : undefined;
 
   if (id && !existing) {
@@ -48,15 +51,15 @@ export default function AdminStoreForm() {
     };
     if (existing) updateAdminStore(existing.id, input);
     else addAdminStore(input);
-    navigate(LIST_PATH, { replace: true });
+    navigate(backTo, { replace: true });
   };
 
   return (
     <EntityFormPage
       title={existing ? "Edit Store" : "Add Store"}
-      backTo={LIST_PATH}
-      backLabel="Back to Stores"
-      accentColor="#22a8c4"
+      backTo={backTo}
+      backLabel={from ? "Back" : "Back to Stores"}
+      accentColor="#5ac422"
       withPlan
       namePlaceholder="e.g. UrbanPrints NYC"
       cityPlaceholder="e.g. New York, United States"

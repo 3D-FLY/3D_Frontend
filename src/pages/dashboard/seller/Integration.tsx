@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import Modal from "../../../features/dashboard/components/Modal.js";
@@ -190,7 +191,7 @@ export default function IntegrationPage() {
               >
                 {connected.map((store, i) => (
                   <motion.div key={`${store.platform}-${i}`} variants={rowVariants}>
-                    <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]">
+                    <div className="flex items-center gap-4 max-md:flex-wrap rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]">
                       <img
                         src={PLATFORM_ICONS[store.platform]}
                         alt={PLATFORM_LABELS[store.platform]}
@@ -204,15 +205,13 @@ export default function IntegrationPage() {
                           {store.storeName} · {store.url}
                         </span>
                       </div>
-                      <div className="flex shrink-0 items-center gap-3">
+                      <div className="flex shrink-0 items-center gap-3 max-md:w-full max-md:justify-between">
                         <ConnectionStatus status={store.status} />
-                        <button
-                          type="button"
-                          onClick={() => handleDisconnect(store)}
-                          className="rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white/40 transition-colors hover:border-red-400/30 hover:text-red-400"
+                        <ActionButton
+                          onClick={() => handleDisconnect(store)} variant="danger" size="sm"
                         >
                           Disconnect
-                        </button>
+                        </ActionButton>
                       </div>
                     </div>
                   </motion.div>
@@ -240,7 +239,7 @@ export default function IntegrationPage() {
                   <div
                     key={platform}
                     className={[
-                      "flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-white/[0.07] p-6 transition-colors",
+                      "flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-white/[0.07] p-6 max-md:px-2 max-md:py-4 transition-colors",
                       comingSoon
                         ? "cursor-not-allowed opacity-45"
                         : "hover:border-white/20",
@@ -259,13 +258,11 @@ export default function IntegrationPage() {
                         Coming Soon
                       </span>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => openModal(platform)}
-                        className="rounded-md border border-green-500/40 bg-green-500/10 px-4 py-2 text-[12px] font-bold uppercase tracking-wide text-green-500 transition-colors hover:bg-green-500/20"
+                      <ActionButton
+                        onClick={() => openModal(platform)} size="sm"
                       >
                         + Connect
-                      </button>
+                      </ActionButton>
                     )}
                   </div>
                   );
@@ -309,21 +306,17 @@ export default function IntegrationPage() {
           </p>
 
           <div className="flex gap-3 pt-1">
-            <button
-              type="button"
-              onClick={closeModal}
-              className="flex-1 rounded-md border border-white/10 py-2 text-sm text-white/60 transition-colors hover:border-white/30 hover:text-white"
+            <ActionButton
+              onClick={closeModal} className="flex-1"
             >
               Cancel
-            </button>
-            <button
-              type="button"
+            </ActionButton>
+            <ActionButton
               onClick={handleConnect}
-              disabled={!canConnect}
-              className="flex-1 rounded-md bg-green-500 py-2 text-sm font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!canConnect} variant="primary" className="flex-1"
             >
               Connect
-            </button>
+            </ActionButton>
           </div>
         </Modal>
       )}

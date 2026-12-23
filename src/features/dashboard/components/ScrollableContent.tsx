@@ -182,7 +182,7 @@ export default function ScrollableContent({
     <div className="relative flex min-h-0 w-full flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-row gap-4">
         {scrollbarSide === "left" && bar}
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             ref={scrollRef}
             className={`scrollbar-native-hidden min-h-0 flex-1 overflow-y-auto ${className}`}

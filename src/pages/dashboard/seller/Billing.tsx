@@ -11,10 +11,12 @@ import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?ur
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
+import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { CURRENT_SELLER_ID } from "../../../data/currentUser.js";
@@ -158,7 +160,8 @@ export default function BillingPage() {
         <DashboardPage header={<DashboardPageTitle>BILLING</DashboardPageTitle>}>
 
           {/* ── Section 1a — Primary stats ──────────────────────────────── */}
-          <div className="grid min-h-[180px] w-full grid-cols-1 gap-6 sm:grid-cols-3">
+          <SummaryCard className="md:hidden" figures={primaryStatCards.map(({ label, value }) => ({ label, value }))} />
+          <div className="hidden min-h-[150px] w-full grid-cols-3 gap-6 md:grid">
             {primaryStatCards.map((card) => (
               <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
             ))}
@@ -276,18 +279,16 @@ export default function BillingPage() {
                   ))}
                 </ul>
                 <div>
-                  <button
-                    type="button"
-                    className="rounded-md border border-green-500/40 px-5 py-2 text-[13px] font-bold uppercase italic tracking-wide text-green-500 transition-colors hover:bg-green-500/10"
+                  <ActionButton
                   >
                     Upgrade to Enterprise
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
             </DashboardCard>
 
             <DashboardCard index={3} title="PAYMENT METHOD" autoHeight withBackground={false}>
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 max-md:flex-col max-md:items-stretch max-md:border-0 max-md:bg-transparent max-md:p-0">
                 <div className="flex items-center gap-4">
                   <CreditCard size={24} className="shrink-0 text-white/40" />
                   <div className="flex flex-col gap-0.5">
@@ -297,18 +298,36 @@ export default function BillingPage() {
                     <span className="text-[12px] text-white/40">Visa · Expires 12/26</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white/40 transition-colors hover:border-white/30 hover:text-white/70"
+                <ActionButton size="sm"
                 >
                   Change Card
-                </button>
+                </ActionButton>
               </div>
             </DashboardCard>
           </div>
 
           {/* ── Section 5 — Invoice History ──────────────────────────────── */}
           <DashboardCard index={4} title="INVOICES" autoHeight withBackground={false}>
+            <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
+              {mockInvoices.map((inv) => (
+                <li key={inv.id} className="flex items-center gap-3 py-3">
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-[13px] font-semibold text-zinc-100">{inv.id}</span>
+                    <span className="text-[12px] text-zinc-400">{inv.date}</span>
+                  </div>
+                  <InvoiceStatusBadge status={inv.status} />
+                  <span className="text-[13px] font-semibold text-white">{inv.amount}</span>
+                  <button
+                    type="button"
+                    aria-label={`Download ${inv.id}`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:text-white"
+                  >
+                    <Download size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden md:block">
             <DashboardTable
               variant="data"
               scrollable
@@ -342,6 +361,7 @@ export default function BillingPage() {
                 return null;
               }}
             />
+            </div>
           </DashboardCard>
 
         </DashboardPage>

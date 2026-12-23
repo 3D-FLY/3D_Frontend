@@ -1,3 +1,4 @@
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import {
   useCallback,
   useEffect,
@@ -207,14 +208,12 @@ function CitySelector({ onAdd }) {
         </div>
       </div>
       <div className="flex flex-col gap-1 shrink-0 md:flex-row md:items-center md:gap-4">
-        <button
-          type="button"
+        <ActionButton
           disabled={!selectedCity || !supplierName.trim()}
-          onClick={handleAdd}
-          className="h-10 min-w-[130px] rounded-md bg-[#5ac422] px-5 text-[13px] font-extrabold uppercase italic tracking-wide text-black transition-opacity disabled:opacity-40 hover:brightness-110"
+          onClick={handleAdd} variant="primary" className="min-w-[130px]"
         >
           Add to Map
-        </button>
+        </ActionButton>
         {error && !success && <p className="text-sm text-rose-400">{error}</p>}
         {success && (
           <p className="text-sm font-semibold text-[#5ac422] flex items-center gap-1.5">

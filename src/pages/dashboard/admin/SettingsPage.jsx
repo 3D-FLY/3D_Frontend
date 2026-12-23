@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Eye, EyeOff, Trash2, Check, X } from "lucide-react";
 import Modal from "../../../features/dashboard/components/Modal.js";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
@@ -13,8 +14,6 @@ import Input from "../../../components/ui/Input.js";
 
 const INPUT =
   "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
-const SAVE_BTN =
-  "h-10 px-6 rounded-md bg-[#5ac422] text-[13px] font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-opacity";
 const LABEL =
   "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
 
@@ -76,20 +75,16 @@ function ChangePasswordModal({ onClose }) {
         />
 
         <div className="flex gap-3 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-md border border-white/10 py-2 text-sm text-zinc-300 hover:text-white hover:border-white/30 transition-colors"
+          <ActionButton
+            onClick={onClose} className="flex-1"
           >
             Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-md bg-[#5ac422] py-2 text-sm font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-all"
+          </ActionButton>
+          <ActionButton
+            onClick={onClose} variant="primary" className="flex-1"
           >
             Save
-          </button>
+          </ActionButton>
         </div>
     </Modal>
   );
@@ -218,7 +213,7 @@ function ProfileSection() {
       </div>
 
       <div className="flex justify-end">
-        <button className={SAVE_BTN}>Save</button>
+        <ActionButton variant="primary">Save</ActionButton>
       </div>
 
       {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
@@ -302,12 +297,11 @@ function AdminUsersSection() {
 
       {/* Invite toggle */}
       <div>
-        <button
-          onClick={() => setInviteOpen((o) => !o)}
-          className="h-9 rounded-md border border-[#5ac422]/50 px-5 text-[13px] font-bold italic uppercase tracking-wide text-[#5ac422] transition-colors hover:bg-[#5ac422]/10"
+        <ActionButton
+          onClick={() => setInviteOpen((o) => !o)} size="sm"
         >
           {inviteOpen ? "Cancel" : "+ Invite Admin"}
-        </button>
+        </ActionButton>
       </div>
 
       {/* Animated invite form */}
@@ -339,9 +333,9 @@ function AdminUsersSection() {
                   <option value="Super Admin">Super Admin</option>
                 </select>
               </div>
-              <button className={SAVE_BTN} onClick={handleSend}>
+              <ActionButton variant="primary" onClick={handleSend}>
                 Send
-              </button>
+              </ActionButton>
             </div>
           </motion.div>
         )}
@@ -432,7 +426,7 @@ function PlatformSection() {
         </div>
       </div>
       <div className="flex justify-end">
-        <button className={SAVE_BTN}>Save</button>
+        <ActionButton variant="primary">Save</ActionButton>
       </div>
     </div>
   );

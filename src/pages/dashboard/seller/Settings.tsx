@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Eye, EyeOff } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton, { actionButtonClass } from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import Modal from "../../../features/dashboard/components/Modal.js";
@@ -11,8 +12,6 @@ import Input from "../../../components/ui/Input.js";
 
 const INPUT =
   "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
-const SAVE_BTN =
-  "h-10 px-6 rounded-md bg-[#5ac422] text-[13px] font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-opacity";
 const LABEL =
   "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
 
@@ -64,20 +63,16 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       />
 
       <div className="flex gap-3 pt-1">
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex-1 rounded-md border border-white/10 py-2 text-sm text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+        <ActionButton
+          onClick={onClose} className="flex-1"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex-1 rounded-md bg-[#5ac422] py-2 text-sm font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
+        </ActionButton>
+        <ActionButton
+          onClick={onClose} variant="primary" className="flex-1"
         >
           Save
-        </button>
+        </ActionButton>
       </div>
     </Modal>
   );
@@ -101,11 +96,11 @@ function ProfileHeader() {
   const initials = initialsOf(MOCK_STORE.storeName);
 
   return (
-    <div className="flex items-center gap-10 py-10">
+    <div className="flex items-center gap-10 py-10 max-md:gap-4 max-md:py-2">
 
         {/* Avatar */}
         <div
-          className="relative h-32 w-32 flex-shrink-0 cursor-pointer rounded-full"
+          className="relative h-32 w-32 max-md:h-20 max-md:w-20 flex-shrink-0 cursor-pointer rounded-full"
           onMouseEnter={() => setHovering(true)}
           onMouseLeave={() => setHovering(false)}
           onClick={() => fileRef.current?.click()}
@@ -118,7 +113,7 @@ function ProfileHeader() {
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#5ac422]/40 bg-[#5ac422]/20 select-none">
-              <span className="text-4xl font-bold text-[#5ac422]">{initials}</span>
+              <span className="text-4xl max-md:text-2xl font-bold text-[#5ac422]">{initials}</span>
             </div>
           )}
 
@@ -146,11 +141,11 @@ function ProfileHeader() {
         </div>
 
         {/* Store info */}
-        <div className="flex min-w-0 flex-col gap-4">
-          <span className="text-[36px] font-bold leading-none text-white">
+        <div className="flex min-w-0 flex-col gap-4 max-md:gap-2">
+          <span className="break-words text-[36px] max-md:text-2xl font-bold leading-none text-white">
             {MOCK_STORE.storeName}
           </span>
-          <span className="text-lg text-zinc-400">{MOCK_STORE.email}</span>
+          <span className="text-lg max-md:truncate max-md:text-sm text-zinc-400">{MOCK_STORE.email}</span>
           <span className="w-fit rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-4 py-1.5 text-[13px] font-bold text-[#5ac422]">
             {MOCK_STORE.plan}
           </span>
@@ -232,7 +227,7 @@ function StoreDetailsSection() {
       </div>
 
       <div className="flex justify-end">
-        <button className={SAVE_BTN}>Save</button>
+        <ActionButton variant="primary">Save</ActionButton>
       </div>
 
       {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
@@ -251,7 +246,7 @@ function EndPartnershipSection() {
       </p>
       <a
         href="mailto:support@3dfly.com?subject=End%20Store%20Partnership"
-        className="flex w-fit items-center gap-2 rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/60 transition-colors hover:border-white/40 hover:text-white"
+        className={`${actionButtonClass()} self-start`}
       >
         Contact Support →
       </a>

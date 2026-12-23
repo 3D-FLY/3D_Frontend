@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, Package } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import Modal from "../../../features/dashboard/components/Modal.js";
@@ -112,20 +113,16 @@ export function EditProductModal({ product, onSave, onClose }: EditProductModalP
       </div>
 
       <div className="flex gap-3 pt-1">
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex-1 rounded-md border border-white/10 py-2 text-sm text-zinc-300 hover:text-white hover:border-white/30 transition-colors"
+        <ActionButton
+          onClick={onClose} className="flex-1"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          onClick={() => { if (form.name.trim()) onSave(form); }}
-          className="flex-1 rounded-md bg-[#5ac422] py-2 text-sm font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-all"
+        </ActionButton>
+        <ActionButton
+          onClick={() => { if (form.name.trim()) onSave(form); }} variant="primary" className="flex-1"
         >
           Save
-        </button>
+        </ActionButton>
       </div>
     </Modal>
   );
@@ -226,11 +223,11 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
   return (
     <div
-      className="flex cursor-pointer items-center gap-5 rounded-xl border border-white/10 bg-white/11 px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]"
+      className="flex cursor-pointer items-center gap-5 max-md:gap-3 max-md:py-3 rounded-xl border border-white/10 bg-white/11 px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]"
       onClick={onView}
     >
       {/* Thumbnail */}
-      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-zinc-800">
+      <div className="h-20 w-20 max-md:h-16 max-md:w-16 shrink-0 overflow-hidden rounded-xl bg-zinc-800">
         {imgError || !product.image ? (
           <div className="flex h-full w-full items-center justify-center">
             <Package size={24} className="text-zinc-600" />
@@ -248,28 +245,33 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
       {/* Name + SKU */}
       <div className="flex min-w-0 flex-[2] flex-col gap-1">
         <span className="truncate text-[15px] font-semibold text-white">{product.name}</span>
-        <span className="text-xs uppercase tracking-wider text-white/35">{product.sku}</span>
+        <span className="text-xs uppercase tracking-wider text-white/35 max-md:text-zinc-400">{product.sku}</span>
+        {/* Mobile: price and cost under the name; the rest is on the product page */}
+        <span className="flex items-baseline gap-2 md:hidden">
+          <span className="text-sm font-bold text-green-500">${product.price.toFixed(2)}</span>
+          <span className="text-[12px] text-zinc-400">Cost ${product.cost.toFixed(2)}</span>
+        </span>
       </div>
 
       {/* Cost */}
-      <div className="flex w-20 shrink-0 flex-col gap-0.5">
+      <div className="hidden md:flex w-20 shrink-0 flex-col gap-0.5">
         <span className="text-[11px] uppercase tracking-wider text-white/40">Cost</span>
         <span className="text-sm font-medium text-white/85">${product.cost.toFixed(2)}</span>
       </div>
 
       {/* Price */}
-      <div className="flex w-20 shrink-0 flex-col gap-0.5">
+      <div className="hidden md:flex w-20 shrink-0 flex-col gap-0.5">
         <span className="text-[11px] uppercase tracking-wider text-white/40">Price</span>
         <span className="text-base font-bold text-green-500">${product.price.toFixed(2)}</span>
       </div>
 
       {/* Platform icons */}
-      <div className="flex min-w-0 flex-[1] flex-wrap items-center gap-2">
+      <div className="hidden md:flex min-w-0 flex-[1] flex-wrap items-center gap-2">
         <PlatformIconsRow stores={product.stores} />
       </div>
 
       {/* Details */}
-      <div className="flex w-36 shrink-0 flex-col gap-1.5">
+      <div className="hidden md:flex w-36 shrink-0 flex-col gap-1.5">
         <span className="text-[11px] uppercase tracking-wider text-white/40">Details</span>
         <span className="text-sm font-medium text-white/85">{product.details.printTime}</span>
         <span className="text-sm font-medium text-white/85">{product.details.weight}</span>
@@ -286,7 +288,8 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
         <button
           type="button"
           onClick={onMenuToggle}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-200"
+          aria-label={`${product.name} actions`}
+          className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-200"
         >
           <MoreHorizontal size={16} />
         </button>
@@ -345,26 +348,25 @@ export default function SellerProductsPage() {
       >
         <DashboardPage
           header={
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4 max-md:flex-wrap max-md:gap-3">
               <div className="flex items-center gap-3">
                 <DashboardPageTitle>PRODUCTS</DashboardPageTitle>
                 <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
                   {products.length}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate("/dashboard/seller/products/new")}
-                className="h-10 whitespace-nowrap rounded-md bg-green-500 px-5 text-[13px] font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
+              <ActionButton
+                onClick={() => navigate("/dashboard/seller/products/new")} variant="primary"
               >
                 + Add Product
-              </button>
+              </ActionButton>
             </div>
           }
         >
           <DashboardCard
             title="ALL PRODUCTS"
             autoHeight
+            bareOnMobile
             withBackground={false}
             headerAction={
               <input
@@ -372,7 +374,7 @@ export default function SellerProductsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search…"
-                className="w-48 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+                className="w-48 max-md:w-36 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
               />
             }
           >
@@ -381,7 +383,7 @@ export default function SellerProductsPage() {
             ) : (
               <motion.div variants={listVariants} initial="hidden" animate="show" className="flex flex-col gap-2">
                 {filtered.map((product) => (
-                  <motion.div key={product.id} variants={rowVariants}>
+                  <motion.div key={product.id} variants={rowVariants} className={openMenuId === product.id ? "relative z-20" : ""}>
                     <ProductRow
                       product={product}
                       menuOpen={openMenuId === product.id}

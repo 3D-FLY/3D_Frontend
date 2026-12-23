@@ -49,15 +49,20 @@ export default function SupplierExample() {
 - Placeholder pages use the "Coming Soon" card from `src/pages/dashboard/admin/StoresPage.tsx`.
 
 ## Mobile shell (below `md`)
-- `DashboardLayout` switches to the mobile shell **only for roles that have an entry in `MOBILE_NAV`** (`src/features/dashboard/mobileNav.ts`). Right now that's Admin. Seller and Supplier are `null` (to be designed) and keep the desktop layout at every width.
+- `DashboardLayout` switches to the mobile shell **only for roles that have an entry in `MOBILE_NAV`** (`src/features/dashboard/mobileNav.ts`). All three roles have one. A `null` entry keeps the desktop layout at every width.
 - Below `md`, the shell hides the desktop navbar, green banner, sidebar, and `FooterSlim`, and renders `MobileTopBar` (logo, role title from `roleLabels`, profile `UserMenu`) + `MobileBottomNav` (icon with the label under it, unread badge on Notifications). Both are in `src/features/dashboard/components/`.
 - **Order and contents come only from `MOBILE_NAV[role]`.** `bottomBar` and `profileMenu` list route paths of existing sidebar items (label and icon come from `adminItems` / `sellerItems` / `supplierItems`). `profileMenu` also accepts `"profile"` (→ the role's Settings page) and `"signout"` (→ `/login`). To reorder or add items, edit that array and nothing else.
 - To give a role its mobile shell, replace its `null` with a config. If an item isn't a sidebar item yet, add it to the role's sidebar array first.
 - Admin pages with no place on mobile: Supplier Map, Store(s). Detail pages are reached from the lists.
 - Layout offsets: desktop values (`NAVBAR_H`, `SIDEBAR_W`, `BANNER_SLOT`, `MAIN_PL`) and mobile values (`MOBILE_TOPBAR_H`, `MOBILE_BOTTOM_NAV_H`) are passed as CSS variables and switched with `md:` classes (`MOBILE_SHELL_MAIN_CLASS`). Change the constants, not the classes.
 - Account menu copy is "Sign out" (never "Log Out").
-- KPI tiles on mobile: wrap `StatusBadge`s in `StatusBadgeGrid` (2 per row below `md`, fixed tile height). Admin Home and Payments use it.
-- Tables on mobile: render cards instead (`hidden md:block` table + `md:hidden` list). Example: `OrdersListMobile.tsx` next to `OrdersPage.jsx`.
+- KPI tiles on mobile: wrap `StatusBadge`s in `StatusBadgeGrid` (2 per row below `md`, fixed tile height). Number centered, label inside the tile; a tile with `onClick` also shows a small arrow. Same tile on mobile and desktop.
+- Mobile home skeleton (all roles): `SummaryCard`, then `StatusBadge`s in a `StatusBadgeGrid` (each opens Orders with `?status=`), then lists to act on (`NewOrdersMobile`, `NotificationRowsMobile`), then charts. Home lists every notification that is not `resolved`, seen or not.
+- Tables on mobile: render cards instead (`hidden md:block` table + `md:hidden` list). Orders use the shared `OrderCardsMobile` (Admin through its `OrdersListMobile` wrapper). All Orders pages filter with `StatusFilterChips` and keep the filter in the URL (`?status=`).
+- Popups on mobile must render in `<body>` (`Modal` and `RejectModal` use a portal), otherwise the fixed bars cover them.
+- Detail pages (order, notification, product, supplier, store) share one skeleton: `DetailHeader` (Back, title, status or badge, `action`), then the next action, then `DashboardCard`s made of `DetailRow`s. Orders also use `OrderProduct` and `OrderIssueBanner`. Below `lg` the two columns use `max-lg:contents` and cards are sorted with `max-lg:order-*`: action, product, money, shipping, the rest. No boxes inside cards. Order lists inside a detail page use `OrderRows`, not a table.
+- **Buttons:** always `ActionButton` (`actionButtonClass()` for links). One `primary` per screen, named after its result ("Mark as Ready"); the rest `secondary`; red actions `danger` (quiet text), `dangerFilled` only to confirm in a dialog. Never hand-write button classes. Choice chips and icon-only buttons are not `ActionButton`s.
+- On detail pages below `md`, the primary action goes in `ActionBar` (fixed above the bottom nav, also shows the result message with Undo) and rare actions go in `ActionMenu` (the "⋯" sheet).
 - Admin order details are a page (`/dashboard/admin/orders/:id`, `AdminOrderDetail.tsx`) with a Back button, not a popup. The order rows come from the `adminOrders.ts` adapter.
 
 - Admin add/edit for suppliers and stores are pages, not popups: `/dashboard/admin/suppliers/new|:id/edit` and `/dashboard/admin/users/new|:id/edit` (`AdminSupplierForm.tsx`, `AdminStoreForm.tsx`, shared `EntityFormPage.tsx`). Their lists come from the in-memory adapters `adminSuppliers.ts` / `adminStores.ts`.
@@ -67,4 +72,3 @@ export default function SupplierExample() {
 - Suspense fallback differs: `null` (admin/seller) vs `<LoadingPage />` (supplier). Follow the role you're working in until this is decided.
 - `AdminDashboardShell` (layout in the route, `/dashboard/admin/supplier-map`) vs layout inside the page (everything else). Use layout-inside-page for new pages.
 - Admin has both `/supplier-map` and `/map`. The sidebar label "Store" points at `/stores`.
-- Profile-menu "Payments" for Seller/Supplier (Billing / Revenues?) is still open, to decide when their mobile designs are ready.

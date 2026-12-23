@@ -3,8 +3,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Camera, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import DetailHeader from "../../../features/dashboard/components/DetailHeader.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
-import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
+import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import Input from "../../../components/ui/Input.js";
 // @ts-ignore — JSX component without declarations
 import UploadDropCard from "../../../features/home/FileUploader/UploadDropCard.jsx";
@@ -360,10 +362,6 @@ export default function AddProductPage() {
     "rounded-md border border-green-500/40 bg-green-500/15 px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide text-green-500 transition-colors";
   const inactiveTgl =
     "rounded-md border border-white/10 bg-white/[0.03] px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white/40 transition-colors hover:border-white/20 hover:text-white/60";
-  const backBtnCls =
-    "rounded-md border border-white/10 px-8 py-3 text-sm font-extrabold uppercase italic tracking-wide text-white/60 transition-all hover:border-white/30 hover:text-white";
-  const nextBtnCls =
-    "rounded-md bg-green-500 px-8 py-3 text-sm font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <DashboardLayout role="seller">
@@ -374,19 +372,7 @@ export default function AddProductPage() {
         className="w-full"
       >
         <DashboardPage
-          header={
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => navigate("/dashboard/seller/products")}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 text-white/40 transition-colors hover:border-white/30 hover:text-white"
-                title="Back to Products"
-              >
-                <ArrowLeft size={18} />
-              </button>
-              <DashboardPageTitle>{isEdit ? "EDIT PRODUCT" : "ADD PRODUCT"}</DashboardPageTitle>
-            </div>
-          }
+          header={<DetailHeader title={isEdit ? "Edit Product" : "Add Product"} backTo="/dashboard/seller/products" backLabel="Back to Products" />}
         >
           <Stepper step={step} />
 
@@ -554,14 +540,12 @@ export default function AddProductPage() {
                 </div>
 
                 <div className="flex items-center justify-end rounded-2xl border border-white/10 bg-white/[0.07] px-6 py-4">
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={() => setStep(2)}
-                    disabled={!canProceedStep1}
-                    className={nextBtnCls}
+                    disabled={!canProceedStep1} variant="primary"
                   >
                     Next →
-                  </button>
+                  </ActionButton>
                 </div>
               </motion.div>
             )}
@@ -715,12 +699,12 @@ export default function AddProductPage() {
                 </div>
 
                 <div className="mx-auto flex w-full max-w-[560px] items-center justify-between rounded-2xl border border-white/10 bg-white/[0.07] px-6 py-4">
-                  <button type="button" onClick={() => setStep(1)} className={backBtnCls}>
+                  <ActionButton onClick={() => setStep(1)} >
                     ← Back
-                  </button>
-                  <button type="button" onClick={() => setStep(3)} className={nextBtnCls}>
+                  </ActionButton>
+                  <ActionButton onClick={() => setStep(3)} variant="primary">
                     Next →
-                  </button>
+                  </ActionButton>
                 </div>
               </motion.div>
             )}
@@ -998,22 +982,20 @@ export default function AddProductPage() {
                 </div>
 
                 <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.07] px-6 py-4">
-                  <button type="button" onClick={() => setStep(2)} className={backBtnCls}>
+                  <ActionButton onClick={() => setStep(2)} >
                     ← Back
-                  </button>
+                  </ActionButton>
                   <div className="flex items-center gap-2 text-sm">
                     <span className="text-white/40">Cost: ${pricing.totalCost}</span>
                     <span className="text-white/30">→</span>
                     <span className="font-semibold text-green-500">Price: ${finalPrice}</span>
                   </div>
-                  <button
-                    type="button"
+                  <ActionButton
                     onClick={handleSubmit}
-                    disabled={!productName.trim()}
-                    className={nextBtnCls}
+                    disabled={!productName.trim()} variant="primary"
                   >
                     {isEdit ? "Save Changes" : "Add Product"}
-                  </button>
+                  </ActionButton>
                 </div>
               </motion.div>
             )}

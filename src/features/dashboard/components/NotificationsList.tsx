@@ -141,7 +141,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
                     orderId={notification.orderId}
                     title={notification.title}
                     description={notification.description}
-                    reason={notification.reason}
+                    status={notification.status}
                     index={i}
                     glassOnMobile={bareOnMobile}
                     onClick={() => navigate(roleInboxPath(role, notification.id))}

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import { mockCapabilities } from "./mockSupplier.js";
@@ -622,26 +623,22 @@ export default function SupplierCapabilities() {
               </AnimatePresence>
 
               {/* Add printer button */}
-              <button
-                type="button"
-                onClick={addPrinter}
-                className="flex items-center gap-2 rounded-xl border border-dashed border-white/15 px-4 py-2.5 text-[12px] font-bold uppercase tracking-wide text-white/40 transition-colors hover:border-white/25 hover:text-white/60 w-full justify-center"
+              <ActionButton
+                onClick={addPrinter} className="w-full"
               >
                 + Add Printer
-              </button>
+              </ActionButton>
 
             </div>
           </DashboardCard>
 
           <div className="flex items-center justify-end gap-3">
             {saved && <span className="text-[12px] font-semibold text-green-500">Saved successfully.</span>}
-            <button
-              type="button"
-              onClick={handleSave}
-              className="rounded-md bg-green-500 px-8 py-3 text-sm font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
+            <ActionButton
+              onClick={handleSave} variant="primary"
             >
               Save
-            </button>
+            </ActionButton>
           </div>
         </DashboardPage>
       </motion.div>

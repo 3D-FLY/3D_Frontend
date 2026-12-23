@@ -3,12 +3,15 @@ import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Package, MoreHorizontal } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import Modal from "../../../features/dashboard/components/Modal.js";
-import { ORDER_STATUS_CONFIG, ORDER_STATUS_KEYS, type OrderStatusKey as OrderStatus } from "../../../constants/orderStatusConfig.js";
+import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
+import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
+import type { OrderStatusKey as OrderStatus } from "../../../constants/orderStatusConfig.js";
 import { mockOrders as sharedOrders } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
@@ -71,8 +74,6 @@ const mockOrders: SellerOrder[] = sharedOrders
   });
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const FILTER_STATUSES = ORDER_STATUS_KEYS.filter((s) => s !== "delivered");
 
 const PAST_ORDERS_COLUMNS = [
   { key: "order",   header: "Order #" },
@@ -181,11 +182,12 @@ function RowMenu({
   }, [open]);
 
   return (
-    <div ref={ref} className="relative" onClick={(e) => e.stopPropagation()}>
+    <div ref={ref} data-open={open} className="relative" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+        className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white max-md:h-11 max-md:w-11"
+        aria-label={`Order ${order.id} actions`}
         title={`Order ${order.id} actions`}
       >
         <MoreHorizontal size={18} />
@@ -271,21 +273,17 @@ function DisputeModal({
       </div>
 
       <div className="flex items-center justify-end gap-3">
-        <button
-          type="button"
+        <ActionButton
           onClick={onClose}
-          className="rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-white/50 transition-colors hover:text-white"
         >
           Cancel
-        </button>
-        <button
-          type="button"
+        </ActionButton>
+        <ActionButton
           disabled={!disputeText.trim()}
-          onClick={onSubmit}
-          className="rounded-lg bg-yellow-400 px-4 py-2 text-sm font-extrabold italic uppercase tracking-wide text-black transition-[filter] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:brightness-100"
+          onClick={onSubmit} variant="primary"
         >
           Submit Dispute
-        </button>
+        </ActionButton>
       </div>
     </Modal>
   );
@@ -296,16 +294,12 @@ function DisputeModal({
 export default function SellerOrdersPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const statusParam = searchParams.get("status");
-  const statusFilter =
-    statusParam && (ORDER_STATUS_KEYS as readonly string[]).includes(statusParam)
-      ? statusParam
-      : "all";
+  const statusFilter = parseStatusFilter(searchParams.get("status"));
   const [search, setSearch]           = useState("");
   const [disputeOrder, setDisputeOrder] = useState<SellerOrder | null>(null);
   const [disputeText, setDisputeText]   = useState("");
 
-  const setStatusFilter = (s: string) => {
+  const setStatusFilter = (s: StatusFilter) => {
     const next = new URLSearchParams(searchParams);
     if (s === "all") next.delete("status");
     else next.set("status", s);
@@ -335,6 +329,36 @@ export default function SellerOrdersPage() {
     });
   }, [search]);
 
+  const openOrder = (id: string) => navigate(`/dashboard/seller/orders/${id.replace("#", "")}`);
+
+  const mobileCards = (orders: SellerOrder[], showStatus: boolean) => (
+    <OrderCardsMobile
+      className="md:hidden"
+      items={orders.map((o) => ({
+        key: o.id,
+        number: o.id,
+        title: o.product.name,
+        date: formatDate(o.date),
+        amount: `$${o.total.toFixed(2)}`,
+        ...(showStatus && { status: o.status }),
+      }))}
+      onSelect={openOrder}
+      renderAction={(id) => {
+        const order = orders.find((o) => o.id === id);
+        return order ? (
+          <RowMenu
+            order={order}
+            onViewOrder={() => openOrder(id)}
+            onOpenDispute={() => {
+              setDisputeOrder(order);
+              setDisputeText("");
+            }}
+          />
+        ) : null;
+      }}
+    />
+  );
+
   return (
     <DashboardLayout role="seller">
       <motion.div
@@ -355,172 +379,154 @@ export default function SellerOrdersPage() {
         >
           {/* ── Filters ─────────────────────────────────────────────────── */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap gap-2">
-              {(["all", ...FILTER_STATUSES] as string[]).map((s) => {
-                const isActive = statusFilter === s;
-                const label =
-                  s === "all" ? "All" : ORDER_STATUS_CONFIG[s as OrderStatus]?.label ?? s;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setStatusFilter(s)}
-                    className={[
-                      "relative rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-wide transition-colors",
-                      isActive
-                        ? "text-[#5ac422]"
-                        : "border border-white/10 bg-transparent text-zinc-400 hover:border-white/20 hover:text-zinc-200",
-                    ].join(" ")}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="seller-orders-active-pill"
-                        className="absolute inset-0 rounded-full border border-[#5ac422]/40 bg-[#5ac422]/15"
-                        transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative z-10">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <StatusFilterChips value={statusFilter} onChange={setStatusFilter} layoutId="seller-orders-active-pill" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by product name or order number…"
-              className="min-w-[200px] flex-1 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+              className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
             />
           </div>
 
           {/* ── Table ───────────────────────────────────────────────────── */}
-          <DashboardCard title="MY ORDERS" autoHeight>
+          <DashboardCard title="MY ORDERS" autoHeight bareOnMobile>
             {filtered.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No orders found.</p>
             ) : (
-              <DashboardTable
-                variant="list"
-                gridTemplateColumns={GRID_TEMPLATE}
-                columns={TABLE_COLUMNS}
-                rows={filtered}
-                getRowKey={(o) => o.id}
-                hoverable
-                scrollable={false}
-                onRowClick={(o) =>
-                  navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
-                }
-                renderCell={(o, key) => {
-                  if (key === "order") {
-                    return (
-                      <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
-                        {o.id}
-                      </span>
-                    );
-                  }
-                  if (key === "product") {
-                    return <ProductCell product={o.product} />;
-                  }
-                  if (key === "platform") {
-                    return <PlatformIcon platform={o.platform} />;
-                  }
-                  if (key === "supplier") {
-                    return (
-                      <span className="truncate text-[clamp(12px,1vw,14px)] text-zinc-200">
-                        {formatSupplierLocation(o.supplier)}
-                      </span>
-                    );
-                  }
-                  if (key === "date") {
-                    return (
-                      <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
-                    );
-                  }
-                  if (key === "status") {
-                    return <OrderStatusPill status={o.status} />;
-                  }
-                  if (key === "total") {
-                    return (
-                      <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
-                        ${o.total.toFixed(2)}
-                      </span>
-                    );
-                  }
-                  if (key === "action") {
-                    return (
-                      <RowMenu
-                        order={o}
-                        onViewOrder={() =>
-                          navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
-                        }
-                        onOpenDispute={() => {
-                          setDisputeOrder(o);
-                          setDisputeText("");
-                        }}
-                      />
-                    );
-                  }
-                  return null;
-                }}
-              />
+              <>
+                {mobileCards(filtered, true)}
+                <div className="hidden md:block">
+                  <DashboardTable
+                    variant="list"
+                    gridTemplateColumns={GRID_TEMPLATE}
+                    columns={TABLE_COLUMNS}
+                    rows={filtered}
+                    getRowKey={(o) => o.id}
+                    hoverable
+                    scrollable={false}
+                    onRowClick={(o) =>
+                      navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                    }
+                    renderCell={(o, key) => {
+                      if (key === "order") {
+                        return (
+                          <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
+                            {o.id}
+                          </span>
+                        );
+                      }
+                      if (key === "product") {
+                        return <ProductCell product={o.product} />;
+                      }
+                      if (key === "platform") {
+                        return <PlatformIcon platform={o.platform} />;
+                      }
+                      if (key === "supplier") {
+                        return (
+                          <span className="truncate text-[clamp(12px,1vw,14px)] text-zinc-200">
+                            {formatSupplierLocation(o.supplier)}
+                          </span>
+                        );
+                      }
+                      if (key === "date") {
+                        return (
+                          <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
+                        );
+                      }
+                      if (key === "status") {
+                        return <OrderStatusPill status={o.status} />;
+                      }
+                      if (key === "total") {
+                        return (
+                          <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
+                            ${o.total.toFixed(2)}
+                          </span>
+                        );
+                      }
+                      if (key === "action") {
+                        return (
+                          <RowMenu
+                            order={o}
+                            onViewOrder={() =>
+                              navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                            }
+                            onOpenDispute={() => {
+                              setDisputeOrder(o);
+                              setDisputeText("");
+                            }}
+                          />
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                </div>
+              </>
             )}
           </DashboardCard>
 
           {/* ── Past Orders — everything marked DONE ───────────────────── */}
-          <DashboardCard title="Print History" autoHeight>
+          <DashboardCard title="Print History" autoHeight bareOnMobile>
             {pastOrders.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
             ) : (
-              <DashboardTable
-                variant="list"
-                gridTemplateColumns={PAST_ORDERS_GRID}
-                columns={PAST_ORDERS_COLUMNS}
-                rows={pastOrders}
-                getRowKey={(o) => o.id}
-                hoverable
-                scrollable={false}
-                onRowClick={(o) =>
-                  navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
-                }
-                renderCell={(o, key) => {
-                  if (key === "order") {
-                    return (
-                      <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
-                        {o.id}
-                      </span>
-                    );
-                  }
-                  if (key === "product") {
-                    return <ProductCell product={o.product} />;
-                  }
-                  if (key === "date") {
-                    return (
-                      <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
-                    );
-                  }
-                  if (key === "total") {
-                    return (
-                      <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
-                        ${o.total.toFixed(2)}
-                      </span>
-                    );
-                  }
-                  if (key === "action") {
-                    return (
-                      <RowMenu
-                        order={o}
-                        onViewOrder={() =>
-                          navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
-                        }
-                        onOpenDispute={() => {
-                          setDisputeOrder(o);
-                          setDisputeText("");
-                        }}
-                      />
-                    );
-                  }
-                  return null;
-                }}
-              />
+              <>
+                {mobileCards(pastOrders, false)}
+                <div className="hidden md:block">
+                  <DashboardTable
+                    variant="list"
+                    gridTemplateColumns={PAST_ORDERS_GRID}
+                    columns={PAST_ORDERS_COLUMNS}
+                    rows={pastOrders}
+                    getRowKey={(o) => o.id}
+                    hoverable
+                    scrollable={false}
+                    onRowClick={(o) =>
+                      navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                    }
+                    renderCell={(o, key) => {
+                      if (key === "order") {
+                        return (
+                          <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
+                            {o.id}
+                          </span>
+                        );
+                      }
+                      if (key === "product") {
+                        return <ProductCell product={o.product} />;
+                      }
+                      if (key === "date") {
+                        return (
+                          <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
+                        );
+                      }
+                      if (key === "total") {
+                        return (
+                          <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
+                            ${o.total.toFixed(2)}
+                          </span>
+                        );
+                      }
+                      if (key === "action") {
+                        return (
+                          <RowMenu
+                            order={o}
+                            onViewOrder={() =>
+                              navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                            }
+                            onOpenDispute={() => {
+                              setDisputeOrder(o);
+                              setDisputeText("");
+                            }}
+                          />
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                </div>
+              </>
             )}
           </DashboardCard>
         </DashboardPage>

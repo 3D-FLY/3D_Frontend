@@ -3,6 +3,7 @@ import { Store } from "lucide-react";
 import ActiveBadge from "../../../features/dashboard/components/ActiveBadge.js";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
@@ -48,13 +49,11 @@ export default function UsersPage() {
                 {stores.length}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate("/dashboard/admin/users/new")}
-              className="h-10 rounded-md bg-[#22a8c4] px-3 md:px-5 text-[13px] font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-all whitespace-nowrap"
+            <ActionButton
+              onClick={() => navigate("/dashboard/admin/users/new")} variant="primary"
             >
               Add Store
-            </button>
+            </ActionButton>
           </div>
         }
       >

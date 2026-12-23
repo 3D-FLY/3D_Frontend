@@ -4,31 +4,53 @@ import DashboardCard from "../../../features/dashboard/components/DashboardCard.
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
+import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
+import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
+import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
 import type { OrderAttention } from "../../../features/dashboard/components/OrderAttentionList.js";
 import OrderAttentionList from "../../../features/dashboard/components/OrderAttentionList.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
-import { mockNotifications } from "../../../data/mockNotifications.js";
+import { getNotificationsByRole } from "../../../data/mockNotifications.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockSellers } from "../../../data/mockSellers.js";
 
-const attentionOrders: OrderAttention[] = mockNotifications
-  .filter((a) => a.role === "admin" && a.isNew)
+// Everything not resolved yet, seen or not: opening the Notifications page must not empty Home.
+const openNotifications = getNotificationsByRole("admin").filter((n) => n.status !== "resolved");
+
+const attentionOrders: OrderAttention[] = openNotifications
   .map((a) => ({
     id: a.id,
     orderId: a.orderId.replace("#", ""),
     reason: a.reason as OrderAttention["reason"],
+    status: a.status,
     detail: a.description,
     timestamp: a.date,
   }));
 
+const ordersPath = (status?: OrderStatusKey) =>
+  `/dashboard/admin/orders${status ? `?status=${status}` : ""}`;
+
 const statusCards = [
-  { count: mockOrders.length, label: "Total Orders", accentColor: "green" as const },
-  { count: mockOrders.filter((o) => o.status === "pending").length, label: ORDER_STATUS_CONFIG.pending.label, accentColor: ORDER_STATUS_CONFIG.pending.accentColor },
-  { count: mockOrders.filter((o) => o.status === "in_production").length, label: ORDER_STATUS_CONFIG.in_production.label, accentColor: ORDER_STATUS_CONFIG.in_production.accentColor },
-  { count: mockOrders.filter((o) => o.status === "issue").length, label: ORDER_STATUS_CONFIG.issue.label, accentColor: ORDER_STATUS_CONFIG.issue.accentColor },
+  { count: mockOrders.length, label: "Total Orders", accentColor: "green" as const, to: ordersPath() },
+  { count: mockOrders.filter((o) => o.status === "pending").length, label: ORDER_STATUS_CONFIG.pending.label, accentColor: ORDER_STATUS_CONFIG.pending.accentColor, to: ordersPath("pending") },
+  { count: mockOrders.filter((o) => o.status === "in_production").length, label: ORDER_STATUS_CONFIG.in_production.label, accentColor: ORDER_STATUS_CONFIG.in_production.accentColor, to: ordersPath("in_production") },
+  { count: mockOrders.filter((o) => o.status === "issue").length, label: ORDER_STATUS_CONFIG.issue.label, accentColor: ORDER_STATUS_CONFIG.issue.accentColor, to: ordersPath("issue") },
 ];
+
+// ── Mobile home: this month vs last month, and the four waiting statuses ─────
+
+const MOBILE_TILE_STATUSES = ["pending", "in_production", "ready", "issue"] as const satisfies readonly OrderStatusKey[];
+
+function monthStats(ref: Date) {
+  const orders = mockOrders.filter((o) => isSameMonth(o.createdAt, ref));
+  return { count: orders.length, fees: orders.reduce((sum, o) => sum + o.platformFee, 0) };
+}
+
+const now = new Date();
+const thisMonth = monthStats(now);
+const lastMonth = monthStats(previousMonth(now));
 
 interface RecentOrder {
   id: string;
@@ -70,7 +92,43 @@ export default function AdminDashboard() {
   return (
     <DashboardLayout role="admin">
       <DashboardPage title="Welcome, Raz">
-        <StatusBadgeGrid>
+        {/* Mobile: summary, status tiles, notifications. Search and Recent Orders live in the Orders page. */}
+        <SummaryCard
+          className="md:hidden"
+          figures={[
+            {
+              label: "Orders This Month",
+              value: thisMonth.count,
+              trend: `${pctChange(thisMonth.count, lastMonth.count)} from last month`,
+              trendUp: thisMonth.count > lastMonth.count,
+              to: "/dashboard/admin/orders",
+            },
+            {
+              label: "Commissions",
+              value: `$${thisMonth.fees.toLocaleString()}`,
+              trend: `${pctChange(thisMonth.fees, lastMonth.fees)} from last month`,
+              trendUp: thisMonth.fees > lastMonth.fees,
+              to: "/dashboard/admin/payments",
+            },
+          ]}
+        />
+        <StatusBadgeGrid className="md:hidden">
+          {MOBILE_TILE_STATUSES.map((status, i) => (
+            <StatusBadge
+              key={status}
+              index={i}
+              count={mockOrders.filter((o) => o.status === status).length}
+              label={ORDER_STATUS_CONFIG[status].label}
+              accentColor={ORDER_STATUS_CONFIG[status].accentColor}
+              onClick={() => navigate(ordersPath(status))}
+            />
+          ))}
+        </StatusBadgeGrid>
+        <DashboardCard title="Notifications" autoHeight className="md:hidden" viewAllTo="/dashboard/admin/notifications">
+          <NotificationRowsMobile role="admin" notifications={openNotifications} />
+        </DashboardCard>
+
+        <StatusBadgeGrid className="max-md:hidden">
           {statusCards.map((card, i) => (
             <StatusBadge
               key={card.label}
@@ -78,12 +136,11 @@ export default function AdminDashboard() {
               count={card.count}
               label={card.label}
               accentColor={card.accentColor}
-              {...(card.label === "Pending Match" && { onClick: () => navigate("/admin/matching") })}
+              onClick={() => navigate(card.to)}
             />
           ))}
         </StatusBadgeGrid>
 
-        {/* Marketing view on mobile: only the status tiles; the rest is desktop-only */}
         <div className="hidden items-stretch gap-6 md:grid lg:grid-cols-2">
           <DashboardCard index={0} title="Notifications" autoHeight className="h-full" viewAllTo="/dashboard/admin/notifications">
             <OrderAttentionList items={attentionOrders} />

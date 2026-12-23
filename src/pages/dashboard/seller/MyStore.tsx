@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Package } from "lucide-react";
+import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
@@ -12,6 +13,9 @@ import DashboardTable from "../../../features/dashboard/components/DashboardTabl
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import ScrollableContent from "../../../features/dashboard/components/ScrollableContent.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
+import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
+import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
+import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
 import NotificationListItem from "../../../features/dashboard/components/NotificationListItem.js";
 import { getNotificationsByRole } from "../../../data/mockNotifications.js";
 import { getStatusConfig, type OrderStatusKey as OrderStatus } from "../../../constants/orderStatusConfig.js";
@@ -24,6 +28,8 @@ import shopifyIcon     from "../../../assets/icons/shops/shopify-icon.svg?url";
 import ebayIcon        from "../../../assets/icons/shops/ebay-icon.svg?url";
 import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?url";
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
+import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
+import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
 
 // ── Derived seller data ──────────────────────────────────────────────────────
 
@@ -157,19 +163,8 @@ const bestSeller = (() => {
 
 // ── Monthly stats ─────────────────────────────────────────────────────────
 
-function isSameMonth(iso: string, ref: Date): boolean {
-  const d = new Date(iso);
-  return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
-}
-
-function pctChange(curr: number, prev: number): string {
-  if (prev === 0) return curr > 0 ? "+100%" : "0%";
-  const pct = Math.round(((curr - prev) / prev) * 100);
-  return `${pct >= 0 ? "+" : ""}${pct}%`;
-}
-
 const now = new Date();
-const lastMonthRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+const lastMonthRef = previousMonth(now);
 
 const ordersThisMonth = sellerOrders.filter((o) => isSameMonth(o.createdAt, now));
 const ordersLastMonth = sellerOrders.filter((o) => isSameMonth(o.createdAt, lastMonthRef));
@@ -195,6 +190,28 @@ function PlatformTick({ x, y, payload }: any) {
   );
 }
 
+const MOBILE_PLATFORM_ICONS: Record<string, string> = { ...PLATFORM_ICONS, Amazon: amazonIcon, Etsy: etsyIcon };
+
+/** Mobile version of the Top Platform chart: every platform keeps its icon, even at 320px. */
+function PlatformBarsMobile() {
+  const max = Math.max(...platformChartData.map((p) => p.orders), 1);
+  return (
+    <ul className="m-0 flex list-none items-end justify-between gap-2 p-0">
+      {platformChartData.map((p) => (
+        <li key={p.name} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+          <span className="text-[12px] font-semibold text-zinc-100">{p.orders}</span>
+          <span
+            aria-hidden
+            className="w-full max-w-10 rounded-t-md"
+            style={{ height: (p.orders / max) * 100, backgroundColor: PLATFORM_COLORS[p.name] ?? "#5ac422" }}
+          />
+          <img src={MOBILE_PLATFORM_ICONS[p.name]} alt={p.name} className="h-6 w-6 object-contain" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export default function MyStore() {
@@ -215,9 +232,30 @@ export default function MyStore() {
       >
         <DashboardPage title="Welcome, Raz" titleClassName="italic">
 
+          {/* ── MOBILE: summary ───────────────────────────── */}
+          <SummaryCard
+            className="md:hidden"
+            figures={[
+              {
+                label: "Orders This Month",
+                value: ordersThisMonth.length,
+                trend: `${pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month`,
+                trendUp: ordersThisMonth.length > ordersLastMonth.length,
+                to: "/dashboard/seller/orders",
+              },
+              {
+                label: "Revenues",
+                value: `$${revenueThisMonth.toLocaleString()}`,
+                trend: `${pctChange(revenueThisMonth, revenueLastMonth)} from last month`,
+                trendUp: revenueThisMonth > revenueLastMonth,
+                to: "/dashboard/seller/billing",
+              },
+            ]}
+          />
+
           {/* ── 1. ANALYTICS ─────────────────────────────────────────────── */}
           <div
-            className={`flex items-stretch py-8 gap-0 ${dashboardCardSurface}`}
+            className={`hidden md:flex items-stretch py-8 gap-0 ${dashboardCardSurface}`}
             style={{ minHeight: "160px" }}
           >
             {/* 1/3: Orders This Month */}
@@ -286,12 +324,13 @@ export default function MyStore() {
     
 
           {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
-          <div className="grid w-full auto-rows-[minmax(240px,auto)] grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {SELLER_STATUS.map(({ status, count }) => {
+          <StatusBadgeGrid>
+            {SELLER_STATUS.map(({ status, count }, i) => {
               const cfg = getStatusConfig(status);
               return (
                 <StatusBadge
                   key={status}
+                  index={i}
                   count={count}
                   label={cfg.label}
                   accentColor={cfg.accentColor}
@@ -299,14 +338,17 @@ export default function MyStore() {
                 />
               );
             })}
-          </div>
+          </StatusBadgeGrid>
 
           {/* ── 3 + 4. NOTIFICATIONS + TOP PLATFORM (2-col) ────────────────────── */}
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
 
             {/* NOTIFICATIONS */}
-            <DashboardCard title="Notifications" autoHeight className="h-full col-span-2" index={2} viewAllTo="/dashboard/seller/notifications">
-              <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+            <DashboardCard title="Notifications" autoHeight className="h-full lg:col-span-2" index={2} viewAllTo="/dashboard/seller/notifications">
+              <div className="md:hidden">
+                <NotificationRowsMobile role="seller" notifications={sellerNotifications} />
+              </div>
+              <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
                 <ScrollableContent scrollbarSide="left">
                   {sellerNotifications.map((notification) => (
                     <NotificationListItem
@@ -314,7 +356,7 @@ export default function MyStore() {
                       orderId={notification.orderId}
                       title={notification.title}
                       description={notification.description}
-                      reason={notification.reason}
+                      status={notification.status}
                       onClick={() => navigate(`/dashboard/seller/notifications/${notification.id}`)}
                     />
                   ))}
@@ -322,9 +364,37 @@ export default function MyStore() {
               </div>
             </DashboardCard>
 
+            {/* BEST SELLER — mobile only; on desktop it is part of the analytics card */}
+            <button
+              type="button"
+              onClick={() => bestSeller.product && navigate(`/dashboard/seller/products/${bestSeller.product.id}`)}
+              className={`flex w-full items-center gap-4 p-4 text-left md:hidden ${dashboardCardSurface}`}
+            >
+              <img
+                src={bestSeller.product?.image || soldierXPTImg}
+                alt=""
+                className="h-[120px] w-[120px] shrink-0 rounded-full object-cover"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith(soldierXPTImg)) e.currentTarget.src = soldierXPTImg;
+                }}
+              />
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Best Seller</span>
+                <span className="break-words font-staatliches text-[26px] uppercase leading-none text-white">
+                  {bestSeller.product?.name ?? "—"}
+                </span>
+                <span className="text-[13px] font-semibold text-green-500">
+                  {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
+                </span>
+              </div>
+            </button>
+
             {/* TOP PLATFORM */}
             <DashboardCard title="Top Platform" fill className="h-full" index={3}>
-              <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+              <div className="md:hidden">
+                <PlatformBarsMobile />
+              </div>
+              <div className="hidden min-h-0 w-full flex-1 items-center justify-center md:flex">
                 <div className="h-[180px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={platformChartData} barSize={40} barCategoryGap="15%">
@@ -360,7 +430,7 @@ export default function MyStore() {
           </div>
 
           {/* ── 5. ORDERS IN PRODUCTION ──────────────────────────────────── */}
-          <DashboardCard title="Orders in Production" index={4} autoHeight viewAllTo="/dashboard/seller/orders">
+          <DashboardCard title="Orders in Production" index={4} autoHeight className="max-md:hidden" viewAllTo="/dashboard/seller/orders">
             <DashboardTable
               variant="list"
               gridTemplateColumns={PRODUCTION_TABLE_GRID}

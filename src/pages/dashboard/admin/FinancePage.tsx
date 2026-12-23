@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { Check } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
@@ -283,13 +284,11 @@ export default function FinancePage() {
                 if (key === "amount") return `$${p.amount.toLocaleString()}`;
                 if (key === "action") {
                   return p.status === "pending" ? (
-                    <button
-                      type="button"
-                      onClick={() => markPaid(p.id)}
-                      className="rounded border border-[#5ac422]/40 px-2.5 py-1 text-[11px] font-semibold text-[#5ac422] transition-colors hover:bg-[#5ac422]/10"
+                    <ActionButton
+                      onClick={() => markPaid(p.id)} size="sm"
                     >
                       Mark Paid
-                    </button>
+                    </ActionButton>
                   ) : (
                     <Check size={16} color="#5ac422" />
                   );

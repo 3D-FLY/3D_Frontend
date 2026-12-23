@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import DashboardLayout from "../DashboardLayout.js";
-import DashboardPage, { DashboardPageTitle } from "./DashboardPage.js";
+import DashboardPage from "./DashboardPage.js";
+import ActionButton from "./ActionButton.js";
+import DetailHeader from "./DetailHeader.js";
 import FormField from "./FormField.js";
 import StaggerItem from "./StaggerItem.js";
 
@@ -27,10 +28,10 @@ export const EMPTY_ENTITY_FORM: EntityFormValues = {
 interface EntityFormPageProps {
   /** Page title, e.g. "Add Supplier". */
   title: string;
-  /** List page the Back button, Cancel and a successful save return to. */
+  /** Page the Back button, Cancel and a successful save return to. */
   backTo: string;
   backLabel: string;
-  /** Accent for the Save button and the Active toggle (runtime color, so inline style). */
+  /** Accent for the fields and the Active toggle (runtime color, so inline style). */
   accentColor: string;
   /** Show the Plan select (stores only). */
   withPlan?: boolean;
@@ -75,19 +76,7 @@ export default function EntityFormPage({
   return (
     <DashboardLayout role="admin">
       <DashboardPage
-        header={
-          <div className="flex min-w-0 items-center gap-4">
-            <button
-              type="button"
-              onClick={() => navigate(backTo)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
-              title={backLabel}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <DashboardPageTitle className="truncate">{title}</DashboardPageTitle>
-          </div>
-        }
+        header={<DetailHeader title={title} backTo={backTo} backLabel={backLabel} />}
       >
         <div className="flex max-w-2xl flex-col gap-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -151,21 +140,16 @@ export default function EntityFormPage({
 
           <StaggerItem index={fields.length + 2}>
             <div className="flex gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => navigate(backTo)}
-                className="flex-1 rounded-md border border-white/10 py-2.5 text-sm text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+              <ActionButton
+                onClick={() => navigate(backTo)} className="flex-1"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSave}
-                className="flex-1 rounded-md py-2.5 text-sm font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
-                style={{ backgroundColor: accentColor }}
+              </ActionButton>
+              <ActionButton
+                onClick={handleSave} variant="primary" className="flex-1"
               >
                 Save
-              </button>
+              </ActionButton>
             </div>
           </StaggerItem>
         </div>
