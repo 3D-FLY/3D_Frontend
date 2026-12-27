@@ -26,19 +26,19 @@ paths:
 - Uppercase labels are done with CSS (`uppercase tracking-wide` / `tracking-[0.1em]`), not by uppercasing the source string. See `Sidebar.tsx` and `DashboardCard.tsx`.
 - Join conditional classes with template literals or an array `.join(" ")` (`Sidebar.tsx`). There's no `clsx`/`cn` helper in the repo, so don't add one.
 
-## Animation (Framer Motion)
-Reuse the existing motion values:
-- `DashboardLayout` already animates every page enter (`opacity 0→1`, small `x`/`y` offset, 0.4s `EASE_SOFT`, keyed by pathname).
-- Open question: all seller and supplier pages *also* wrap their content in a second `motion.div` (`y 12→0, 0.4s easeOut`, e.g. `src/pages/dashboard/supplier/SupplierOrders.tsx`), while admin pages don't (`AdminDashboard.tsx`). Match the role you're working in until this is decided.
-- Cards: `DashboardCard` animates `y 12→0, 0.25s easeOut, delay index*0.05`. Pass an increasing `index` prop to stagger cards (see `AdminDashboard.tsx`: `index={0..3}`).
+## Animation
+Dashboards use one style ("soft"). All values live in `src/features/dashboard/motion.ts`; never write a duration, easing or distance in a page.
+- **Page entrance:** `usePageEntrance` (in `DashboardLayout`) slides the blocks of a page in, one after the other: from the right on a new page, from the left on Back. There is no exit. Don't add an entrance to a page, card, tile or row. A block is found by itself; mark an item with `data-enter` when each item of a group (tiles, cards on the page background) should enter separately. Anything inside a block moves with it, so nothing enters twice.
+- **Popups, menus, messages, rows that open or leave:** `const presets = useMotionPresets()`, then `<motion.div {...presets.menu}>` (`backdrop`, `sheet`, `dialog`, `menu`, `notice`, `row`, `fade`) inside `<AnimatePresence>`. Render `Modal` and `RejectModal` conditionally inside `<AnimatePresence>` too, so they can fade out.
+- **Filtered lists:** wrap the list in `<ListFade id={filter}>`.
+- **Charts:** spread `useChartDraw()` on every Recharts `<Line>` and `<Bar>`.
+- **Numbers** show their real value at once. Never count up.
+- **Reduced motion:** the hooks above already turn everything into a short fade. `MotionConfig reducedMotion="user"` in `main.jsx` does not stop `height` or `width`, so use the presets for those.
 - Layout chrome uses `duration 0.55, ease [0.4, 0, 0.2, 1]` (DashboardLayout banner). Keep that only for chrome.
-- A variants object literal with `ease: "easeOut"` widens to `string` and fails typecheck (existing errors in `src/pages/dashboard/seller/Integration.tsx` and `Products.tsx`). Write `transition` inline on the element as `DashboardCard` does, or annotate the object as `Variants` from framer-motion.
+- `SlidingIndicator` + `usePreviousIndex(id, index)` (`src/features/dashboard/components/SlidingIndicator.tsx`): the active mark that slides between equal-width items (mobile bottom bar, Stores / Suppliers switch). It remembers its last position, because every page rebuilds its own layout. Use `SLIDE_TRANSITION`.
+- Two routes that read as one page (Stores / Suppliers on mobile): link with `replace` and `state={IN_PLACE_STATE}` (`src/features/dashboard/inPlaceNavigation.ts`). The page then stays still and only its `data-enter` items fade in.
+- The Add Product form still has its own step animations.
 
-- Shared motion values live in `src/features/dashboard/motion.ts`: `EASE_SOFT` (entrance easing) and `staggerDelay(index, step, cap)`. Use them for staggered entrances (`StatusBadge` `index`, `DashboardTable` `animateRows`, notification and mobile order lists). `MotionConfig reducedMotion="user"` in `main.jsx` honors the OS "reduce motion" setting.
-- `DashboardLayout` animates the page enter by navigation direction (`useNavigationType`): new navigation slides in from the right, Back (POP) from the left. There is no exit animation, because every page renders its own `DashboardLayout`.
-- `SlidingIndicator` + `usePreviousIndex(id, index)` (`src/features/dashboard/components/SlidingIndicator.tsx`): the active mark that slides between equal-width items (mobile bottom bar, Stores / Suppliers switch). It remembers its last position, because every page rebuilds its own layout. Use `SLIDE_TRANSITION` from `motion.ts`.
-- Two routes that read as one page (Stores / Suppliers on mobile): link with `replace` and `state={IN_PLACE_STATE}` (`src/features/dashboard/inPlaceNavigation.ts`). The page then stays still and only its `StaggerItem`s fade in.
-- `StaggerItem` (`src/features/dashboard/components/StaggerItem.tsx`) gives any block the standard staggered entrance; `DashboardTable animateRows` does the same for rows (both variants). Admin pages use them everywhere.
 - Form fields in the dashboard use `FormField` (`src/features/dashboard/components/FormField.tsx`), the Settings-page look. Do not use the landing `src/components/ui/Input.tsx` inside the dashboard.
 - `DashboardCard bareOnMobile`: below `md` the card loses its glass surface and divider so its children (glass cards) sit directly on the page background. Desktop is unchanged.
 

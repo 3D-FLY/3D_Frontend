@@ -126,7 +126,6 @@ export default function AdminDashboard() {
             <StatusBadge
               key={status}
               className={status === "ready" ? "md:hidden" : ""}
-              index={i}
               count={mockOrders.filter((o) => o.status === status).length}
               label={ORDER_STATUS_CONFIG[status].label}
               accentColor={ORDER_STATUS_CONFIG[status].accentColor}
@@ -140,12 +139,12 @@ export default function AdminDashboard() {
         </DashboardCard>
 
         <div className="hidden items-stretch gap-6 md:grid lg:grid-cols-2">
-          <DashboardCard index={0} title="Notifications" autoHeight className="h-full" viewAllTo="/dashboard/admin/notifications">
+          <DashboardCard title="Notifications" autoHeight className="h-full" viewAllTo="/dashboard/admin/notifications">
             <OrderAttentionList items={toAttentionOrders(openNotifications)} />
           </DashboardCard>
 
           <div className="flex h-full min-h-0 flex-col gap-6">
-            <DashboardCard index={1} title="Find an Order" autoHeight fill withBackground={false}>
+            <DashboardCard title="Find an Order" autoHeight fill withBackground={false}>
               <input
                 type="text"
                 placeholder="Order # or customer name…"
@@ -153,7 +152,7 @@ export default function AdminDashboard() {
               />
             </DashboardCard>
 
-            <DashboardCard index={2} title="Find a Supplier" autoHeight fill withBackground={false}>
+            <DashboardCard title="Find a Supplier" autoHeight fill withBackground={false}>
               <input
                 type="text"
                 placeholder="Supplier name or city…"
@@ -165,14 +164,12 @@ export default function AdminDashboard() {
 
         <div className="hidden md:block">
         <DashboardCard
-          index={3}
           title="Recent Orders"
           autoHeight
           viewAllTo="/dashboard/admin/orders"
         >
           <DashboardTable
             variant="list"
-            animateRows
             columns={RECENT_ORDERS_COLUMNS}
             gridTemplateColumns="1fr 1.5fr 1.2fr 1fr 24px"
             rows={recentOrders}

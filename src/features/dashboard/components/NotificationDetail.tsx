@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
 import DashboardLayout from "../DashboardLayout.js";
 import DashboardCard from "./DashboardCard.js";
 import DashboardPage from "./DashboardPage.js";
@@ -136,168 +135,161 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
 
   return (
     <DashboardLayout role={role}>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
+      <DashboardPage
+        header={
+          <DetailHeader
+            title={notification.title}
+            backTo={roleInboxPath(role)}
+            backLabel="Back to Notifications"
+            // On desktop the status stays in the details card.
+            badge={
+              <span className={`flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide md:hidden ${NOTIFICATION_STATUS_TEXT[notification.status]}`}>
+                <span className={`h-2 w-2 shrink-0 rounded-full ${NOTIFICATION_STATUS_DOT[notification.status]}`} />
+                {NOTIFICATION_STATUS_LABEL[notification.status]}
+              </span>
+            }
+          />
+        }
       >
-        <DashboardPage
-          header={
-            <DetailHeader
-              title={notification.title}
-              backTo={roleInboxPath(role)}
-              backLabel="Back to Notifications"
-              // On desktop the status stays in the details card.
-              badge={
-                <span className={`flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide md:hidden ${NOTIFICATION_STATUS_TEXT[notification.status]}`}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* ─── LEFT COLUMN ─────────────────────────────────────────── */}
+          <div className="flex flex-col gap-6 max-lg:contents">
+            <DashboardCard title="Notification Details" autoHeight withBackground={false} className="max-lg:order-1">
+              <div className="flex flex-col">
+                <DetailRow label="Order #">
+                  <span className="font-mono text-[13px] text-zinc-200">{notification.orderId}</span>
+                </DetailRow>
+                <DetailRow label="Status" className="max-md:hidden">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${NOTIFICATION_STATUS_DOT[notification.status]}`} />
                   {NOTIFICATION_STATUS_LABEL[notification.status]}
-                </span>
-              }
-            />
-          }
-        >
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* ─── LEFT COLUMN ─────────────────────────────────────────── */}
-            <div className="flex flex-col gap-6 max-lg:contents">
-              <DashboardCard index={0} title="Notification Details" autoHeight withBackground={false} className="max-lg:order-1">
+                </DetailRow>
+                <DetailRow label="Type">
+                  <span className="text-[13px] text-zinc-200">{notification.title}</span>
+                </DetailRow>
+                <DetailRow label="Date">
+                  <span className="text-[13px] text-zinc-200">{formatDate(notification.date)}</span>
+                </DetailRow>
+                <DetailRow label="Description">
+                  <span className="max-w-[280px] text-[13px] leading-relaxed text-zinc-200">
+                    {notification.description}
+                  </span>
+                </DetailRow>
+              </div>
+            </DashboardCard>
+
+            <DashboardCard title="Linked Order" autoHeight withBackground={false} className="max-lg:order-3">
+              {order ? (
                 <div className="flex flex-col">
-                  <DetailRow label="Order #">
-                    <span className="font-mono text-[13px] text-zinc-200">{notification.orderId}</span>
+                  <DetailRow label="Product">
+                    <span className="text-[13px] text-zinc-200">{getProductById(order.productId)?.name ?? "Unknown"}</span>
                   </DetailRow>
-                  <DetailRow label="Status" className="max-md:hidden">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${NOTIFICATION_STATUS_DOT[notification.status]}`} />
-                    {NOTIFICATION_STATUS_LABEL[notification.status]}
+                  <DetailRow label="Supplier">
+                    <span className="text-[13px] text-zinc-200">{getSupplierById(order.supplierId)?.name ?? "Unknown"}</span>
                   </DetailRow>
-                  <DetailRow label="Type">
-                    <span className="text-[13px] text-zinc-200">{notification.title}</span>
+                  <DetailRow label="Status">
+                    <OrderStatusPill status={order.status} />
                   </DetailRow>
-                  <DetailRow label="Date">
-                    <span className="text-[13px] text-zinc-200">{formatDate(notification.date)}</span>
-                  </DetailRow>
-                  <DetailRow label="Description">
-                    <span className="max-w-[280px] text-[13px] leading-relaxed text-zinc-200">
-                      {notification.description}
+                  {/* Suppliers see what they earn, never the store's price */}
+                  <DetailRow label={role === "supplier" ? "Revenue" : "Total"}>
+                    <span className="text-[13px] font-semibold text-green-500">
+                      {money((role === "supplier" ? order.supplierCost : order.sellerPrice) * order.quantity)}
                     </span>
                   </DetailRow>
+                  <ActionButton
+                    onClick={goToOrder} size="sm" className="mt-4 self-end"
+                  >
+                    View Order <span>→</span>
+                  </ActionButton>
                 </div>
-              </DashboardCard>
-
-              <DashboardCard index={1} title="Linked Order" autoHeight withBackground={false} className="max-lg:order-3">
-                {order ? (
-                  <div className="flex flex-col">
-                    <DetailRow label="Product">
-                      <span className="text-[13px] text-zinc-200">{getProductById(order.productId)?.name ?? "Unknown"}</span>
-                    </DetailRow>
-                    <DetailRow label="Supplier">
-                      <span className="text-[13px] text-zinc-200">{getSupplierById(order.supplierId)?.name ?? "Unknown"}</span>
-                    </DetailRow>
-                    <DetailRow label="Status">
-                      <OrderStatusPill status={order.status} />
-                    </DetailRow>
-                    {/* Suppliers see what they earn, never the store's price */}
-                    <DetailRow label={role === "supplier" ? "Revenue" : "Total"}>
-                      <span className="text-[13px] font-semibold text-green-500">
-                        {money((role === "supplier" ? order.supplierCost : order.sellerPrice) * order.quantity)}
-                      </span>
-                    </DetailRow>
-                    <ActionButton
-                      onClick={goToOrder} size="sm" className="mt-4 self-end"
-                    >
-                      View Order <span>→</span>
-                    </ActionButton>
-                  </div>
-                ) : (
-                  <p className="text-sm text-zinc-500">No linked order data available.</p>
-                )}
-              </DashboardCard>
-            </div>
-
-            {/* ─── RIGHT COLUMN ────────────────────────────────────────── */}
-            <div className="flex flex-col gap-6 max-lg:contents">
-              <DashboardCard index={2} title="Actions" autoHeight withBackground={false} className="max-lg:order-2">
-                <div className="flex flex-col gap-3">
-                  {/* Below md the primary action is the fixed button of ActionBar */}
-                  {primaryAction && (
-                    <ActionButton variant="primary" className="max-md:hidden" onClick={runPrimaryAction}>
-                      {primaryAction}
-                    </ActionButton>
-                  )}
-                  {role === "admin" ? (
-                    <>
-                      <ActionButton onClick={fireMockAction}>Contact Seller</ActionButton>
-                      <ActionButton onClick={fireMockAction}>Contact Supplier</ActionButton>
-                      <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-4">
-                        <label htmlFor="internal-note" className="text-[12px] font-semibold text-zinc-400">
-                          Add Internal Note
-                        </label>
-                        <textarea
-                          id="internal-note"
-                          value={note}
-                          onChange={(e) => setNote(e.target.value)}
-                          placeholder="Write a note visible to admins only..."
-                          rows={3}
-                          className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-green-500/40"
-                        />
-                        <ActionButton
-                          size="sm"
-                          className="self-end"
-                          disabled={!note.trim()}
-                          onClick={() => {
-                            fireMockAction();
-                            setNote("");
-                          }}
-                        >
-                          Save Note
-                        </ActionButton>
-                      </div>
-                    </>
-                  ) : role === "seller" ? (
-                    <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
-                  ) : (
-                    <>
-                      {notification.reason === "new_order" && order?.status === "pending" && (
-                        <ActionButton variant="danger" onClick={fireMockAction}>Reject</ActionButton>
-                      )}
-                      {notification.reason === "dispute_opened" && (
-                        <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
-                      )}
-                      {!primaryAction && notification.reason !== "dispute_opened" && (
-                        <p className="text-center text-[13px] text-zinc-400">No action needed for this notification.</p>
-                      )}
-                    </>
-                  )}
-                  {/* The Linked Order card has its own View Order */}
-                  {role !== "admin" && !order && <ActionButton onClick={goToOrder}>View Order</ActionButton>}
-                </div>
-              </DashboardCard>
-
-              <DashboardCard index={3} title="Timeline" autoHeight withBackground={false} className="max-lg:order-4">
-                <div className="flex flex-col">
-                  {timelineSteps.map((step, i) => {
-                    const isLast = i === timelineSteps.length - 1;
-                    return (
-                      <div key={step.label} className="flex gap-4">
-                        <div className="flex flex-col items-center">
-                          <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-green-500" />
-                          {!isLast && <div className="my-1 w-px flex-1 bg-white/10" />}
-                        </div>
-                        <div className="pb-4">
-                          <p className="text-[13px] text-zinc-400">
-                            ✓ {step.label}
-                          </p>
-                          <p className="text-[11px] text-zinc-600">{step.date}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </DashboardCard>
-            </div>
+              ) : (
+                <p className="text-sm text-zinc-500">No linked order data available.</p>
+              )}
+            </DashboardCard>
           </div>
-        </DashboardPage>
-      </motion.div>
+
+          {/* ─── RIGHT COLUMN ────────────────────────────────────────── */}
+          <div className="flex flex-col gap-6 max-lg:contents">
+            <DashboardCard title="Actions" autoHeight withBackground={false} className="max-lg:order-2">
+              <div className="flex flex-col gap-3">
+                {/* Below md the primary action is the fixed button of ActionBar */}
+                {primaryAction && (
+                  <ActionButton variant="primary" className="max-md:hidden" onClick={runPrimaryAction}>
+                    {primaryAction}
+                  </ActionButton>
+                )}
+                {role === "admin" ? (
+                  <>
+                    <ActionButton onClick={fireMockAction}>Contact Seller</ActionButton>
+                    <ActionButton onClick={fireMockAction}>Contact Supplier</ActionButton>
+                    <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-4">
+                      <label htmlFor="internal-note" className="text-[12px] font-semibold text-zinc-400">
+                        Add Internal Note
+                      </label>
+                      <textarea
+                        id="internal-note"
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                        placeholder="Write a note visible to admins only..."
+                        rows={3}
+                        className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-green-500/40"
+                      />
+                      <ActionButton
+                        size="sm"
+                        className="self-end"
+                        disabled={!note.trim()}
+                        onClick={() => {
+                          fireMockAction();
+                          setNote("");
+                        }}
+                      >
+                        Save Note
+                      </ActionButton>
+                    </div>
+                  </>
+                ) : role === "seller" ? (
+                  <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
+                ) : (
+                  <>
+                    {notification.reason === "new_order" && order?.status === "pending" && (
+                      <ActionButton variant="danger" onClick={fireMockAction}>Reject</ActionButton>
+                    )}
+                    {notification.reason === "dispute_opened" && (
+                      <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
+                    )}
+                    {!primaryAction && notification.reason !== "dispute_opened" && (
+                      <p className="text-center text-[13px] text-zinc-400">No action needed for this notification.</p>
+                    )}
+                  </>
+                )}
+                {/* The Linked Order card has its own View Order */}
+                {role !== "admin" && !order && <ActionButton onClick={goToOrder}>View Order</ActionButton>}
+              </div>
+            </DashboardCard>
+
+            <DashboardCard title="Timeline" autoHeight withBackground={false} className="max-lg:order-4">
+              <div className="flex flex-col">
+                {timelineSteps.map((step, i) => {
+                  const isLast = i === timelineSteps.length - 1;
+                  return (
+                    <div key={step.label} className="flex gap-4">
+                      <div className="flex flex-col items-center">
+                        <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-green-500" />
+                        {!isLast && <div className="my-1 w-px flex-1 bg-white/10" />}
+                      </div>
+                      <div className="pb-4">
+                        <p className="text-[13px] text-zinc-400">
+                          ✓ {step.label}
+                        </p>
+                        <p className="text-[11px] text-zinc-600">{step.date}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </DashboardCard>
+          </div>
+        </div>
+      </DashboardPage>
       <ActionBar
         primary={primaryAction ? { label: primaryAction, onClick: runPrimaryAction } : undefined}
         notice={notice ?? undefined}

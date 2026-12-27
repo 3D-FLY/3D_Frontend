@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import FilterSelect from "./FilterSelect.js";
 import { ORDER_STATUS_CONFIG, ORDER_STATUS_KEYS, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
+import { SLIDE_TRANSITION } from "../motion.js";
 
 export type StatusFilter = "all" | OrderStatusKey;
 
@@ -50,7 +51,7 @@ export default function StatusFilterChips({ value, onChange, layoutId }: StatusF
                 <motion.span
                   layoutId={layoutId}
                   className="absolute inset-0 rounded-full border border-green-500/40 bg-green-500/15"
-                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  transition={SLIDE_TRANSITION}
                 />
               )}
               <span className="relative z-10">{s === "all" ? "All" : ORDER_STATUS_CONFIG[s].label}</span>

@@ -230,7 +230,9 @@ function StoreDetailsSection() {
         <ActionButton variant="primary">Save</ActionButton>
       </div>
 
-      {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      <AnimatePresence>
+        {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
@@ -259,29 +261,22 @@ function EndPartnershipSection() {
 export default function SellerSettingsPage() {
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
+      <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
 
-          {/* Section 0 — Profile Header (no card) */}
-          <ProfileHeader />
+        {/* Section 0 — Profile Header (no card) */}
+        <ProfileHeader />
 
-          {/* Section 1 — Store Details */}
-          <DashboardCard index={0} title="STORE DETAILS" autoHeight withBackground={false}>
-            <StoreDetailsSection />
-          </DashboardCard>
+        {/* Section 1 — Store Details */}
+        <DashboardCard title="STORE DETAILS" autoHeight withBackground={false}>
+          <StoreDetailsSection />
+        </DashboardCard>
 
-          {/* Section 2 — End Partnership */}
-          <DashboardCard index={1} title="END PARTNERSHIP" autoHeight withBackground={false}>
-            <EndPartnershipSection />
-          </DashboardCard>
+        {/* Section 2 — End Partnership */}
+        <DashboardCard title="END PARTNERSHIP" autoHeight withBackground={false}>
+          <EndPartnershipSection />
+        </DashboardCard>
 
-        </DashboardPage>
-      </motion.div>
+      </DashboardPage>
     </DashboardLayout>
   );
 }

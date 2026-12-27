@@ -228,7 +228,7 @@ Style: **soft**. A short slide that shows where you went, then stillness. Motion
 
 | What | Enter | Exit |
 |---|---|---|
-| Page | Blocks slide `{motion.distance}` and fade in, `{motion.duration-enter}`. Forward comes from the right, Back from the left. | Old page fades out, `{motion.duration-exit}`. The bars and the desktop banner stay still. |
+| Page | Blocks slide `{motion.distance}` and fade in, `{motion.duration-enter}`. Forward comes from the right, Back from the left. | None: the old page is replaced at once. The bars and the desktop banner stay still. |
 | Cards, tiles and rows | They are the blocks of the page entrance, `{motion.stagger-step}` apart. From item `{motion.stagger-max}` on, all enter together. | With the page |
 | Popup from the bottom edge | Slides up its full height, `{motion.duration-enter}`; the backdrop fades in | Slides down, `{motion.duration-close}` |
 | Centered dialog | Rises `{motion.distance}` and fades in, `{motion.duration-enter}` | Fades out, `{motion.duration-close}` |
@@ -241,7 +241,7 @@ Style: **soft**. A short slide that shows where you went, then stillness. Motion
 - **Status change in place:** the pill cross-fades, `{motion.duration-exit}`. The row does not move.
 - **Filter change:** the list cross-fades, `{motion.duration-exit}`, without a stagger.
 - **Numbers** show their real value at once. They never count up from 0.
-- **Charts** `[ASSUMPTION]` fade in with their card; lines and bars are not drawn step by step.
+- **Charts** enter with their card and draw themselves in about 500ms. With reduced motion they are ready at once.
 - Enter uses `{motion.ease-enter}`, exit uses `{motion.ease-exit}`. Exit is always shorter than enter.
 - **One entrance per element.** A block that enters by itself does not sit in a wrapper that also animates.
 - A page is still within 500ms of appearing (280ms plus five steps of 40ms).

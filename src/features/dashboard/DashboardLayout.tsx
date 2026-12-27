@@ -1,8 +1,9 @@
 import { type CSSProperties, type ReactNode, useState, useEffect, useCallback } from "react";
-import { Outlet, useLocation, useNavigationType } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { EASE_SOFT, SLIDE_TRANSITION } from "./motion.js";
+import { SLIDE_TRANSITION } from "./motion.js";
 import { useOpenedInPlace } from "./inPlaceNavigation.js";
+import { usePageEntrance } from "./usePageEntrance.js";
 import DashboardNavbar from "./components/DashboardNavbar.js";
 import Sidebar, { roleLabels } from "./components/Sidebar.js";
 import type { SidebarRole } from "./components/Sidebar.js";
@@ -37,7 +38,7 @@ const MOBILE_SHELL_MAIN_VARS = {
 } as CSSProperties;
 
 const MOBILE_SHELL_MAIN_CLASS = [
-  "ml-0 mt-[var(--m-top)] px-4 pt-6 pb-[calc(var(--m-bottom)+env(safe-area-inset-bottom)+24px)] min-h-[calc(100dvh-var(--m-top))]",
+  "overflow-x-clip ml-0 mt-[var(--m-top)] px-4 pt-6 pb-[calc(var(--m-bottom)+env(safe-area-inset-bottom)+24px)] min-h-[calc(100dvh-var(--m-top))]",
   "md:ml-[var(--d-left)] md:mt-[var(--d-top)] md:px-[var(--d-px)] md:pt-[var(--d-pt)] md:pb-[150px] md:min-h-[calc(100dvh-var(--d-top))]",
 ].join(" ");
 
@@ -47,8 +48,7 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
   const mobileNav = MOBILE_NAV[role];
   const desktopOnly = mobileNav ? "hidden md:block" : "";
   const { pathname } = useLocation();
-  // Back/forward (POP) enters from the left, new navigation enters from the right.
-  const enterX = useNavigationType() === "POP" ? -14 : 14;
+  const contentRef = usePageEntrance();
   // The Stores / Suppliers switch: the page stays still, only the list inside changes.
   const inPlace = useOpenedInPlace();
   const [collapsed, setCollapsed] = useState(false);
@@ -182,14 +182,10 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
             marginInline: "auto",
           }}
         >
-          <motion.div
-            key={pathname}
-            initial={inPlace ? false : { opacity: 0, x: enterX, y: 12 }}
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ duration: 0.4, ease: EASE_SOFT }}
-          >
+          {/* The blocks inside enter one by one (usePageEntrance); this wrapper itself never moves */}
+          <div key={pathname} ref={contentRef}>
             {children ?? <Outlet />}
-          </motion.div>
+          </div>
         </div>
       </main>
 

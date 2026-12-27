@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useIsPresent } from "framer-motion";
+import { useMotionPresets } from "../../../features/dashboard/motion.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 
 /** Asks why the supplier rejects a new order, or what is wrong with an accepted one. Rendered in <body> so the fixed mobile bars don't cover it. */
@@ -18,6 +19,9 @@ export default function RejectModal({
   onSubmit: (reason: string) => void;
 }) {
   const [reason, setReason] = useState("");
+  const presets = useMotionPresets();
+  // While it fades out, a second tap must not submit again.
+  const isOpen = useIsPresent();
   const title = rejecting ? "Reject Order" : "Report an Issue";
 
   const handleSubmit = () => {
@@ -28,11 +32,8 @@ export default function RejectModal({
 
   return createPortal(
     <motion.div
-      className="fixed inset-0 z-[2000] font-sans text-white flex items-center justify-center p-4"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
+      {...presets.backdrop}
+      className={`${isOpen ? "" : "pointer-events-none "}fixed inset-0 z-[2000] font-sans text-white flex items-center justify-center p-4`}
     >
       <button
         type="button"
@@ -44,10 +45,7 @@ export default function RejectModal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        exit={{ opacity: 0, y: 12, filter: "blur(6px)" }}
-        transition={{ duration: 0.32, ease: "easeOut" }}
+        {...presets.dialog}
         className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-[rgba(10,18,12,0.97)] p-6 shadow-2xl flex flex-col gap-5"
       >
 

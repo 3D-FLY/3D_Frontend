@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
@@ -88,17 +88,6 @@ const initialConnected: ConnectedStore[] = [
   },
 ];
 
-// ─── Animation variants ───────────────────────────────────────────────────────
-
-const listVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
-};
-const rowVariants = {
-  hidden: { opacity: 0, y: 8 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.28, ease: "easeOut" } },
-};
-
 // ─── Status badge ─────────────────────────────────────────────────────────────
 
 function ConnectionStatus({ status }: { status: ConnectedStore["status"] }) {
@@ -163,118 +152,105 @@ export default function IntegrationPage() {
 
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Integration</DashboardPageTitle>}>
+      <DashboardPage header={<DashboardPageTitle className="md:uppercase">Integration</DashboardPageTitle>}>
 
-          {/* ── Connected Stores ──────────────────────────────────────────── */}
-          <DashboardCard
-            index={0}
-            title="MY CONNECTED STORES"
-            autoHeight
-            withBackground={false}
-          >
-            {connected.length === 0 ? (
-              <p className="py-8 text-center text-sm text-white/40">
-                No stores connected yet.
-              </p>
-            ) : (
-              <motion.div
-                variants={listVariants}
-                initial="hidden"
-                animate="show"
-                className="flex flex-col gap-2"
-              >
-                {connected.map((store, i) => (
-                  <motion.div key={`${store.platform}-${i}`} variants={rowVariants}>
-                    <div className="flex items-center gap-4 max-md:flex-wrap rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]">
-                      <img
-                        src={PLATFORM_ICONS[store.platform]}
-                        alt={PLATFORM_LABELS[store.platform]}
-                        className="h-10 w-10 shrink-0 object-contain"
-                      />
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-[14px] font-semibold text-white">
-                          {PLATFORM_LABELS[store.platform]}
-                        </span>
-                        <span className="truncate text-[12px] text-white/40">
-                          {store.storeName} · {store.url}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3 max-md:w-full max-md:justify-between">
-                        <ConnectionStatus status={store.status} />
-                        <ActionButton
-                          onClick={() => handleDisconnect(store)} variant="danger" size="sm"
-                        >
-                          Disconnect
-                        </ActionButton>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </DashboardCard>
-
-          {/* ── Available Platforms ───────────────────────────────────────── */}
-          <DashboardCard
-            index={1}
-            title="CONNECT A NEW STORE"
-            autoHeight
-            withBackground={false}
-          >
-            {available.length === 0 ? (
-              <p className="py-8 text-center text-sm text-white/40">
-                All platforms are connected!
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                {available.map((platform) => {
-                  const comingSoon = COMING_SOON_PLATFORMS.has(platform);
-                  return (
-                  <div
-                    key={platform}
-                    className={[
-                      "flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-white/[0.07] p-6 max-md:px-2 max-md:py-4 transition-colors",
-                      comingSoon
-                        ? "cursor-not-allowed opacity-45"
-                        : "hover:border-white/20",
-                    ].join(" ")}
-                  >
+        {/* ── Connected Stores ──────────────────────────────────────────── */}
+        <DashboardCard
+          title="MY CONNECTED STORES"
+          autoHeight
+          withBackground={false}
+        >
+          {connected.length === 0 ? (
+            <p className="py-8 text-center text-sm text-white/40">
+              No stores connected yet.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {connected.map((store, i) => (
+                <div key={`${store.platform}-${i}`}>
+                  <div className="flex items-center gap-4 max-md:flex-wrap rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]">
                     <img
-                      src={PLATFORM_ICONS[platform]}
-                      alt={PLATFORM_LABELS[platform]}
-                      className="h-12 w-12 object-contain"
+                      src={PLATFORM_ICONS[store.platform]}
+                      alt={PLATFORM_LABELS[store.platform]}
+                      className="h-10 w-10 shrink-0 object-contain"
                     />
-                    <span className="text-base font-semibold text-white">
-                      {PLATFORM_LABELS[platform]}
-                    </span>
-                    {comingSoon ? (
-                      <span className="rounded-md border border-white/15 bg-white/[0.06] px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white/60">
-                        Coming Soon
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-[14px] font-semibold text-white">
+                        {PLATFORM_LABELS[store.platform]}
                       </span>
-                    ) : (
+                      <span className="truncate text-[12px] text-white/40">
+                        {store.storeName} · {store.url}
+                      </span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3 max-md:w-full max-md:justify-between">
+                      <ConnectionStatus status={store.status} />
                       <ActionButton
-                        onClick={() => openModal(platform)} size="sm"
+                        onClick={() => handleDisconnect(store)} variant="danger" size="sm"
                       >
-                        + Connect
+                        Disconnect
                       </ActionButton>
-                    )}
+                    </div>
                   </div>
-                  );
-                })}
-              </div>
-            )}
-          </DashboardCard>
+                </div>
+              ))}
+            </div>
+          )}
+        </DashboardCard>
 
-        </DashboardPage>
-      </motion.div>
+        {/* ── Available Platforms ───────────────────────────────────────── */}
+        <DashboardCard
+          title="CONNECT A NEW STORE"
+          autoHeight
+          withBackground={false}
+        >
+          {available.length === 0 ? (
+            <p className="py-8 text-center text-sm text-white/40">
+              All platforms are connected!
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {available.map((platform) => {
+                const comingSoon = COMING_SOON_PLATFORMS.has(platform);
+                return (
+                <div
+                  key={platform}
+                  className={[
+                    "flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-white/[0.07] p-6 max-md:px-2 max-md:py-4 transition-colors",
+                    comingSoon
+                      ? "cursor-not-allowed opacity-45"
+                      : "hover:border-white/20",
+                  ].join(" ")}
+                >
+                  <img
+                    src={PLATFORM_ICONS[platform]}
+                    alt={PLATFORM_LABELS[platform]}
+                    className="h-12 w-12 object-contain"
+                  />
+                  <span className="text-base font-semibold text-white">
+                    {PLATFORM_LABELS[platform]}
+                  </span>
+                  {comingSoon ? (
+                    <span className="rounded-md border border-white/15 bg-white/[0.06] px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white/60">
+                      Coming Soon
+                    </span>
+                  ) : (
+                    <ActionButton
+                      onClick={() => openModal(platform)} size="sm"
+                    >
+                      + Connect
+                    </ActionButton>
+                  )}
+                </div>
+                );
+              })}
+            </div>
+          )}
+        </DashboardCard>
+
+      </DashboardPage>
 
       {/* ── ConnectModal ──────────────────────────────────────────────────── */}
+      <AnimatePresence>
       {connecting && (
         <Modal onClose={closeModal} size="md">
           <div className="flex items-center gap-3">
@@ -320,6 +296,7 @@ export default function IntegrationPage() {
           </div>
         </Modal>
       )}
+      </AnimatePresence>
     </DashboardLayout>
   );
 }

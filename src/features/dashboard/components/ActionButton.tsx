@@ -23,7 +23,7 @@ const SIZES = {
 
 /** Same look for links (<a>, <Link>). */
 export function actionButtonClass(variant: Variant = "secondary", size: Size = "md"): string {
-  return `inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]}`;
+  return `inline-flex items-center justify-center gap-2 rounded-full whitespace-nowrap transition-all duration-[80ms] motion-safe:active:scale-[0.97] disabled:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]}`;
 }
 
 /** Dashboard button. Use one primary per screen and name it after its result ("Mark as Ready"). */

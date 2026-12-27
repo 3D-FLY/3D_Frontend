@@ -12,9 +12,11 @@ import {
 import { useOpenFromList } from "../useOpenFromList.js";
 import FilterSelect from "./FilterSelect.js";
 import ListEmpty from "./ListEmpty.js";
+import ListFade from "./ListFade.js";
 import NotificationListItem from "./NotificationListItem.js";
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
+import { SLIDE_TRANSITION } from "../motion.js";
 
 type ReasonFilter = { key: string; label: string; reasons?: NotificationReason[] };
 
@@ -84,91 +86,85 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
 
   return (
     <DashboardLayout role={role}>
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
+      <DashboardPage
+        header={
+          <div className="flex items-center gap-3">
+            <DashboardPageTitle className="md:uppercase">Notifications</DashboardPageTitle>
+            <span className="rounded-full border border-green-500/30 bg-green-500/15 px-2.5 py-0.5 text-[13px] font-bold text-green-500">
+              {filtered.length}
+            </span>
+          </div>
+        }
       >
-        <DashboardPage
-          header={
-            <div className="flex items-center gap-3">
-              <DashboardPageTitle className="md:uppercase">Notifications</DashboardPageTitle>
-              <span className="rounded-full border border-green-500/30 bg-green-500/15 px-2.5 py-0.5 text-[13px] font-bold text-green-500">
-                {filtered.length}
-              </span>
-            </div>
-          }
-        >
-          {/* ── Filters ─────────────────────────────────────────────────── */}
-          <div className="flex flex-col gap-3">
-            <FilterSelect
-              className="md:hidden"
-              label="Type"
-              value={reasonFilter}
-              onChange={setReasonFilter}
-              options={reasonFilters.map(({ key, label }) => ({ value: key, label }))}
-            />
-            <div className="hidden flex-wrap gap-2 md:flex">
-              {reasonFilters.map(({ key, label }) => {
-                const isActive = reasonFilter === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setReasonFilter(key)}
-                    className={[
-                      "relative rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-wide transition-colors",
-                      isActive
-                        ? "text-white"
-                        : "border border-white/10 bg-transparent text-zinc-500 hover:border-white/20 hover:text-zinc-300",
-                    ].join(" ")}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId={`${role}-notifications-reason-pill`}
-                        className="absolute inset-0 rounded-full border border-white/20 bg-white/10"
-                        transition={{ duration: 0.2, ease: "easeOut" }}
-                      />
-                    )}
-                    <span className="relative z-10">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by order # or notification title…"
-              className="w-full rounded-md max-md:min-h-11 md:max-w-[420px] border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
-            />
+        {/* ── Filters ─────────────────────────────────────────────────── */}
+        <div className="flex flex-col gap-3">
+          <FilterSelect
+            className="md:hidden"
+            label="Type"
+            value={reasonFilter}
+            onChange={setReasonFilter}
+            options={reasonFilters.map(({ key, label }) => ({ value: key, label }))}
+          />
+          <div className="hidden flex-wrap gap-2 md:flex">
+            {reasonFilters.map(({ key, label }) => {
+              const isActive = reasonFilter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setReasonFilter(key)}
+                  className={[
+                    "relative rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-wide transition-colors",
+                    isActive
+                      ? "text-white"
+                      : "border border-white/10 bg-transparent text-zinc-500 hover:border-white/20 hover:text-zinc-300",
+                  ].join(" ")}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId={`${role}-notifications-reason-pill`}
+                      className="absolute inset-0 rounded-full border border-white/20 bg-white/10"
+                      transition={SLIDE_TRANSITION}
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* ── List ────────────────────────────────────────────────────── */}
-          <DashboardCard title="ALL NOTIFICATIONS" autoHeight bareOnMobile={bareOnMobile}>
-            {filtered.length === 0 ? (
-              <ListEmpty items="notifications" search={search} filter={reasonFilter === "all" ? undefined : "type"} onClear={() => { setSearch(""); setReasonFilter("all"); }} />
-            ) : (
-              <div className="flex w-full flex-col">
-                {filtered.map((notification, i) => (
-                  <NotificationListItem
-                    key={notification.id}
-                    orderId={notification.orderId}
-                    title={notification.title}
-                    description={notification.description}
-                    status={notification.status}
-                    index={i}
-                    glassOnMobile={bareOnMobile}
-                    onClick={() => open(roleInboxPath(role, notification.id))}
-                  />
-                ))}
-              </div>
-            )}
-          </DashboardCard>
-        </DashboardPage>
-      </motion.div>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by order # or notification title…"
+            className="w-full rounded-md max-md:min-h-11 md:max-w-[420px] border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
+          />
+        </div>
+
+        {/* ── List ────────────────────────────────────────────────────── */}
+        <DashboardCard title="ALL NOTIFICATIONS" autoHeight bareOnMobile={bareOnMobile}>
+          <ListFade id={reasonFilter}>
+          {filtered.length === 0 ? (
+            <ListEmpty items="notifications" search={search} filter={reasonFilter === "all" ? undefined : "type"} onClear={() => { setSearch(""); setReasonFilter("all"); }} />
+          ) : (
+            <div className="flex w-full flex-col">
+              {filtered.map((notification, i) => (
+                <NotificationListItem
+                  key={notification.id}
+                  orderId={notification.orderId}
+                  title={notification.title}
+                  description={notification.description}
+                  status={notification.status}
+                  glassOnMobile={bareOnMobile}
+                  onClick={() => open(roleInboxPath(role, notification.id))}
+                />
+              ))}
+            </div>
+          )}
+          </ListFade>
+        </DashboardCard>
+      </DashboardPage>
     </DashboardLayout>
   );
 }

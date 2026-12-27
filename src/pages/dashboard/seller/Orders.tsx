@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 import { Package, MoreHorizontal } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
@@ -9,6 +9,7 @@ import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/c
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
+import ListFade from "../../../features/dashboard/components/ListFade.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
@@ -24,6 +25,7 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon from "../../../assets/icons/shops/etsy-icon.svg?url";
+import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
 // ─── Platform maps ────────────────────────────────────────────────────────────
 
@@ -171,6 +173,7 @@ function RowMenu({
   onOpenDispute: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const presets = useMotionPresets();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -196,8 +199,9 @@ function RowMenu({
         <MoreHorizontal size={18} />
       </button>
 
+      <AnimatePresence>
       {open && (
-        <div className="absolute right-0 top-8 z-50 min-w-[160px] rounded-xl border border-white/10 bg-[rgba(5,10,7,0.95)] py-1.5 shadow-xl">
+        <motion.div {...presets.menu} className="absolute right-0 top-8 z-50 min-w-[160px] rounded-xl border border-white/10 bg-[rgba(5,10,7,0.95)] py-1.5 shadow-xl">
           <div
             onClick={() => {
               setOpen(false);
@@ -216,8 +220,9 @@ function RowMenu({
           >
             Open Dispute <span>⚑</span>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -293,175 +298,171 @@ export default function SellerOrdersPage() {
 
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage
-          header={
-            <div className="flex items-center gap-3">
-              <DashboardPageTitle className="md:uppercase">Orders</DashboardPageTitle>
-              <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
-                {filtered.length}
-              </span>
-            </div>
-          }
-        >
-          {/* ── Filters ─────────────────────────────────────────────────── */}
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusFilterChips value={statusFilter} onChange={setStatusFilter} layoutId="seller-orders-active-pill" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name or order number…"
-              className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
-            />
+      <DashboardPage
+        header={
+          <div className="flex items-center gap-3">
+            <DashboardPageTitle className="md:uppercase">Orders</DashboardPageTitle>
+            <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
+              {filtered.length}
+            </span>
           </div>
+        }
+      >
+        {/* ── Filters ─────────────────────────────────────────────────── */}
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusFilterChips value={statusFilter} onChange={setStatusFilter} layoutId="seller-orders-active-pill" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by product name or order number…"
+            className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+          />
+        </div>
 
-          {/* ── Table ───────────────────────────────────────────────────── */}
-          <DashboardCard title="MY ORDERS" autoHeight bareOnMobile>
-            {filtered.length === 0 ? (
-              <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatusFilter("all"); }} />
-            ) : (
-              <>
-                {mobileCards(filtered, true)}
-                <div className="hidden md:block">
-                  <DashboardTable
-                    variant="list"
-                    gridTemplateColumns={GRID_TEMPLATE}
-                    columns={TABLE_COLUMNS}
-                    rows={filtered}
-                    getRowKey={(o) => o.id}
-                    hoverable
-                    scrollable={false}
-                    onRowClick={(o) =>
-                      openOrder(o.id)
+        {/* ── Table ───────────────────────────────────────────────────── */}
+        <DashboardCard title="MY ORDERS" autoHeight bareOnMobile>
+          <ListFade id={statusFilter}>
+          {filtered.length === 0 ? (
+            <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatusFilter("all"); }} />
+          ) : (
+            <>
+              {mobileCards(filtered, true)}
+              <div className="hidden md:block">
+                <DashboardTable
+                  variant="list"
+                  gridTemplateColumns={GRID_TEMPLATE}
+                  columns={TABLE_COLUMNS}
+                  rows={filtered}
+                  getRowKey={(o) => o.id}
+                  hoverable
+                  scrollable={false}
+                  onRowClick={(o) =>
+                    openOrder(o.id)
+                  }
+                  renderCell={(o, key) => {
+                    if (key === "order") {
+                      return (
+                        <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
+                          {o.id}
+                        </span>
+                      );
                     }
-                    renderCell={(o, key) => {
-                      if (key === "order") {
-                        return (
-                          <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
-                            {o.id}
-                          </span>
-                        );
-                      }
-                      if (key === "product") {
-                        return <ProductCell product={o.product} />;
-                      }
-                      if (key === "platform") {
-                        return <PlatformIcon platform={o.platform} />;
-                      }
-                      if (key === "supplier") {
-                        return (
-                          <span className="truncate text-[clamp(12px,1vw,14px)] text-zinc-200">
-                            {formatSupplierLocation(o.supplier)}
-                          </span>
-                        );
-                      }
-                      if (key === "date") {
-                        return (
-                          <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
-                        );
-                      }
-                      if (key === "status") {
-                        return <OrderStatusPill status={o.status} />;
-                      }
-                      if (key === "total") {
-                        return (
-                          <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
-                            ${o.total.toFixed(2)}
-                          </span>
-                        );
-                      }
-                      if (key === "action") {
-                        return (
-                          <RowMenu
-                            order={o}
-                            onViewOrder={() =>
-                              openOrder(o.id)
-                            }
-                            onOpenDispute={() => {
-                              setDisputeOrder(o);
-                            }}
-                          />
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </DashboardCard>
-
-          {/* ── Past Orders — everything marked DONE ───────────────────── */}
-          <DashboardCard title="Print History" autoHeight bareOnMobile>
-            {pastOrders.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
-            ) : (
-              <>
-                {mobileCards(pastOrders, false)}
-                <div className="hidden md:block">
-                  <DashboardTable
-                    variant="list"
-                    gridTemplateColumns={PAST_ORDERS_GRID}
-                    columns={PAST_ORDERS_COLUMNS}
-                    rows={pastOrders}
-                    getRowKey={(o) => o.id}
-                    hoverable
-                    scrollable={false}
-                    onRowClick={(o) =>
-                      openOrder(o.id)
+                    if (key === "product") {
+                      return <ProductCell product={o.product} />;
                     }
-                    renderCell={(o, key) => {
-                      if (key === "order") {
-                        return (
-                          <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
-                            {o.id}
-                          </span>
-                        );
-                      }
-                      if (key === "product") {
-                        return <ProductCell product={o.product} />;
-                      }
-                      if (key === "date") {
-                        return (
-                          <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
-                        );
-                      }
-                      if (key === "total") {
-                        return (
-                          <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
-                            ${o.total.toFixed(2)}
-                          </span>
-                        );
-                      }
-                      if (key === "action") {
-                        return (
-                          <RowMenu
-                            order={o}
-                            onViewOrder={() =>
-                              openOrder(o.id)
-                            }
-                            onOpenDispute={() => {
-                              setDisputeOrder(o);
-                            }}
-                          />
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </DashboardCard>
-        </DashboardPage>
-      </motion.div>
+                    if (key === "platform") {
+                      return <PlatformIcon platform={o.platform} />;
+                    }
+                    if (key === "supplier") {
+                      return (
+                        <span className="truncate text-[clamp(12px,1vw,14px)] text-zinc-200">
+                          {formatSupplierLocation(o.supplier)}
+                        </span>
+                      );
+                    }
+                    if (key === "date") {
+                      return (
+                        <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
+                      );
+                    }
+                    if (key === "status") {
+                      return <OrderStatusPill status={o.status} />;
+                    }
+                    if (key === "total") {
+                      return (
+                        <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
+                          ${o.total.toFixed(2)}
+                        </span>
+                      );
+                    }
+                    if (key === "action") {
+                      return (
+                        <RowMenu
+                          order={o}
+                          onViewOrder={() =>
+                            openOrder(o.id)
+                          }
+                          onOpenDispute={() => {
+                            setDisputeOrder(o);
+                          }}
+                        />
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </div>
+            </>
+          )}
+          </ListFade>
+        </DashboardCard>
 
+        {/* ── Past Orders — everything marked DONE ───────────────────── */}
+        <DashboardCard title="Print History" autoHeight bareOnMobile>
+          {pastOrders.length === 0 ? (
+            <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
+          ) : (
+            <>
+              {mobileCards(pastOrders, false)}
+              <div className="hidden md:block">
+                <DashboardTable
+                  variant="list"
+                  gridTemplateColumns={PAST_ORDERS_GRID}
+                  columns={PAST_ORDERS_COLUMNS}
+                  rows={pastOrders}
+                  getRowKey={(o) => o.id}
+                  hoverable
+                  scrollable={false}
+                  onRowClick={(o) =>
+                    openOrder(o.id)
+                  }
+                  renderCell={(o, key) => {
+                    if (key === "order") {
+                      return (
+                        <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">
+                          {o.id}
+                        </span>
+                      );
+                    }
+                    if (key === "product") {
+                      return <ProductCell product={o.product} />;
+                    }
+                    if (key === "date") {
+                      return (
+                        <span className="text-[11px] text-zinc-300">{formatDate(o.date)}</span>
+                      );
+                    }
+                    if (key === "total") {
+                      return (
+                        <span className="text-[clamp(12px,1vw,14px)] font-semibold text-[#5ac422]">
+                          ${o.total.toFixed(2)}
+                        </span>
+                      );
+                    }
+                    if (key === "action") {
+                      return (
+                        <RowMenu
+                          order={o}
+                          onViewOrder={() =>
+                            openOrder(o.id)
+                          }
+                          onOpenDispute={() => {
+                            setDisputeOrder(o);
+                          }}
+                        />
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </div>
+            </>
+          )}
+        </DashboardCard>
+      </DashboardPage>
+
+      <AnimatePresence>
       {disputeOrder && (
         <DisputeModal
           order={{ ...disputeOrder, productName: disputeOrder.product.name }}
@@ -472,6 +473,7 @@ export default function SellerOrdersPage() {
           }}
         />
       )}
+      </AnimatePresence>
     </DashboardLayout>
   );
 }

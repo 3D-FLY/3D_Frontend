@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Printer } from "lucide-react";
 import ActiveBadge from "../../../features/dashboard/components/ActiveBadge.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
-import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
@@ -54,8 +53,8 @@ export default function SuppliersPage() {
           <ListEmpty items="suppliers" search={search} onClear={() => setSearch("")} />
         ) : (
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((supplier, i) => (
-              <StaggerItem key={supplier.id} index={i}>
+            {filtered.map((supplier) => (
+              <div key={supplier.id} data-enter>
               <EntityCard
                 icon={<Printer size={32} color="#5ac422" strokeWidth={1.5} />}
                 accentColor="#5ac422"
@@ -68,7 +67,7 @@ export default function SuppliersPage() {
                 onNavigate={() => handleViewOrders(supplier.id)}
                 navigateLabel="View Orders"
               />
-              </StaggerItem>
+              </div>
             ))}
           </div>
         )}

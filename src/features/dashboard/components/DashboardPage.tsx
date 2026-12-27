@@ -36,7 +36,7 @@ export default function DashboardPage({
   const rootClass = className ? `${PAGE_CLASS} ${className}` : PAGE_CLASS;
 
   return (
-    <div className={rootClass}>
+    <div className={rootClass} data-enter-group>
       {header ??
         (title != null ? (
           <DashboardPageTitle className={titleClassName}>{title}</DashboardPageTitle>

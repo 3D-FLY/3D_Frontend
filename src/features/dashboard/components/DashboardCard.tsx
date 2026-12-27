@@ -1,6 +1,5 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import SectionLoader from "../../../components/ui/SectionLoader.js";
 
 interface DashboardCardProps {
@@ -14,6 +13,7 @@ interface DashboardCardProps {
   viewAllTo?: string;
   titleSize?: string;
   clipContent?: boolean;
+  /** @deprecated Has no effect: the page entrance finds the order by itself. Kept for the Add Product form. */
   index?: number;
   loading?: boolean;
   /** Below md: no glass surface, border or divider; the title becomes a plain heading and children sit on the page background. */
@@ -31,15 +31,13 @@ export default function DashboardCard({
   viewAllTo,
   titleSize,
   clipContent = false,
-  index = 0,
   loading = false,
   bareOnMobile = false,
 }: DashboardCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut", delay: index * 0.05 }}
+    <div
+      // Without its glass, the items inside enter one by one instead of the card.
+      data-enter={bareOnMobile ? "md" : ""}
       className={`relative w-full rounded-2xl overflow-visible flex flex-col border border-white/10 bg-[rgba(149,149,149,0.1)] backdrop-blur-[12px] ${
         bareOnMobile ? "max-md:border-transparent max-md:bg-transparent max-md:backdrop-blur-none " : ""
       }${
@@ -98,6 +96,6 @@ export default function DashboardCard({
           </SectionLoader>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

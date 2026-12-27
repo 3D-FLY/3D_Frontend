@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
+import { useMotionPresets } from "../motion.js";
 import type { SidebarRole } from "./Sidebar.js";
 
 export interface UserMenuItem {
@@ -27,6 +28,7 @@ export default function UserMenu({ role, items }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const presets = useMotionPresets();
   const user = DROPDOWN_USER[role];
 
   useEffect(() => {
@@ -54,10 +56,7 @@ export default function UserMenu({ role, items }: UserMenuProps) {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            {...presets.menu}
             className="absolute right-0 top-11 z-50 w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-[rgba(10,18,12,0.97)] shadow-2xl backdrop-blur-md"
           >
             {/* User info */}

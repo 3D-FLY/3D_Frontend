@@ -1,7 +1,7 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
@@ -13,11 +13,13 @@ import {
   type OrderStatusKey,
 } from "../../../constants/orderStatusConfig.js";
 import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
+import ListFade from "../../../features/dashboard/components/ListFade.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { updateOrderStatus } from "../../../data/mockOrders.js";
+import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
 const GRID_TEMPLATE = "48px 1.6fr 0.7fr 0.8fr 0.7fr 0.5fr 1.1fr 1.1fr 0.9fr 1.2fr 32px";
 
@@ -40,6 +42,7 @@ function StatusDropdown({
   status: OrderStatusKey;
   onChange: (next: OrderStatusKey) => void;
 }) {
+  const presets = useMotionPresets();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -91,9 +94,12 @@ function StatusDropdown({
         <span className="text-[10px] opacity-50">▾</span>
       </button>
 
-      {open && createPortal(
-        <div
+      {createPortal(
+        <AnimatePresence>
+        {open && (
+        <motion.div
           ref={menuRef}
+          {...presets.menu}
           style={{ top: pos.top, left: pos.left }}
           className="fixed z-[200] min-w-[160px] rounded-xl border border-white/10 bg-[rgba(10,18,12,0.97)] py-1.5 shadow-xl"
           onMouseDown={(e) => e.stopPropagation()}
@@ -119,7 +125,9 @@ function StatusDropdown({
               </button>
             );
           })}
-        </div>,
+        </motion.div>
+        )}
+        </AnimatePresence>,
         document.body,
       )}
     </div>
@@ -183,212 +191,207 @@ export default function SupplierOrders() {
 
   return (
     <DashboardLayout role="supplier">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage
-          header={
-            <div className="flex items-center gap-3">
-              <DashboardPageTitle className="md:uppercase">Orders</DashboardPageTitle>
-              <span className="rounded-full border border-green-500/30 bg-green-500/15 px-2.5 py-0.5 text-[13px] font-bold text-green-500">
-                {filtered.length}
-              </span>
-            </div>
-          }
-        >
-          {/* ── Filters ─────────────────────────────────────────────────── */}
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusFilterChips value={statusFilter} onChange={setStatusFilter} layoutId="supplier-orders-active-pill" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by product name or order number…"
-              className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
-            />
+      <DashboardPage
+        header={
+          <div className="flex items-center gap-3">
+            <DashboardPageTitle className="md:uppercase">Orders</DashboardPageTitle>
+            <span className="rounded-full border border-green-500/30 bg-green-500/15 px-2.5 py-0.5 text-[13px] font-bold text-green-500">
+              {filtered.length}
+            </span>
           </div>
+        }
+      >
+        {/* ── Filters ─────────────────────────────────────────────────── */}
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusFilterChips value={statusFilter} onChange={setStatusFilter} layoutId="supplier-orders-active-pill" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by product name or order number…"
+            className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
+          />
+        </div>
 
-          {/* ── Table ───────────────────────────────────────────────────── */}
-          <DashboardCard title="MY ORDERS" autoHeight bareOnMobile withBackground={false}>
-            {filtered.length === 0 ? (
-              <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatusFilter("all"); }} />
-            ) : (
-              <>
-                {mobileCards(filtered, true)}
-                <div className="hidden md:block">
-                  <DashboardTable
-                    variant="list"
-                    gridTemplateColumns={GRID_TEMPLATE}
-                    columns={[
-                      { key: "image",    header: ""             },
-                      { key: "product",  header: "Product"      },
-                      { key: "tech",     header: "Tech"         },
-                      { key: "material", header: "Material"     },
-                      { key: "color",    header: "Color"        },
-                      { key: "qty",      header: "Qty"          },
-                      { key: "date",     header: "Date & Time"  },
-                      { key: "dest",     header: "Destination"  },
-                      { key: "payment",  header: "Revenue"      },
-                      { key: "status",   header: "Status"       },
-                      { key: "action",   header: ""             },
-                    ]}
-                    rows={filtered}
-                    getRowKey={(o) => o.id}
-                    hoverable
-                    scrollable={false}
-                    onRowClick={(o: SupplierOrder) => openOrder(o.id)}
-                    renderCell={(o: SupplierOrder, key) => {
-                      if (key === "image") {
-                        return (
-                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-zinc-800">
-                            {o.productImage ? (
-                              <img src={o.productImage} alt={o.productName} className="h-full w-full object-cover" />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center text-zinc-600 text-[10px] font-bold">3D</div>
-                            )}
-                          </div>
-                        );
-                      }
-                      if (key === "product") {
-                        return <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">{o.productName}</span>;
-                      }
-                      if (key === "tech") {
-                        return <span className="text-[12px] text-zinc-300">{o.tech}</span>;
-                      }
-                      if (key === "material") {
-                        return <span className="text-[12px] text-zinc-300">{o.material}</span>;
-                      }
-                      if (key === "color") {
-                        return (
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-white/40"
-                              style={{ backgroundColor: o.colorHex }}
-                            />
-                            <span className="text-[12px] text-zinc-300">{o.color}</span>
-                          </div>
-                        );
-                      }
-                      if (key === "qty") {
-                        return <span className="text-[12px] text-zinc-300">×{o.quantity}</span>;
-                      }
-                      if (key === "date") {
-                        return (
-                          <span className="text-[11px] text-zinc-300">
-                            {new Date(o.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
-                            {" "}
-                            {new Date(o.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                        );
-                      }
-                      if (key === "dest") {
-                        const parts = o.shippingAddress.split(",");
-                        const city = parts[1]?.trim() ?? parts[0]?.trim() ?? "—";
-                        return <span className="truncate text-[12px] text-zinc-300">{city}</span>;
-                      }
-                      if (key === "payment") {
-                        return <span className="text-[clamp(12px,1vw,14px)] font-semibold text-green-500">${o.payment.toFixed(2)}</span>;
-                      }
-                      if (key === "status") {
-                        return (
-                          <StatusDropdown
-                            status={o.status}
-                            onChange={(next) => handleStatusChange(o.id, next)}
+        {/* ── Table ───────────────────────────────────────────────────── */}
+        <DashboardCard title="MY ORDERS" autoHeight bareOnMobile withBackground={false}>
+          <ListFade id={statusFilter}>
+          {filtered.length === 0 ? (
+            <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatusFilter("all"); }} />
+          ) : (
+            <>
+              {mobileCards(filtered, true)}
+              <div className="hidden md:block">
+                <DashboardTable
+                  variant="list"
+                  gridTemplateColumns={GRID_TEMPLATE}
+                  columns={[
+                    { key: "image",    header: ""             },
+                    { key: "product",  header: "Product"      },
+                    { key: "tech",     header: "Tech"         },
+                    { key: "material", header: "Material"     },
+                    { key: "color",    header: "Color"        },
+                    { key: "qty",      header: "Qty"          },
+                    { key: "date",     header: "Date & Time"  },
+                    { key: "dest",     header: "Destination"  },
+                    { key: "payment",  header: "Revenue"      },
+                    { key: "status",   header: "Status"       },
+                    { key: "action",   header: ""             },
+                  ]}
+                  rows={filtered}
+                  getRowKey={(o) => o.id}
+                  hoverable
+                  scrollable={false}
+                  onRowClick={(o: SupplierOrder) => openOrder(o.id)}
+                  renderCell={(o: SupplierOrder, key) => {
+                    if (key === "image") {
+                      return (
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-zinc-800">
+                          {o.productImage ? (
+                            <img src={o.productImage} alt={o.productName} className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-zinc-600 text-[10px] font-bold">3D</div>
+                          )}
+                        </div>
+                      );
+                    }
+                    if (key === "product") {
+                      return <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">{o.productName}</span>;
+                    }
+                    if (key === "tech") {
+                      return <span className="text-[12px] text-zinc-300">{o.tech}</span>;
+                    }
+                    if (key === "material") {
+                      return <span className="text-[12px] text-zinc-300">{o.material}</span>;
+                    }
+                    if (key === "color") {
+                      return (
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-white/40"
+                            style={{ backgroundColor: o.colorHex }}
                           />
-                        );
-                      }
-                      if (key === "action") {
-                        return (
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); openOrder(o.id); }}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
-                          >
-                            →
-                          </button>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </DashboardCard>
+                          <span className="text-[12px] text-zinc-300">{o.color}</span>
+                        </div>
+                      );
+                    }
+                    if (key === "qty") {
+                      return <span className="text-[12px] text-zinc-300">×{o.quantity}</span>;
+                    }
+                    if (key === "date") {
+                      return (
+                        <span className="text-[11px] text-zinc-300">
+                          {new Date(o.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                          {" "}
+                          {new Date(o.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                      );
+                    }
+                    if (key === "dest") {
+                      const parts = o.shippingAddress.split(",");
+                      const city = parts[1]?.trim() ?? parts[0]?.trim() ?? "—";
+                      return <span className="truncate text-[12px] text-zinc-300">{city}</span>;
+                    }
+                    if (key === "payment") {
+                      return <span className="text-[clamp(12px,1vw,14px)] font-semibold text-green-500">${o.payment.toFixed(2)}</span>;
+                    }
+                    if (key === "status") {
+                      return (
+                        <StatusDropdown
+                          status={o.status}
+                          onChange={(next) => handleStatusChange(o.id, next)}
+                        />
+                      );
+                    }
+                    if (key === "action") {
+                      return (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openOrder(o.id); }}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
+                        >
+                          →
+                        </button>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </div>
+            </>
+          )}
+          </ListFade>
+        </DashboardCard>
 
-          {/* ── Past Orders — everything marked DONE ───────────────────── */}
-          <DashboardCard title="Print History" autoHeight bareOnMobile withBackground={false}>
-            {pastOrders.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
-            ) : (
-              <>
-                {mobileCards(pastOrders, false)}
-                <div className="hidden md:block">
-                  <DashboardTable
-                    variant="list"
-                    gridTemplateColumns={PAST_ORDERS_GRID}
-                    columns={[
-                      { key: "image",   header: ""        },
-                      { key: "product", header: "Product" },
-                      { key: "date",    header: "Date & Time" },
-                      { key: "payment", header: "Revenue" },
-                      { key: "action",  header: ""        },
-                    ]}
-                    rows={pastOrders}
-                    getRowKey={(o) => o.id}
-                    hoverable
-                    scrollable={false}
-                    onRowClick={(o: SupplierOrder) => openOrder(o.id)}
-                    renderCell={(o: SupplierOrder, key) => {
-                      if (key === "image") {
-                        return (
-                          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-zinc-800">
-                            {o.productImage ? (
-                              <img src={o.productImage} alt={o.productName} className="h-full w-full object-cover" />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center text-zinc-600 text-[10px] font-bold">3D</div>
-                            )}
-                          </div>
-                        );
-                      }
-                      if (key === "product") {
-                        return <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">{o.productName}</span>;
-                      }
-                      if (key === "date") {
-                        return (
-                          <span className="text-[11px] text-zinc-300">
-                            {new Date(o.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
-                            {" "}
-                            {new Date(o.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                        );
-                      }
-                      if (key === "payment") {
-                        return <span className="text-[clamp(12px,1vw,14px)] font-semibold text-green-500">${o.payment.toFixed(2)}</span>;
-                      }
-                      if (key === "action") {
-                        return (
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); openOrder(o.id); }}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
-                          >
-                            →
-                          </button>
-                        );
-                      }
-                      return null;
-                    }}
-                  />
-                </div>
-              </>
-            )}
-          </DashboardCard>
-        </DashboardPage>
-      </motion.div>
+        {/* ── Past Orders — everything marked DONE ───────────────────── */}
+        <DashboardCard title="Print History" autoHeight bareOnMobile withBackground={false}>
+          {pastOrders.length === 0 ? (
+            <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
+          ) : (
+            <>
+              {mobileCards(pastOrders, false)}
+              <div className="hidden md:block">
+                <DashboardTable
+                  variant="list"
+                  gridTemplateColumns={PAST_ORDERS_GRID}
+                  columns={[
+                    { key: "image",   header: ""        },
+                    { key: "product", header: "Product" },
+                    { key: "date",    header: "Date & Time" },
+                    { key: "payment", header: "Revenue" },
+                    { key: "action",  header: ""        },
+                  ]}
+                  rows={pastOrders}
+                  getRowKey={(o) => o.id}
+                  hoverable
+                  scrollable={false}
+                  onRowClick={(o: SupplierOrder) => openOrder(o.id)}
+                  renderCell={(o: SupplierOrder, key) => {
+                    if (key === "image") {
+                      return (
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-zinc-800">
+                          {o.productImage ? (
+                            <img src={o.productImage} alt={o.productName} className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-zinc-600 text-[10px] font-bold">3D</div>
+                          )}
+                        </div>
+                      );
+                    }
+                    if (key === "product") {
+                      return <span className="truncate text-[clamp(12px,1vw,14px)] font-semibold text-zinc-100">{o.productName}</span>;
+                    }
+                    if (key === "date") {
+                      return (
+                        <span className="text-[11px] text-zinc-300">
+                          {new Date(o.date).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                          {" "}
+                          {new Date(o.date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                        </span>
+                      );
+                    }
+                    if (key === "payment") {
+                      return <span className="text-[clamp(12px,1vw,14px)] font-semibold text-green-500">${o.payment.toFixed(2)}</span>;
+                    }
+                    if (key === "action") {
+                      return (
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); openOrder(o.id); }}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
+                        >
+                          →
+                        </button>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+              </div>
+            </>
+          )}
+        </DashboardCard>
+      </DashboardPage>
     </DashboardLayout>
   );
 }

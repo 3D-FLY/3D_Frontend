@@ -1,32 +1,5 @@
-import { useState, useEffect } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { EASE_SOFT, staggerDelay } from "../motion.js";
 import type { StatusAccentColor } from "../../../constants/orderStatusConfig.js";
-
-function useCountUp(target: number, duration = 800): number {
-  const reducedMotion = useReducedMotion();
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (reducedMotion) {
-      setCount(target);
-      return;
-    }
-    let current = 0;
-    const step = target / (duration / 16);
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [target, duration, reducedMotion]);
-  return count;
-}
 
 interface StatusBadgeProps {
   count: string | number;
@@ -35,8 +8,6 @@ interface StatusBadgeProps {
   color?: string;
   className?: string;
   onClick?: () => void;
-  /** Position in the tile row, used to stagger the entrance animation. */
-  index?: number;
 }
 
 /** Mobile number size by text length, so long values (e.g. "$12,345") still fit. Desktop keeps its own size. */
@@ -62,21 +33,15 @@ export default function StatusBadge({
   color,
   className = "",
   onClick,
-  index = 0,
 }: StatusBadgeProps) {
-  const numericTarget = typeof count === "number" ? count : NaN;
-  const animated = useCountUp(isNaN(numericTarget) ? 0 : numericTarget);
-  const display = isNaN(numericTarget)
-    ? count
-    : animated.toLocaleString("en-US");
+  // The real number at once: counting up from 0 looks as if nothing is waiting.
+  const display = typeof count === "number" ? count.toLocaleString("en-US") : count;
 
-  const Tag = onClick ? motion.button : motion.div;
+  const Tag = onClick ? "button" : "div";
 
   return (
     <Tag
-      initial={{ opacity: 0, y: 14, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, ease: EASE_SOFT, delay: staggerDelay(index, 0.07) }}
+      data-enter=""
       {...(onClick ? { type: "button" as const, onClick } : {})}
       className={`flex h-full w-full flex-col items-center justify-center gap-2 text-center max-md:@container max-md:gap-2.5 max-md:rounded-2xl max-md:border max-md:border-white/10 max-md:bg-[rgba(149,149,149,0.1)] max-md:px-3 max-md:py-4 md:py-2 ${
         onClick ? "cursor-pointer transition-opacity md:hover:opacity-80" : ""

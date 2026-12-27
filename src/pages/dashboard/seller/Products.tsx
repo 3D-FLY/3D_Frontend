@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, type ReactNode } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, Package } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
@@ -17,6 +17,7 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
+import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
 // ─── Platform constants ───────────────────────────────────────────────────────
 
@@ -31,18 +32,6 @@ const PLATFORM_LABELS: Record<string, string> = {
 };
 
 const STORE_OPTIONS = ["shopify", "woocommerce", "ebay", "wix", "amazon"] as const;
-
-// ─── Framer Motion variants ───────────────────────────────────────────────────
-
-const listVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-};
-
-const rowVariants = {
-  hidden: { opacity: 0, y: 10 },
-  show:   { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
-};
 
 // ─── EditProductModal ─────────────────────────────────────────────────────────
 
@@ -191,8 +180,9 @@ interface DropdownMenuProps {
 }
 
 function DropdownMenu({ onView, onEdit, onDelete }: DropdownMenuProps) {
+  const presets = useMotionPresets();
   return (
-    <div className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-white/10 bg-[rgba(5,10,7,0.97)] shadow-2xl">
+    <motion.div {...presets.menu} className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-white/10 bg-[rgba(5,10,7,0.97)] shadow-2xl">
       {([
         { label: "View",   handler: onView,   cls: "text-zinc-200 hover:bg-white/[0.05]"          },
         // The product form is desktop only
@@ -208,7 +198,7 @@ function DropdownMenu({ onView, onEdit, onDelete }: DropdownMenuProps) {
           {label}
         </button>
       ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -297,6 +287,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
           <MoreHorizontal size={16} />
         </button>
 
+        <AnimatePresence>
         {menuOpen && (
           <DropdownMenu
             onView={onView}
@@ -304,6 +295,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
             onDelete={onDelete}
           />
         )}
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -344,81 +336,74 @@ export default function SellerProductsPage() {
 
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage
-          header={
-            <div className="flex items-center justify-between gap-4 max-md:flex-wrap max-md:gap-3">
-              <div className="flex items-center gap-3">
-                <DashboardPageTitle className="md:uppercase">Products</DashboardPageTitle>
-                <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
-                  {products.length}
-                </span>
-              </div>
-              <ActionButton
-                onClick={() => navigate("/dashboard/seller/products/new")} variant="primary" className="max-md:hidden"
-              >
-                + Add Product
-              </ActionButton>
+      <DashboardPage
+        header={
+          <div className="flex items-center justify-between gap-4 max-md:flex-wrap max-md:gap-3">
+            <div className="flex items-center gap-3">
+              <DashboardPageTitle className="md:uppercase">Products</DashboardPageTitle>
+              <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
+                {products.length}
+              </span>
             </div>
+            <ActionButton
+              onClick={() => navigate("/dashboard/seller/products/new")} variant="primary" className="max-md:hidden"
+            >
+              + Add Product
+            </ActionButton>
+          </div>
+        }
+      >
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by product name or SKU…"
+          className="min-h-11 w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500 md:hidden"
+        />
+
+        <DashboardCard
+          title="All Products"
+          autoHeight
+          bareOnMobile
+          withBackground={false}
+          headerAction={
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search…"
+              className="w-48 max-md:hidden rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+            />
           }
         >
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by product name or SKU…"
-            className="min-h-11 w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500 md:hidden"
-          />
-
-          <DashboardCard
-            title="All Products"
-            autoHeight
-            bareOnMobile
-            withBackground={false}
-            headerAction={
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search…"
-                className="w-48 max-md:hidden rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
-              />
-            }
-          >
-            {filtered.length === 0 ? (
-              <ListEmpty items="products" search={search} onClear={() => setSearch("")} />
-            ) : (
-              <motion.div variants={listVariants} initial="hidden" animate="show" className="flex flex-col gap-2 max-md:gap-3">
-                {filtered.map((product) => (
-                  <motion.div key={product.id} variants={rowVariants} className={openMenuId === product.id ? "relative z-20" : ""}>
-                    <ProductRow
-                      product={product}
-                      menuOpen={openMenuId === product.id}
-                      onMenuToggle={() =>
-                        setOpenMenuId((prev) => (prev === product.id ? null : product.id))
-                      }
-                      onView={() => {
-                        setOpenMenuId(null);
-                        open(`/dashboard/seller/products/${product.id}`);
-                      }}
-                      onEdit={() => {
-                        setOpenMenuId(null);
-                        navigate(`/dashboard/seller/products/edit/${product.id}`);
-                      }}
-                      onDelete={() => handleDelete(product)}
-                    />
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </DashboardCard>
-        </DashboardPage>
-      </motion.div>
+          {filtered.length === 0 ? (
+            <ListEmpty items="products" search={search} onClear={() => setSearch("")} />
+          ) : (
+            <div className="flex flex-col gap-2 max-md:gap-3">
+              {filtered.map((product) => (
+                <div key={product.id} data-enter className={openMenuId === product.id ? "relative z-20" : ""}>
+                  <ProductRow
+                    product={product}
+                    menuOpen={openMenuId === product.id}
+                    onMenuToggle={() =>
+                      setOpenMenuId((prev) => (prev === product.id ? null : product.id))
+                    }
+                    onView={() => {
+                      setOpenMenuId(null);
+                      open(`/dashboard/seller/products/${product.id}`);
+                    }}
+                    onEdit={() => {
+                      setOpenMenuId(null);
+                      navigate(`/dashboard/seller/products/edit/${product.id}`);
+                    }}
+                    onDelete={() => handleDelete(product)}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </DashboardCard>
+      </DashboardPage>
     </DashboardLayout>
   );
 }

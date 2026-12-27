@@ -5,7 +5,6 @@ import DashboardPage from "./DashboardPage.js";
 import ActionButton from "./ActionButton.js";
 import DetailHeader from "./DetailHeader.js";
 import FormField from "./FormField.js";
-import StaggerItem from "./StaggerItem.js";
 
 export interface EntityFormValues {
   name: string;
@@ -80,8 +79,8 @@ export default function EntityFormPage({
       >
         <div className="flex max-w-2xl flex-col gap-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {fields.map(({ label, key, placeholder }, i) => (
-              <StaggerItem key={key} index={i}>
+            {fields.map(({ label, key, placeholder }) => (
+              <div key={key} data-enter>
                 <FormField
                   label={label}
                   value={form[key]}
@@ -90,10 +89,10 @@ export default function EntityFormPage({
                   accentColor={accentColor}
                   error={key === "name" && submitted && !form.name.trim() ? "Name is required" : undefined}
                 />
-              </StaggerItem>
+              </div>
             ))}
             {withPlan && (
-              <StaggerItem index={fields.length}>
+              <div data-enter>
                 <FormField
                   as="select"
                   label="Plan"
@@ -106,12 +105,12 @@ export default function EntityFormPage({
                     { value: "enterprise", label: "Enterprise" },
                   ]}
                 />
-              </StaggerItem>
+              </div>
             )}
           </div>
 
           {/* Active toggle */}
-          <StaggerItem index={fields.length + 1}>
+          <div data-enter>
             <div className="flex items-center gap-3">
               <span className="flex-1 text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400">
                 Status
@@ -136,9 +135,9 @@ export default function EntityFormPage({
                 {form.active ? "Active" : "Inactive"}
               </span>
             </div>
-          </StaggerItem>
+          </div>
 
-          <StaggerItem index={fields.length + 2}>
+          <div data-enter>
             <div className="flex gap-3 pt-2">
               <ActionButton
                 onClick={() => navigate(backTo)} className="flex-1"
@@ -151,7 +150,7 @@ export default function EntityFormPage({
                 Save
               </ActionButton>
             </div>
-          </StaggerItem>
+          </div>
         </div>
       </DashboardPage>
     </DashboardLayout>

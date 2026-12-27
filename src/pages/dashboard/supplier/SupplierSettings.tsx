@@ -203,7 +203,9 @@ function ProfileSection() {
         <ActionButton variant="primary">Save</ActionButton>
       </div>
 
-      {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      <AnimatePresence>
+        {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
@@ -254,28 +256,21 @@ function EndPartnershipSection() {
 export default function SupplierSettings() {
   return (
     <DashboardLayout role="supplier">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
-          <ProfileHeader />
+      <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
+        <ProfileHeader />
 
-          <DashboardCard index={0} title="PROFILE" autoHeight withBackground={false}>
-            <ProfileSection />
-          </DashboardCard>
+        <DashboardCard title="PROFILE" autoHeight withBackground={false}>
+          <ProfileSection />
+        </DashboardCard>
 
-          <DashboardCard index={1} title="LEGAL" autoHeight withBackground={false}>
-            <LegalSection />
-          </DashboardCard>
+        <DashboardCard title="LEGAL" autoHeight withBackground={false}>
+          <LegalSection />
+        </DashboardCard>
 
-          <DashboardCard index={2} title="END PARTNERSHIP" autoHeight withBackground={false}>
-            <EndPartnershipSection />
-          </DashboardCard>
-        </DashboardPage>
-      </motion.div>
+        <DashboardCard title="END PARTNERSHIP" autoHeight withBackground={false}>
+          <EndPartnershipSection />
+        </DashboardCard>
+      </DashboardPage>
     </DashboardLayout>
   );
 }

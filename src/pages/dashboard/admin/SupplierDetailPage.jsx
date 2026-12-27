@@ -99,13 +99,13 @@ export default function SupplierDetailPage() {
         {/* Below lg the columns dissolve into one list, sorted by the order-* classes */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6 max-lg:contents">
-            <DashboardCard index={0} title="Supplier Info" autoHeight withBackground={false} className="max-lg:order-1">
+            <DashboardCard title="Supplier Info" autoHeight withBackground={false} className="max-lg:order-1">
               <DetailRow label="City">{supplier.city}</DetailRow>
               <DetailRow label="Email">{supplier.email}</DetailRow>
               <DetailRow label="Phone">{supplier.phone}</DetailRow>
             </DashboardCard>
 
-            <DashboardCard index={1} title="Performance" autoHeight withBackground={false} className="max-lg:order-3">
+            <DashboardCard title="Performance" autoHeight withBackground={false} className="max-lg:order-3">
               <DetailRow label="Total Orders">{stats.totalOrders}</DetailRow>
               <DetailRow label="Completion Rate">{stats.completionRate}%</DetailRow>
               <DetailRow label="Avg Delivery">{stats.avgDeliveryDays} days</DetailRow>
@@ -114,7 +114,7 @@ export default function SupplierDetailPage() {
           </div>
 
           <div className="flex flex-col gap-6 max-lg:contents">
-            <DashboardCard index={2} title="Recent Orders" autoHeight withBackground={false} className="max-lg:order-2">
+            <DashboardCard title="Recent Orders" autoHeight withBackground={false} className="max-lg:order-2">
               <OrderRows
                 className="-mt-3"
                 orders={orders.map((o) => ({

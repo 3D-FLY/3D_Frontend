@@ -1,6 +1,4 @@
-import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { EASE_SOFT, staggerDelay } from "../motion.js";
 import {
   getNotificationCardClasses,
   NOTIFICATION_STATUS_LABEL,
@@ -14,8 +12,6 @@ export interface NotificationListItemProps {
   description?: string;
   status: NotificationStatus;
   onClick: () => void;
-  /** Position in the list, used to stagger the entrance animation. */
-  index?: number;
   /** Below md: full glass surface, for when the list sits directly on the page background. */
   glassOnMobile?: boolean;
 }
@@ -26,14 +22,11 @@ export default function NotificationListItem({
   description,
   status,
   onClick,
-  index = 0,
   glassOnMobile = false,
 }: NotificationListItemProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: EASE_SOFT, delay: 0.1 + staggerDelay(index, 0.05) }}
+    <div
+      data-enter
       role="button"
       tabIndex={0}
       onClick={onClick}
@@ -65,6 +58,6 @@ export default function NotificationListItem({
 
       <ChevronRight size={16} aria-hidden className="shrink-0 text-zinc-400 md:hidden" />
       <span className="shrink-0 text-sm text-zinc-300 max-md:hidden">→</span>
-    </motion.div>
+    </div>
   );
 }

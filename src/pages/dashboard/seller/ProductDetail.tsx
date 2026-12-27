@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Pencil } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
@@ -137,138 +137,132 @@ export default function SellerProductDetailPage() {
 
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
+      <DashboardPage
+        header={
+          <DetailHeader
+            title={product.name}
+            backTo="/dashboard/seller/products"
+            backLabel="Back to Products"
+            action={
+              // Editing a product is desktop only
+              <ActionButton size="sm" className="max-md:hidden" onClick={() => setEditOpen(true)}>
+                <Pencil size={14} /> Edit
+              </ActionButton>
+            }
+          />
+        }
       >
-        <DashboardPage
-          header={
-            <DetailHeader
-              title={product.name}
-              backTo="/dashboard/seller/products"
-              backLabel="Back to Products"
-              action={
-                // Editing a product is desktop only
-                <ActionButton size="sm" className="max-md:hidden" onClick={() => setEditOpen(true)}>
-                  <Pencil size={14} /> Edit
-                </ActionButton>
-              }
-            />
-          }
-        >
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-            <div className="flex flex-col gap-6 max-lg:contents">
-            {/* ── Section 1: Product ──────────────────────────────────────── */}
-            <DashboardCard index={0} title="Product" autoHeight withBackground={false} className="max-lg:order-1">
-              <OrderProduct name={product.name} detail={product.sku} image={product.image}>
-                <DetailRow label="Price">
-                  <span className="text-lg font-bold text-green-500">${product.price.toFixed(2)}</span>
-                </DetailRow>
-                <DetailRow label="Cost">${product.cost.toFixed(2)}</DetailRow>
-                <DetailRow label="Connected Stores">
-                  {product.stores.length === 0 && "None"}
-                  {product.stores.map((s) => {
-                    const icon = PLATFORM_ICONS[s.toLowerCase()];
-                    const label = PLATFORM_LABELS[s.toLowerCase()] ?? s;
-                    return icon ? (
-                      <img key={s} src={icon} alt={label} title={label} className="h-5 w-5 object-contain" />
-                    ) : (
-                      <span key={s}>{label}</span>
-                    );
-                  })}
-                </DetailRow>
-                <DetailRow label="Colors">
-                  {product.details.colors.map((c) => <ColorDot key={c} color={c} />)}
-                </DetailRow>
-                <DetailRow label="Print Time">{product.details.printTime}</DetailRow>
-                <DetailRow label="Weight">{product.details.weight}</DetailRow>
-              </OrderProduct>
-            </DashboardCard>
+          <div className="flex flex-col gap-6 max-lg:contents">
+          {/* ── Section 1: Product ──────────────────────────────────────── */}
+          <DashboardCard title="Product" autoHeight withBackground={false} className="max-lg:order-1">
+            <OrderProduct name={product.name} detail={product.sku} image={product.image}>
+              <DetailRow label="Price">
+                <span className="text-lg font-bold text-green-500">${product.price.toFixed(2)}</span>
+              </DetailRow>
+              <DetailRow label="Cost">${product.cost.toFixed(2)}</DetailRow>
+              <DetailRow label="Connected Stores">
+                {product.stores.length === 0 && "None"}
+                {product.stores.map((s) => {
+                  const icon = PLATFORM_ICONS[s.toLowerCase()];
+                  const label = PLATFORM_LABELS[s.toLowerCase()] ?? s;
+                  return icon ? (
+                    <img key={s} src={icon} alt={label} title={label} className="h-5 w-5 object-contain" />
+                  ) : (
+                    <span key={s}>{label}</span>
+                  );
+                })}
+              </DetailRow>
+              <DetailRow label="Colors">
+                {product.details.colors.map((c) => <ColorDot key={c} color={c} />)}
+              </DetailRow>
+              <DetailRow label="Print Time">{product.details.printTime}</DetailRow>
+              <DetailRow label="Weight">{product.details.weight}</DetailRow>
+            </OrderProduct>
+          </DashboardCard>
 
-            {/* ── Section 2: Print Settings (left) ────────────────────────── */}
-            <DashboardCard index={1} title="Print Settings" autoHeight withBackground={false} className="max-lg:order-3">
-              <div className="flex flex-col">
+          {/* ── Section 2: Print Settings (left) ────────────────────────── */}
+          <DashboardCard title="Print Settings" autoHeight withBackground={false} className="max-lg:order-3">
+            <div className="flex flex-col">
 
-                <DetailRow label="Tech">
-                  {["FDM", "SLS", "SLA"].map((t) => (
-                    <OptionBadge key={t} active={ps.tech === t}>{t}</OptionBadge>
-                  ))}
-                </DetailRow>
+              <DetailRow label="Tech">
+                {["FDM", "SLS", "SLA"].map((t) => (
+                  <OptionBadge key={t} active={ps.tech === t}>{t}</OptionBadge>
+                ))}
+              </DetailRow>
 
-                <DetailRow label="Material">
-                  {["PLA", "ABS", "PETG", "TPU", "ASA"].map((m) => (
-                    <OptionBadge key={m} active={ps.material === m}>{m}</OptionBadge>
-                  ))}
-                </DetailRow>
+              <DetailRow label="Material">
+                {["PLA", "ABS", "PETG", "TPU", "ASA"].map((m) => (
+                  <OptionBadge key={m} active={ps.material === m}>{m}</OptionBadge>
+                ))}
+              </DetailRow>
 
-                <DetailRow label="Layer Height">
-                  {ps.layerHeight} mm
-                </DetailRow>
+              <DetailRow label="Layer Height">
+                {ps.layerHeight} mm
+              </DetailRow>
 
-                <DetailRow label="Shells">
-                  {ps.shells}
-                </DetailRow>
+              <DetailRow label="Shells">
+                {ps.shells}
+              </DetailRow>
 
-                <DetailRow label="Infill">
-                  {ps.infill}% — {ps.infillPattern}
-                </DetailRow>
+              <DetailRow label="Infill">
+                {ps.infill}% — {ps.infillPattern}
+              </DetailRow>
 
-                <DetailRow label="Top Shell Layers">
-                  {ps.topShellLayers}
-                </DetailRow>
+              <DetailRow label="Top Shell Layers">
+                {ps.topShellLayers}
+              </DetailRow>
 
-                <DetailRow label="Bottom Shell Layers">
-                  {ps.bottomShellLayers}
-                </DetailRow>
+              <DetailRow label="Bottom Shell Layers">
+                {ps.bottomShellLayers}
+              </DetailRow>
 
-                <DetailRow label="Support">
-                  <OptionBadge active={ps.support}>{ps.support ? "ON" : "OFF"}</OptionBadge>
-                </DetailRow>
+              <DetailRow label="Support">
+                <OptionBadge active={ps.support}>{ps.support ? "ON" : "OFF"}</OptionBadge>
+              </DetailRow>
 
-                <DetailRow label="Brim">
-                  {ps.brim}
-                </DetailRow>
+              <DetailRow label="Brim">
+                {ps.brim}
+              </DetailRow>
 
-                <DetailRow label="Brim Width">
-                  {ps.brimWidth} mm
-                </DetailRow>
+              <DetailRow label="Brim Width">
+                {ps.brimWidth} mm
+              </DetailRow>
 
-                <DetailRow label="Seam">
-                  {ps.seam}
-                </DetailRow>
-
-              </div>
-            </DashboardCard>
+              <DetailRow label="Seam">
+                {ps.seam}
+              </DetailRow>
 
             </div>
+          </DashboardCard>
 
-            {/* ── Section 3: Order History (right) ────────────────────────── */}
-            <div className="flex flex-col gap-6 max-lg:contents">
-              <DashboardCard index={2} title="Order History" autoHeight withBackground={false} className="max-lg:order-2">
-                <DetailRow label="Total Orders">{product.recentOrders.length}</DetailRow>
-                <DetailRow label="Revenue">
-                  <span className="font-semibold text-green-500">${totalRevenue.toFixed(2)}</span>
-                </DetailRow>
-                <DetailRow label="Issues">{totalIssues}</DetailRow>
-                <OrderRows
-                  className="mt-4 border-t border-white/10 pt-2"
-                  orders={product.recentOrders.map((o) => ({
-                    id: o.id,
-                    detail: formatDate(o.date),
-                    status: o.status,
-                    amount: `$${o.total.toFixed(2)}`,
-                  }))}
-                  onSelect={(orderId) => navigate(`/dashboard/seller/orders/${orderId.replace("#", "")}`)}
-                />
-              </DashboardCard>
-            </div>
           </div>
-        </DashboardPage>
-      </motion.div>
 
+          {/* ── Section 3: Order History (right) ────────────────────────── */}
+          <div className="flex flex-col gap-6 max-lg:contents">
+            <DashboardCard title="Order History" autoHeight withBackground={false} className="max-lg:order-2">
+              <DetailRow label="Total Orders">{product.recentOrders.length}</DetailRow>
+              <DetailRow label="Revenue">
+                <span className="font-semibold text-green-500">${totalRevenue.toFixed(2)}</span>
+              </DetailRow>
+              <DetailRow label="Issues">{totalIssues}</DetailRow>
+              <OrderRows
+                className="mt-4 border-t border-white/10 pt-2"
+                orders={product.recentOrders.map((o) => ({
+                  id: o.id,
+                  detail: formatDate(o.date),
+                  status: o.status,
+                  amount: `$${o.total.toFixed(2)}`,
+                }))}
+                onSelect={(orderId) => navigate(`/dashboard/seller/orders/${orderId.replace("#", "")}`)}
+              />
+            </DashboardCard>
+          </div>
+        </div>
+      </DashboardPage>
+
+      <AnimatePresence>
       {editOpen && (
         <EditProductModal
           product={product}
@@ -276,6 +270,7 @@ export default function SellerProductDetailPage() {
           onClose={() => setEditOpen(false)}
         />
       )}
+      </AnimatePresence>
     </DashboardLayout>
   );
 }

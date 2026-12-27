@@ -1,6 +1,4 @@
 import { type ReactNode } from "react";
-import { motion } from "framer-motion";
-import { EASE_SOFT, staggerDelay } from "../motion.js";
 import OrderStatusPill from "./OrderStatusPill.js";
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 
@@ -28,12 +26,10 @@ interface OrderCardsMobileProps {
 export default function OrderCardsMobile({ items, onSelect, renderAction, className = "" }: OrderCardsMobileProps) {
   return (
     <ul className={`m-0 flex list-none flex-col gap-3 p-0 ${className}`}>
-      {items.map((item, i) => (
-        <motion.li
+      {items.map((item) => (
+        <li
           key={item.key}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE_SOFT, delay: 0.1 + staggerDelay(i, 0.05) }}
+          data-enter
           // An open row menu must sit above the cards that follow it.
           className="relative has-[[data-open=true]]:z-20"
         >
@@ -53,7 +49,7 @@ export default function OrderCardsMobile({ items, onSelect, renderAction, classN
             </div>
           </button>
           {renderAction && <div className="absolute top-0 right-1">{renderAction(item.key)}</div>}
-        </motion.li>
+        </li>
       ))}
     </ul>
   );

@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMotionPresets } from "../motion.js";
 import ActionButton from "./ActionButton.js";
 import { MOBILE_BOTTOM_NAV_H } from "./MobileBottomNav.js";
 
@@ -12,6 +14,7 @@ interface ActionBarProps {
 
 /** Fixed main action and result message. In <body>, because an animated page wrapper breaks position: fixed. */
 export default function ActionBar({ primary, notice }: ActionBarProps) {
+  const presets = useMotionPresets();
   return (
     <>
       {/* Keeps the end of the page clear of the fixed button */}
@@ -24,16 +27,18 @@ export default function ActionBar({ primary, notice }: ActionBarProps) {
           style={{ "--bar-bottom": `${MOBILE_BOTTOM_NAV_H}px` } as CSSProperties}
         >
           <div role="status" className="flex w-full justify-center">
+            <AnimatePresence>
             {notice && (
-              <div className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 min-h-12 rounded-2xl border border-white/15 bg-zinc-800 py-1 pr-2 pl-4 shadow-xl">
+              <motion.div {...presets.notice} className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 min-h-12 rounded-2xl border border-white/15 bg-zinc-800 py-1 pr-2 pl-4 shadow-xl">
                 <span className="text-[13px] text-zinc-100">{notice.text}</span>
                 {notice.onUndo && (
                   <ActionButton size="sm" className="border-transparent" onClick={notice.onUndo}>
                     Undo
                   </ActionButton>
                 )}
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
           {primary && (
             <ActionButton variant="primary" className="pointer-events-auto min-h-12 w-full md:hidden" onClick={primary.onClick}>

@@ -14,7 +14,7 @@ npm run build      # production build
 npm run lint       # ESLint (only lints .js/.jsx files)
 npx tsc --noEmit   # typecheck (no npm script exists)
 ```
-Baseline: `tsc` and `lint` already report errors on `main` (14 and 16 as of 2026-10-25). Don't add new ones. Compare the counts before and after a change.
+Baseline: `tsc` and `lint` already report errors on `main` (11 and 16 as of 2026-12-27). Don't add new ones. Compare the counts before and after a change.
 
 ## Folder map (src/)
 ```

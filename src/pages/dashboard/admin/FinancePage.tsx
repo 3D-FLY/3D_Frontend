@@ -26,6 +26,7 @@ import { mockOrders } from "../../../data/mockOrders.js";
 import { mockSellers } from "../../../data/mockSellers.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
+import { useChartDraw } from "../../../features/dashboard/motion.js";
 
 function monthKey(iso: string) {
   const d = new Date(iso);
@@ -141,6 +142,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default function FinancePage() {
+  const chartDraw = useChartDraw();
   const [activeFilter, setActiveFilter] = useState<Filter>("6M");
   const [payouts, setPayouts] = useState<Payout[]>(initialPayouts);
 
@@ -177,7 +179,7 @@ export default function FinancePage() {
         <SummaryCard className="md:hidden" figures={summaryFigures} />
         <StatusBadgeGrid className="max-md:hidden">
           {statCards.map((card, i) => (
-            <StatusBadge key={card.label} index={i} count={card.value} label={card.label} color={card.color} />
+            <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
           ))}
         </StatusBadgeGrid>
 
@@ -185,7 +187,6 @@ export default function FinancePage() {
         <div className="flex flex-col gap-6">
         {/* SECTION 2 — Revenue Chart */}
         <DashboardCard
-          index={0}
           title="Revenue Overview"
           autoHeight
           className="max-md:order-2"
@@ -245,7 +246,7 @@ export default function FinancePage() {
                 }}
               />
               <Legend wrapperStyle={{ color: "#a1a1aa", fontSize: 12 }} />
-              <Line
+              <Line {...chartDraw}
                 type="monotone"
                 dataKey="revenue"
                 name="Revenue"
@@ -254,7 +255,7 @@ export default function FinancePage() {
                 dot={false}
                 activeDot={{ r: 4 }}
               />
-              <Line
+              <Line {...chartDraw}
                 type="monotone"
                 dataKey="commissions"
                 name="Commissions"
@@ -263,7 +264,7 @@ export default function FinancePage() {
                 dot={false}
                 activeDot={{ r: 4 }}
               />
-              <Line
+              <Line {...chartDraw}
                 type="monotone"
                 dataKey="payouts"
                 name="Payouts"
@@ -280,7 +281,7 @@ export default function FinancePage() {
         {/* SECTION 3 — Two Columns */}
         <div className="grid grid-cols-1 gap-6 max-md:contents lg:grid-cols-2">
           {/* LEFT — Recent Transactions */}
-          <DashboardCard index={1} title="Recent Transactions" autoHeight className="max-md:order-3">
+          <DashboardCard title="Recent Transactions" autoHeight className="max-md:order-3">
             <OrderRows
               className="-mt-3 md:hidden"
               orders={transactions.map((tx) => ({
@@ -294,7 +295,6 @@ export default function FinancePage() {
             <div className="hidden md:block">
             <DashboardTable
               variant="data"
-              animateRows
               scrollable
               maxHeight={300}
               columns={[
@@ -317,7 +317,7 @@ export default function FinancePage() {
           </DashboardCard>
 
           {/* RIGHT — Supplier Payouts */}
-          <DashboardCard index={2} title="Supplier Payouts" autoHeight className="max-md:order-1 md:max-lg:order-first">
+          <DashboardCard title="Supplier Payouts" autoHeight className="max-md:order-1 md:max-lg:order-first">
             <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
               {payouts.map((p) => (
                 <li key={p.id} className="flex min-h-16 items-center justify-between gap-3 py-2">
@@ -335,7 +335,6 @@ export default function FinancePage() {
             <div className="hidden md:block">
             <DashboardTable
               variant="data"
-              animateRows
               scrollable
               maxHeight={300}
               columns={[

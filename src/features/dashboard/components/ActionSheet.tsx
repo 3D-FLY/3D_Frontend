@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 import ActionButton from "./ActionButton.js";
-import { EASE_SOFT } from "../motion.js";
+import { useMotionPresets } from "../motion.js";
 
 export interface ActionSheetItem {
   label: string;
@@ -34,6 +34,9 @@ interface ActionSheetProps {
 /** List of choices in a popup: from the bottom edge on phones, centered from md up. */
 export default function ActionSheet({ open, onClose, label, groups, returnFocusRef }: ActionSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
+  const presets = useMotionPresets();
+  // On wide screens the sheet is a centered dialog, so it moves like one.
+  const isWide = window.matchMedia("(min-width: 768px)").matches;
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
@@ -43,7 +46,7 @@ export default function ActionSheet({ open, onClose, label, groups, returnFocusR
     const buttons = () => Array.from(sheetRef.current?.querySelectorAll("button") ?? []);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    (sheetRef.current?.querySelector<HTMLElement>("[aria-current=true]") ?? buttons()[0])?.focus();
+    (sheetRef.current?.querySelector<HTMLElement>("[aria-current=true]") ?? buttons()[0])?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeRef.current();
       if (e.key !== "Tab") return;
@@ -63,25 +66,18 @@ export default function ActionSheet({ open, onClose, label, groups, returnFocusR
   }, [open, returnFocusRef]);
 
   return createPortal(
+    // While it closes, a second tap must not choose again.
+    <div className={open ? "" : "pointer-events-none"}>
     <AnimatePresence>
       {open && (
-        <motion.div
-          className="fixed inset-0 z-[2000] flex items-end justify-center md:items-center font-sans text-white"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <div className="absolute inset-0 bg-black/60" onClick={() => onClose()} />
+        <div className="fixed inset-0 z-[2000] flex items-end justify-center md:items-center font-sans text-white">
+          <motion.div {...presets.backdrop} className="absolute inset-0 bg-black/60" onClick={() => onClose()} />
           <motion.div
             ref={sheetRef}
             role="dialog"
             aria-modal="true"
             aria-label={label}
-            initial={{ y: 40 }}
-            animate={{ y: 0 }}
-            exit={{ y: 40 }}
-            transition={{ duration: 0.25, ease: EASE_SOFT }}
+            {...(isWide ? presets.dialog : presets.sheet)}
             className="relative max-h-[80svh] w-full max-w-md overflow-y-auto rounded-t-2xl md:rounded-2xl border border-white/10 bg-zinc-900 px-4 pt-5 pb-[calc(env(safe-area-inset-bottom)+16px)]"
           >
             {groups.filter((g) => g.items.length > 0).map((group, i) => (
@@ -110,9 +106,10 @@ export default function ActionSheet({ open, onClose, label, groups, returnFocusR
             ))}
             <ActionButton className="w-full" onClick={() => onClose()}>Close</ActionButton>
           </motion.div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </div>,
     document.body,
   );
 }

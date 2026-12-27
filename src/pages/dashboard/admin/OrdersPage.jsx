@@ -7,6 +7,7 @@ import DashboardTable from "../../../features/dashboard/components/DashboardTabl
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import StatusFilterChips, { parseStatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
+import ListFade from "../../../features/dashboard/components/ListFade.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrdersListMobile from "./OrdersListMobile.js";
 import { getAdminOrders, adminOrderPath, formatDate } from "./adminOrders.js";
@@ -80,6 +81,7 @@ export default function OrdersPage() {
 
         {/* Table */}
         <DashboardCard title="All Orders" autoHeight bareOnMobile>
+          <ListFade id={statusFilter}>
           {filtered.length === 0 ? (
             <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatus("all"); }} />
           ) : (
@@ -88,7 +90,6 @@ export default function OrdersPage() {
               <div className="hidden md:block">
                 <DashboardTable
                   variant="list"
-                  animateRows
                   gridTemplateColumns="0.8fr 1.4fr 1.4fr 1.2fr 1fr 0.8fr 32px"
                   columns={[
                     { key: "order", header: "Order" },
@@ -149,6 +150,7 @@ export default function OrdersPage() {
               </div>
             </>
           )}
+          </ListFade>
         </DashboardCard>
 
         {/* Past Orders — everything marked DONE */}
@@ -166,7 +168,6 @@ export default function OrdersPage() {
               <div className="hidden md:block">
                 <DashboardTable
                   variant="list"
-                  animateRows
                   gridTemplateColumns="0.8fr 1.6fr 1fr 0.8fr 32px"
                   columns={[
                     { key: "order", header: "Order" },

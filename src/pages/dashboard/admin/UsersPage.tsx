@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
-import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import AdminUsersHeader from "./AdminUsersHeader.js";
@@ -53,8 +52,8 @@ export default function UsersPage() {
           <ListEmpty items="stores" search={search} onClear={() => setSearch("")} />
         ) : (
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((store, i) => (
-              <StaggerItem key={store.id} index={i}>
+            {filtered.map((store) => (
+              <div key={store.id} data-enter>
               <EntityCard
                 icon={<Store size={32} color="#5ac422" strokeWidth={1.5} />}
                 accentColor="#5ac422"
@@ -74,7 +73,7 @@ export default function UsersPage() {
                 onNavigate={() => navigate(`/dashboard/admin/users/${store.id}`)}
                 navigateLabel="View Detail"
               />
-              </StaggerItem>
+              </div>
             ))}
           </div>
         )}

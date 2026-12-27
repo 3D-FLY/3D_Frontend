@@ -93,7 +93,7 @@ export default function AdminOrderDetail() {
               />
             )}
 
-            <DashboardCard index={0} title="Product" autoHeight withBackground={false} className="max-lg:order-2">
+            <DashboardCard title="Product" autoHeight withBackground={false} className="max-lg:order-2">
               <div className="flex flex-col gap-6">
                 {order.items.map((item, i) => (
                   <OrderProduct key={i} name={item.name} detail={item.material} image={item.image}>
@@ -111,14 +111,14 @@ export default function AdminOrderDetail() {
               </div>
             </DashboardCard>
 
-            <DashboardCard index={1} title="Shipping Address" autoHeight withBackground={false} className="max-lg:order-4">
+            <DashboardCard title="Shipping Address" autoHeight withBackground={false} className="max-lg:order-4">
               <p className="text-sm leading-relaxed text-zinc-200">{order.address}</p>
             </DashboardCard>
           </div>
 
           {/* ─── RIGHT COLUMN ────────────────────────────────────────── */}
           <div className="flex flex-col gap-6 max-lg:contents lg:col-span-1">
-            <DashboardCard index={2} title="Customer" autoHeight withBackground={false} className="max-lg:order-7">
+            <DashboardCard title="Customer" autoHeight withBackground={false} className="max-lg:order-7">
               <div className="flex flex-col">
                 <DetailRow label="Name">
                   <span className="truncate text-[13px] font-semibold text-white">{order.customer}</span>
@@ -132,7 +132,7 @@ export default function AdminOrderDetail() {
               </div>
             </DashboardCard>
 
-            <DashboardCard index={3} title="Supplier" autoHeight withBackground={false} className="max-lg:order-6">
+            <DashboardCard title="Supplier" autoHeight withBackground={false} className="max-lg:order-6">
               {order.supplier ? (
                 <span className="text-sm font-semibold text-white">{order.supplier}</span>
               ) : (
@@ -140,7 +140,7 @@ export default function AdminOrderDetail() {
               )}
             </DashboardCard>
 
-            <DashboardCard index={4} title="Tracking" autoHeight withBackground={false} className="max-lg:order-5">
+            <DashboardCard title="Tracking" autoHeight withBackground={false} className="max-lg:order-5">
               {order.tracking ? (
                 <span className="font-mono text-sm font-semibold text-green-500">{order.tracking}</span>
               ) : (
@@ -148,7 +148,7 @@ export default function AdminOrderDetail() {
               )}
             </DashboardCard>
 
-            <DashboardCard index={5} title="Summary" autoHeight withBackground={false} className="max-lg:order-3">
+            <DashboardCard title="Summary" autoHeight withBackground={false} className="max-lg:order-3">
               <div className="flex flex-col">
                 <DetailRow label="Store">
                   <span className="truncate text-[13px] text-zinc-200">{order.store}</span>

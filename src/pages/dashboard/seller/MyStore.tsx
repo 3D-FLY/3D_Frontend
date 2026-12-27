@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Package } from "lucide-react";
 import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
 import {
@@ -32,6 +31,7 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
+import { useChartDraw } from "../../../features/dashboard/motion.js";
 
 // ── Derived seller data ──────────────────────────────────────────────────────
 
@@ -218,6 +218,7 @@ function PlatformBarsMobile() {
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export default function MyStore() {
+  const chartDraw = useChartDraw();
   const navigate = useNavigate();
 
   const sellerNotifications = useMemo(
@@ -227,260 +228,252 @@ export default function MyStore() {
 
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage title="Welcome, Raz" titleClassName="italic">
+      <DashboardPage title="Welcome, Raz" titleClassName="italic">
 
-          {/* ── MOBILE: summary ───────────────────────────── */}
-          <SummaryCard
-            className="md:hidden"
-            figures={[
-              {
-                label: "Orders This Month",
-                value: ordersThisMonth.length,
-                trend: `${pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month`,
-                trendUp: ordersThisMonth.length > ordersLastMonth.length,
-                to: "/dashboard/seller/orders",
-              },
-              {
-                label: "Revenues",
-                value: roundMoney(revenueThisMonth),
-                trend: `${pctChange(revenueThisMonth, revenueLastMonth)} from last month`,
-                trendUp: revenueThisMonth > revenueLastMonth,
-                to: "/dashboard/seller/billing",
-              },
-            ]}
-          />
+        {/* ── MOBILE: summary ───────────────────────────── */}
+        <SummaryCard
+          className="md:hidden"
+          figures={[
+            {
+              label: "Orders This Month",
+              value: ordersThisMonth.length,
+              trend: `${pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month`,
+              trendUp: ordersThisMonth.length > ordersLastMonth.length,
+              to: "/dashboard/seller/orders",
+            },
+            {
+              label: "Revenues",
+              value: roundMoney(revenueThisMonth),
+              trend: `${pctChange(revenueThisMonth, revenueLastMonth)} from last month`,
+              trendUp: revenueThisMonth > revenueLastMonth,
+              to: "/dashboard/seller/billing",
+            },
+          ]}
+        />
 
-          {/* ── 1. ANALYTICS ─────────────────────────────────────────────── */}
-          <div
-            className={`hidden md:flex items-stretch py-8 gap-0 ${dashboardCardSurface}`}
-            style={{ minHeight: "160px" }}
-          >
-            {/* 1/3: Orders This Month */}
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-[1.5px]"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                Orders This Month
-              </span>
-              <span
-                className="text-[52px] font-bold leading-none text-white"
-                style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
-              >
-                {ordersThisMonth.length}
-              </span>
-              <span className="text-[15px] font-semibold text-green">
-                {pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month
-              </span>
-            </div>
+        {/* ── 1. ANALYTICS ─────────────────────────────────────────────── */}
+        <div
+          className={`hidden md:flex items-stretch py-8 gap-0 ${dashboardCardSurface}`}
+          style={{ minHeight: "160px" }}
+        >
+          {/* 1/3: Orders This Month */}
+          <div className="flex flex-1 flex-col items-center justify-center gap-2">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-[1.5px]"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
+              Orders This Month
+            </span>
+            <span
+              className="text-[52px] font-bold leading-none text-white"
+              style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
+            >
+              {ordersThisMonth.length}
+            </span>
+            <span className="text-[15px] font-semibold text-green">
+              {pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month
+            </span>
+          </div>
 
-            <div className="mx-6 w-px self-stretch bg-white/10" />
+          <div className="mx-6 w-px self-stretch bg-white/10" />
 
-            {/* 1/3: Revenues */}
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-[1.5px]"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                Revenues
-              </span>
-              <span
-                className="text-[52px] font-bold leading-none text-white"
-                style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
-              >
-                ${revenueThisMonth.toLocaleString()}
-              </span>
-              <span className="text-[15px] font-semibold text-green">
-                {pctChange(revenueThisMonth, revenueLastMonth)} from last month
-              </span>
-            </div>
+          {/* 1/3: Revenues */}
+          <div className="flex flex-1 flex-col items-center justify-center gap-2">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-[1.5px]"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
+              Revenues
+            </span>
+            <span
+              className="text-[52px] font-bold leading-none text-white"
+              style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
+            >
+              ${revenueThisMonth.toLocaleString()}
+            </span>
+            <span className="text-[15px] font-semibold text-green">
+              {pctChange(revenueThisMonth, revenueLastMonth)} from last month
+            </span>
+          </div>
 
-            <div className="mx-6 w-px self-stretch bg-white/10" />
+          <div className="mx-6 w-px self-stretch bg-white/10" />
 
-            {/* 1/3: Best Seller */}
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-[1.5px]"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                Best Seller
-              </span>
-              <img
-                src={bestSeller.product?.image || soldierXPTImg}
-                alt={bestSeller.product?.name ?? "Best Seller"}
-                className="h-24 w-24 rounded-full object-cover"
+          {/* 1/3: Best Seller */}
+          <div className="flex flex-1 flex-col items-center justify-center gap-2">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-[1.5px]"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
+              Best Seller
+            </span>
+            <img
+              src={bestSeller.product?.image || soldierXPTImg}
+              alt={bestSeller.product?.name ?? "Best Seller"}
+              className="h-24 w-24 rounded-full object-cover"
+            />
+            <p className="font-staatliches text-[24px] uppercase leading-none text-white">
+              {bestSeller.product?.name ?? "—"}
+            </p>
+            <span className="text-[15px] font-semibold text-green-500">
+              {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
+            </span>
+          </div>
+        </div>
+  
+
+        {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
+        <StatusBadgeGrid className="[--tile-min-h:240px]">
+          {getStatusCounts().map(({ status, count }, i) => {
+            const cfg = getStatusConfig(status);
+            return (
+              <StatusBadge
+                key={status}
+                count={count}
+                label={cfg.label}
+                accentColor={cfg.accentColor}
+                onClick={() => navigate(`/dashboard/seller/orders?status=${status}`)}
               />
-              <p className="font-staatliches text-[24px] uppercase leading-none text-white">
+            );
+          })}
+        </StatusBadgeGrid>
+        {sellerNotifications.length === 0 && !sellerOrders.some((o) => o.status === "pending" || o.status === "issue") && (
+          <AllClearLine />
+        )}
+
+        {/* ── 3 + 4. NOTIFICATIONS + TOP PLATFORM (2-col) ────────────────────── */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+
+          {/* NOTIFICATIONS */}
+          <DashboardCard title="Notifications" autoHeight className="h-full lg:col-span-2" viewAllTo="/dashboard/seller/notifications">
+            <div className="md:hidden">
+              <NotificationRowsMobile role="seller" notifications={sellerNotifications} />
+            </div>
+            <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
+              <ScrollableContent scrollbarSide="left">
+                {sellerNotifications.map((notification) => (
+                  <NotificationListItem
+                    key={notification.id}
+                    orderId={notification.orderId}
+                    title={notification.title}
+                    description={notification.description}
+                    status={notification.status}
+                    onClick={() => navigate(`/dashboard/seller/notifications/${notification.id}`)}
+                  />
+                ))}
+              </ScrollableContent>
+            </div>
+          </DashboardCard>
+
+          {/* BEST SELLER — mobile only; on desktop it is part of the analytics card */}
+          <button
+            type="button"
+            onClick={() => bestSeller.product && navigate(`/dashboard/seller/products/${bestSeller.product.id}`)}
+            className={`flex w-full items-center gap-4 p-4 text-left md:hidden ${dashboardCardSurface}`}
+          >
+            <img
+              src={bestSeller.product?.image || soldierXPTImg}
+              alt=""
+              className="h-[120px] w-[120px] shrink-0 rounded-full object-cover"
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(soldierXPTImg)) e.currentTarget.src = soldierXPTImg;
+              }}
+            />
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Best Seller</span>
+              <span className="break-words font-staatliches text-[26px] uppercase leading-none text-white">
                 {bestSeller.product?.name ?? "—"}
-              </p>
-              <span className="text-[15px] font-semibold text-green-500">
+              </span>
+              <span className="text-[13px] font-semibold text-green-500">
                 {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
               </span>
             </div>
-          </div>
-    
+          </button>
 
-          {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
-          <StatusBadgeGrid className="[--tile-min-h:240px]">
-            {getStatusCounts().map(({ status, count }, i) => {
-              const cfg = getStatusConfig(status);
-              return (
-                <StatusBadge
-                  key={status}
-                  index={i}
-                  count={count}
-                  label={cfg.label}
-                  accentColor={cfg.accentColor}
-                  onClick={() => navigate(`/dashboard/seller/orders?status=${status}`)}
-                />
-              );
-            })}
-          </StatusBadgeGrid>
-          {sellerNotifications.length === 0 && !sellerOrders.some((o) => o.status === "pending" || o.status === "issue") && (
-            <AllClearLine />
-          )}
-
-          {/* ── 3 + 4. NOTIFICATIONS + TOP PLATFORM (2-col) ────────────────────── */}
-          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-
-            {/* NOTIFICATIONS */}
-            <DashboardCard title="Notifications" autoHeight className="h-full lg:col-span-2" index={2} viewAllTo="/dashboard/seller/notifications">
-              <div className="md:hidden">
-                <NotificationRowsMobile role="seller" notifications={sellerNotifications} />
-              </div>
-              <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
-                <ScrollableContent scrollbarSide="left">
-                  {sellerNotifications.map((notification) => (
-                    <NotificationListItem
-                      key={notification.id}
-                      orderId={notification.orderId}
-                      title={notification.title}
-                      description={notification.description}
-                      status={notification.status}
-                      onClick={() => navigate(`/dashboard/seller/notifications/${notification.id}`)}
+          {/* TOP PLATFORM */}
+          <DashboardCard title="Top Platform" fill className="h-full">
+            <div className="md:hidden">
+              <PlatformBarsMobile />
+            </div>
+            <div className="hidden min-h-0 w-full flex-1 items-center justify-center md:flex">
+              <div className="h-[180px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={platformChartData} barSize={40} barCategoryGap="15%">
+                    <Bar {...chartDraw} dataKey="orders" radius={[6, 6, 0, 0]} barSize={40}>
+                      {platformChartData.map((entry) => (
+                        <Cell key={entry.name} fill={PLATFORM_COLORS[entry.name] ?? "#5ac422"} />
+                      ))}
+                    </Bar>
+                    <XAxis
+                      dataKey="name"
+                      tick={<PlatformTick />}
+                      axisLine={false}
+                      tickLine={false}
+                      height={70}
                     />
-                  ))}
-                </ScrollableContent>
+                    <YAxis hide />
+                    <Tooltip
+                      contentStyle={{
+                        background: "rgba(0,0,0,0.8)",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "8px",
+                        color: "#fff",
+                        fontSize: 12,
+                      }}
+                      cursor={{ fill: "rgba(255,255,255,0.04)" }}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            </DashboardCard>
-
-            {/* BEST SELLER — mobile only; on desktop it is part of the analytics card */}
-            <button
-              type="button"
-              onClick={() => bestSeller.product && navigate(`/dashboard/seller/products/${bestSeller.product.id}`)}
-              className={`flex w-full items-center gap-4 p-4 text-left md:hidden ${dashboardCardSurface}`}
-            >
-              <img
-                src={bestSeller.product?.image || soldierXPTImg}
-                alt=""
-                className="h-[120px] w-[120px] shrink-0 rounded-full object-cover"
-                onError={(e) => {
-                  if (!e.currentTarget.src.endsWith(soldierXPTImg)) e.currentTarget.src = soldierXPTImg;
-                }}
-              />
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Best Seller</span>
-                <span className="break-words font-staatliches text-[26px] uppercase leading-none text-white">
-                  {bestSeller.product?.name ?? "—"}
-                </span>
-                <span className="text-[13px] font-semibold text-green-500">
-                  {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
-                </span>
-              </div>
-            </button>
-
-            {/* TOP PLATFORM */}
-            <DashboardCard title="Top Platform" fill className="h-full" index={3}>
-              <div className="md:hidden">
-                <PlatformBarsMobile />
-              </div>
-              <div className="hidden min-h-0 w-full flex-1 items-center justify-center md:flex">
-                <div className="h-[180px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={platformChartData} barSize={40} barCategoryGap="15%">
-                      <Bar dataKey="orders" radius={[6, 6, 0, 0]} barSize={40}>
-                        {platformChartData.map((entry) => (
-                          <Cell key={entry.name} fill={PLATFORM_COLORS[entry.name] ?? "#5ac422"} />
-                        ))}
-                      </Bar>
-                      <XAxis
-                        dataKey="name"
-                        tick={<PlatformTick />}
-                        axisLine={false}
-                        tickLine={false}
-                        height={70}
-                      />
-                      <YAxis hide />
-                      <Tooltip
-                        contentStyle={{
-                          background: "rgba(0,0,0,0.8)",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "8px",
-                          color: "#fff",
-                          fontSize: 12,
-                        }}
-                        cursor={{ fill: "rgba(255,255,255,0.04)" }}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </DashboardCard>
-
-          </div>
-
-          {/* ── 5. ORDERS IN PRODUCTION ──────────────────────────────────── */}
-          <DashboardCard title="Orders in Production" index={4} autoHeight className="max-md:hidden" viewAllTo="/dashboard/seller/orders">
-            <DashboardTable
-              variant="list"
-              gridTemplateColumns={PRODUCTION_TABLE_GRID}
-              columns={PRODUCTION_TABLE_COLUMNS}
-              rows={getProductionOrders()}
-              getRowKey={(o) => o.id}
-              scrollable={false}
-              hoverable
-              emptyMessage="No orders currently in production."
-              renderCell={(o, key) => {
-                if (key === "product") {
-                  return <ProductionProductCell product={o.product} />;
-                }
-                if (key === "id") {
-                  return (
-                    <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
-                      {o.id}
-                    </span>
-                  );
-                }
-                if (key === "date") {
-                  return (
-                    <span className="text-[11px] text-zinc-300">
-                      {formatProductionDate(o.date)}
-                    </span>
-                  );
-                }
-                if (key === "supplier") {
-                  return (
-                    <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
-                      {o.supplier}
-                    </span>
-                  );
-                }
-                if (key === "status") {
-                  return <OrderStatusPill status={o.status} />;
-                }
-                return null;
-              }}
-            />
+            </div>
           </DashboardCard>
 
-        </DashboardPage>
-      </motion.div>
+        </div>
+
+        {/* ── 5. ORDERS IN PRODUCTION ──────────────────────────────────── */}
+        <DashboardCard title="Orders in Production" autoHeight className="max-md:hidden" viewAllTo="/dashboard/seller/orders">
+          <DashboardTable
+            variant="list"
+            gridTemplateColumns={PRODUCTION_TABLE_GRID}
+            columns={PRODUCTION_TABLE_COLUMNS}
+            rows={getProductionOrders()}
+            getRowKey={(o) => o.id}
+            scrollable={false}
+            hoverable
+            emptyMessage="No orders currently in production."
+            renderCell={(o, key) => {
+              if (key === "product") {
+                return <ProductionProductCell product={o.product} />;
+              }
+              if (key === "id") {
+                return (
+                  <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
+                    {o.id}
+                  </span>
+                );
+              }
+              if (key === "date") {
+                return (
+                  <span className="text-[11px] text-zinc-300">
+                    {formatProductionDate(o.date)}
+                  </span>
+                );
+              }
+              if (key === "supplier") {
+                return (
+                  <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
+                    {o.supplier}
+                  </span>
+                );
+              }
+              if (key === "status") {
+                return <OrderStatusPill status={o.status} />;
+              }
+              return null;
+            }}
+          />
+        </DashboardCard>
+
+      </DashboardPage>
     </DashboardLayout>
   );
 }

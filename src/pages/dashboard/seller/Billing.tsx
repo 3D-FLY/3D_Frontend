@@ -1,5 +1,4 @@
 import { CreditCard, Download, Check } from "lucide-react";
-import { motion } from "framer-motion";
 import {
   LineChart, Line, BarChart, Bar, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -22,6 +21,7 @@ import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { CURRENT_SELLER_ID } from "../../../data/currentUser.js";
+import { useChartDraw } from "../../../features/dashboard/motion.js";
 
 // ─── Derived data ─────────────────────────────────────────────────────────────
 
@@ -165,229 +165,223 @@ function formatDate(dateStr: string): string {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function BillingPage() {
+  const chartDraw = useChartDraw();
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Billing</DashboardPageTitle>}>
+      <DashboardPage header={<DashboardPageTitle className="md:uppercase">Billing</DashboardPageTitle>}>
 
-          {/* ── Section 1a — Primary stats ──────────────────────────────── */}
-          <SummaryCard className="md:hidden" figures={summaryFigures} />
-          <div className="hidden min-h-[180px] w-full grid-cols-3 gap-6 md:grid">
-            {primaryStatCards.map((card) => (
-              <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
+        {/* ── Section 1a — Primary stats ──────────────────────────────── */}
+        <SummaryCard className="md:hidden" figures={summaryFigures} />
+        <div className="hidden min-h-[180px] w-full grid-cols-3 gap-6 md:grid">
+          {primaryStatCards.map((card) => (
+            <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
+          ))}
+        </div>
+
+        {/* ── Section 2 — Revenue Chart ────────────────────────────────── */}
+        <DashboardCard title="REVENUE BY PLATFORM" autoHeight>
+          {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+          <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={revenueData}
+              margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <XAxis
+                dataKey="month"
+                tick={{ fill: "#71717a", fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fill: "#71717a", fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v: number) => `$${v}`}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "#0d1a10",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: "8px",
+                }}
+                labelStyle={{ color: "white", fontSize: 12, fontWeight: 600 }}
+                formatter={(value) => {
+                  const n = typeof value === "number" ? value : Number(value ?? 0);
+                  return [`$${n.toLocaleString()}`, undefined];
+                }}
+              />
+              {CHART_PLATFORMS.map((p) => (
+                <Line {...chartDraw} key={p.key} type="monotone" dataKey={p.key} name={p.name}
+                  stroke={p.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+              ))}
+            </LineChart>
+          </ResponsiveContainer>
+          </div>
+
+          {/* Custom legend with platform icons */}
+          <div className="mt-4 flex flex-wrap items-end justify-center gap-5 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-3">
+            {CHART_PLATFORMS.map((p) => (
+              <div key={p.key} className="flex flex-col items-center gap-1.5 max-md:flex-row max-md:gap-2">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
+                <img src={p.icon} alt={p.name} className="h-5 w-5 object-contain" />
+                <span className="text-[10px] text-zinc-500 max-md:text-[12px] max-md:text-zinc-400">{p.name}</span>
+              </div>
             ))}
           </div>
+        </DashboardCard>
 
-          {/* ── Section 2 — Revenue Chart ────────────────────────────────── */}
-          <DashboardCard index={0} title="REVENUE BY PLATFORM" autoHeight>
-            {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
-            <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={revenueData}
-                margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis
-                  dataKey="month"
-                  tick={{ fill: "#71717a", fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fill: "#71717a", fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v: number) => `$${v}`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "#0d1a10",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "8px",
-                  }}
-                  labelStyle={{ color: "white", fontSize: 12, fontWeight: 600 }}
-                  formatter={(value) => {
-                    const n = typeof value === "number" ? value : Number(value ?? 0);
-                    return [`$${n.toLocaleString()}`, undefined];
-                  }}
-                />
-                {CHART_PLATFORMS.map((p) => (
-                  <Line key={p.key} type="monotone" dataKey={p.key} name={p.name}
-                    stroke={p.color} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+        {/* ── Section 2b — Product Orders Chart ──────────────────────────── */}
+        <DashboardCard title="ORDERS BY PRODUCT" autoHeight>
+          <ProductBarsMobile />
+          <div className="hidden md:block">
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart
+              data={productOrdersData}
+              barSize={36}
+              barCategoryGap="20%"
+              margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+              <XAxis
+                dataKey="name"
+                tick={<ProductTick />}
+                axisLine={false}
+                tickLine={false}
+                height={32}
+              />
+              <YAxis
+                tick={{ fill: "#71717a", fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                contentStyle={{
+                  background: "#0d1a10",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  borderRadius: "8px",
+                }}
+                labelStyle={{ color: "white", fontSize: 12, fontWeight: 600 }}
+                formatter={(value) => [`${value} orders`, undefined]}
+                cursor={{ fill: "rgba(255,255,255,0.04)" }}
+              />
+              <Bar {...chartDraw} dataKey="orders" radius={[6, 6, 0, 0]}>
+                {productOrdersData.map((entry) => (
+                  <Cell key={entry.name} fill={entry.color} />
                 ))}
-              </LineChart>
-            </ResponsiveContainer>
-            </div>
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          </div>
+        </DashboardCard>
 
-            {/* Custom legend with platform icons */}
-            <div className="mt-4 flex flex-wrap items-end justify-center gap-5 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-3">
-              {CHART_PLATFORMS.map((p) => (
-                <div key={p.key} className="flex flex-col items-center gap-1.5 max-md:flex-row max-md:gap-2">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
-                  <img src={p.icon} alt={p.name} className="h-5 w-5 object-contain" />
-                  <span className="text-[10px] text-zinc-500 max-md:text-[12px] max-md:text-zinc-400">{p.name}</span>
-                </div>
-              ))}
-            </div>
-          </DashboardCard>
+        {/* ── Section 3 + 4 — Plan + Payment Method (side by side) ─────── */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-          {/* ── Section 2b — Product Orders Chart ──────────────────────────── */}
-          <DashboardCard index={1} title="ORDERS BY PRODUCT" autoHeight>
-            <ProductBarsMobile />
-            <div className="hidden md:block">
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart
-                data={productOrdersData}
-                barSize={36}
-                barCategoryGap="20%"
-                margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  tick={<ProductTick />}
-                  axisLine={false}
-                  tickLine={false}
-                  height={32}
-                />
-                <YAxis
-                  tick={{ fill: "#71717a", fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "#0d1a10",
-                    border: "1px solid rgba(255,255,255,0.1)",
-                    borderRadius: "8px",
-                  }}
-                  labelStyle={{ color: "white", fontSize: 12, fontWeight: 600 }}
-                  formatter={(value) => [`${value} orders`, undefined]}
-                  cursor={{ fill: "rgba(255,255,255,0.04)" }}
-                />
-                <Bar dataKey="orders" radius={[6, 6, 0, 0]}>
-                  {productOrdersData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-            </div>
-          </DashboardCard>
-
-          {/* ── Section 3 + 4 — Plan + Payment Method (side by side) ─────── */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-
-            <DashboardCard index={2} title="MY PLAN" autoHeight withBackground={false}>
-              <div className="flex flex-col gap-5">
-                <div className="flex flex-col gap-1">
-                  <span className="text-2xl font-bold uppercase tracking-wide text-green-500">
-                    Pro Plan
-                  </span>
-                  <span className="text-base font-semibold text-white">$0 / month</span>
-                </div>
-                <ul className="flex flex-col gap-2.5">
-                  {PLAN_FEATURES.map((f) => (
-                    <li key={f} className="flex items-center gap-2">
-                      <Check size={14} className="shrink-0 text-green-500" strokeWidth={2.5} />
-                      <span className="text-sm text-white/70">{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div>
-                  <ActionButton
-                  >
-                    Upgrade to Enterprise
-                  </ActionButton>
-                </div>
+          <DashboardCard title="MY PLAN" autoHeight withBackground={false}>
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-1">
+                <span className="text-2xl font-bold uppercase tracking-wide text-green-500">
+                  Pro Plan
+                </span>
+                <span className="text-base font-semibold text-white">$0 / month</span>
               </div>
-            </DashboardCard>
-
-            <DashboardCard index={3} title="PAYMENT METHOD" autoHeight withBackground={false}>
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 max-md:flex-col max-md:items-stretch max-md:border-0 max-md:bg-transparent max-md:p-0">
-                <div className="flex items-center gap-4">
-                  <CreditCard size={24} className="shrink-0 text-white/40" />
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-[14px] font-semibold tracking-widest text-white">
-                      •••• •••• •••• 4242
-                    </span>
-                    <span className="text-[12px] text-white/40">Visa · Expires 12/26</span>
-                  </div>
-                </div>
-                <ActionButton size="sm"
+              <ul className="flex flex-col gap-2.5">
+                {PLAN_FEATURES.map((f) => (
+                  <li key={f} className="flex items-center gap-2">
+                    <Check size={14} className="shrink-0 text-green-500" strokeWidth={2.5} />
+                    <span className="text-sm text-white/70">{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <div>
+                <ActionButton
                 >
-                  Change Card
+                  Upgrade to Enterprise
                 </ActionButton>
               </div>
-            </DashboardCard>
-          </div>
-
-          {/* ── Section 5 — Invoice History ──────────────────────────────── */}
-          <DashboardCard index={4} title="INVOICES" autoHeight withBackground={false}>
-            <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
-              {mockInvoices.map((inv) => (
-                <li key={inv.id} className="flex items-center gap-3 py-3">
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-[13px] font-semibold text-zinc-100">{inv.id}</span>
-                    <span className="text-[12px] text-zinc-400">{formatDate(inv.date)}</span>
-                  </div>
-                  <PaymentStatusPill status={inv.status} />
-                  <span className="text-[13px] font-semibold text-white">{inv.amount}</span>
-                  <button
-                    type="button"
-                    aria-label={`Download ${inv.id}`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:text-white"
-                  >
-                    <Download size={18} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="hidden md:block">
-            <DashboardTable
-              variant="data"
-              scrollable
-              maxHeight={280}
-              subtle
-              columns={[
-                { key: "id",       header: "Invoice"  },
-                { key: "date",     header: "Date"     },
-                { key: "amount",   header: "Amount"   },
-                { key: "status",   header: "Status"   },
-                { key: "download", header: "Download" },
-              ]}
-              rows={mockInvoices}
-              getRowKey={(inv: Invoice) => inv.id}
-              renderCell={(inv: Invoice, key: string) => {
-                if (key === "id")     return <span className="font-mono text-[12px] text-white/60">{inv.id}</span>;
-                if (key === "date")   return inv.date;
-                if (key === "amount") return <span className="font-semibold text-white">{inv.amount}</span>;
-                if (key === "status") return <PaymentStatusPill status={inv.status} />;
-                if (key === "download") {
-                  return (
-                    <button
-                      type="button"
-                      className="flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/50 transition-colors hover:border-white/30 hover:text-white"
-                    >
-                      <Download size={12} />
-                      Download
-                    </button>
-                  );
-                }
-                return null;
-              }}
-            />
             </div>
           </DashboardCard>
 
-        </DashboardPage>
-      </motion.div>
+          <DashboardCard title="PAYMENT METHOD" autoHeight withBackground={false}>
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 max-md:flex-col max-md:items-stretch max-md:border-0 max-md:bg-transparent max-md:p-0">
+              <div className="flex items-center gap-4">
+                <CreditCard size={24} className="shrink-0 text-white/40" />
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[14px] font-semibold tracking-widest text-white">
+                    •••• •••• •••• 4242
+                  </span>
+                  <span className="text-[12px] text-white/40">Visa · Expires 12/26</span>
+                </div>
+              </div>
+              <ActionButton size="sm"
+              >
+                Change Card
+              </ActionButton>
+            </div>
+          </DashboardCard>
+        </div>
+
+        {/* ── Section 5 — Invoice History ──────────────────────────────── */}
+        <DashboardCard title="INVOICES" autoHeight withBackground={false}>
+          <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
+            {mockInvoices.map((inv) => (
+              <li key={inv.id} className="flex items-center gap-3 py-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-[13px] font-semibold text-zinc-100">{inv.id}</span>
+                  <span className="text-[12px] text-zinc-400">{formatDate(inv.date)}</span>
+                </div>
+                <PaymentStatusPill status={inv.status} />
+                <span className="text-[13px] font-semibold text-white">{inv.amount}</span>
+                <button
+                  type="button"
+                  aria-label={`Download ${inv.id}`}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:text-white"
+                >
+                  <Download size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
+          <DashboardTable
+            variant="data"
+            scrollable
+            maxHeight={280}
+            subtle
+            columns={[
+              { key: "id",       header: "Invoice"  },
+              { key: "date",     header: "Date"     },
+              { key: "amount",   header: "Amount"   },
+              { key: "status",   header: "Status"   },
+              { key: "download", header: "Download" },
+            ]}
+            rows={mockInvoices}
+            getRowKey={(inv: Invoice) => inv.id}
+            renderCell={(inv: Invoice, key: string) => {
+              if (key === "id")     return <span className="font-mono text-[12px] text-white/60">{inv.id}</span>;
+              if (key === "date")   return inv.date;
+              if (key === "amount") return <span className="font-semibold text-white">{inv.amount}</span>;
+              if (key === "status") return <PaymentStatusPill status={inv.status} />;
+              if (key === "download") {
+                return (
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/50 transition-colors hover:border-white/30 hover:text-white"
+                  >
+                    <Download size={12} />
+                    Download
+                  </button>
+                );
+              }
+              return null;
+            }}
+          />
+          </div>
+        </DashboardCard>
+
+      </DashboardPage>
     </DashboardLayout>
   );
 }

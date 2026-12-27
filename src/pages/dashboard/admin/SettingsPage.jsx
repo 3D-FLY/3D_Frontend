@@ -6,9 +6,9 @@ import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
-import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import Input from "../../../components/ui/Input.js";
+import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
 // ─── Shared constants ─────────────────────────────────────────────────────────
 
@@ -16,13 +16,6 @@ const INPUT =
   "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
 const LABEL =
   "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
-
-const EXPAND = {
-  initial:    { height: 0, opacity: 0 },
-  animate:    { height: "auto", opacity: 1 },
-  exit:       { height: 0, opacity: 0 },
-  transition: { duration: 0.25, ease: "easeInOut" },
-};
 
 // ─── Shared: Initials circle ──────────────────────────────────────────────────
 
@@ -216,7 +209,9 @@ function ProfileSection() {
         <ActionButton variant="primary">Save</ActionButton>
       </div>
 
-      {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      <AnimatePresence>
+        {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
@@ -229,6 +224,7 @@ const INITIAL_ADMINS = [
 ];
 
 function AdminUsersSection() {
+  const presets = useMotionPresets();
   const [admins, setAdmins]       = useState(INITIAL_ADMINS);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [invite, setInvite]       = useState({ email: "", role: "Admin" });
@@ -245,7 +241,6 @@ function AdminUsersSection() {
 
       <DashboardTable
         variant="data"
-        animateRows
         scrollable={false}
         subtle
         columns={[
@@ -307,7 +302,7 @@ function AdminUsersSection() {
       {/* Animated invite form */}
       <AnimatePresence initial={false}>
         {inviteOpen && (
-          <motion.div {...EXPAND} className="overflow-hidden">
+          <motion.div {...presets.row}>
             <div className="flex flex-wrap items-end gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
               <div>
                 <label className={LABEL}>Email</label>
@@ -466,7 +461,6 @@ function RolesPermissionsSection() {
   return (
     <DashboardTable
       variant="data"
-      animateRows
       scrollable={false}
       subtle
       hoverable={false}
@@ -503,27 +497,27 @@ export default function SettingsPage() {
   return (
     <DashboardLayout role="admin">
       <DashboardPage title="Settings">
-        <StaggerItem>
+        <div data-enter>
           <ProfileHeader />
-        </StaggerItem>
+        </div>
 
-        <DashboardCard index={0} title="Profile" autoHeight>
+        <DashboardCard title="Profile" autoHeight>
           <ProfileSection />
         </DashboardCard>
 
-        <DashboardCard index={1} title="Admin Users" autoHeight>
+        <DashboardCard title="Admin Users" autoHeight>
           <AdminUsersSection />
         </DashboardCard>
 
-        <DashboardCard index={2} title="Notifications" autoHeight>
+        <DashboardCard title="Notifications" autoHeight>
           <NotificationsSection />
         </DashboardCard>
 
-        <DashboardCard index={3} title="Platform" autoHeight>
+        <DashboardCard title="Platform" autoHeight>
           <PlatformSection />
         </DashboardCard>
 
-        <DashboardCard index={4} title="Roles & Permissions" autoHeight>
+        <DashboardCard title="Roles & Permissions" autoHeight>
           <RolesPermissionsSection />
         </DashboardCard>
 

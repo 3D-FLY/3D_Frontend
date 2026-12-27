@@ -92,7 +92,7 @@ export default function UserDetailPage() {
         {/* Below lg the columns dissolve into one list, sorted by the order-* classes */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6 max-lg:contents">
-            <DashboardCard index={0} title="Store Info" autoHeight withBackground={false} className="max-lg:order-1">
+            <DashboardCard title="Store Info" autoHeight withBackground={false} className="max-lg:order-1">
               <DetailRow label="City">{store.city}</DetailRow>
               <DetailRow label="Email">{store.email}</DetailRow>
               <DetailRow label="Phone">{store.phone}</DetailRow>
@@ -100,7 +100,7 @@ export default function UserDetailPage() {
               <DetailRow label="Plan"><span className="capitalize">{store.plan}</span></DetailRow>
             </DashboardCard>
 
-            <DashboardCard index={1} title="Products" autoHeight withBackground={false} className="max-lg:order-3">
+            <DashboardCard title="Products" autoHeight withBackground={false} className="max-lg:order-3">
               {products.length === 0 ? (
                 <p className="text-sm text-zinc-400">No products yet.</p>
               ) : (
@@ -116,7 +116,7 @@ export default function UserDetailPage() {
               )}
             </DashboardCard>
 
-            <DashboardCard index={2} title="Performance" autoHeight withBackground={false} className="max-lg:order-4">
+            <DashboardCard title="Performance" autoHeight withBackground={false} className="max-lg:order-4">
               <DetailRow label="Completion Rate">{stats.completionRate}%</DetailRow>
               <DetailRow label="Avg Delivery">{stats.avgDeliveryDays} days</DetailRow>
               <DetailRow label="Customer Rating">{stats.rating} / 5</DetailRow>
@@ -124,7 +124,7 @@ export default function UserDetailPage() {
           </div>
 
           <div className="flex flex-col gap-6 max-lg:contents">
-            <DashboardCard index={3} title="Orders Summary" autoHeight withBackground={false} className="max-lg:order-2">
+            <DashboardCard title="Orders Summary" autoHeight withBackground={false} className="max-lg:order-2">
               <DetailRow label="Total Orders">{stats.totalOrders}</DetailRow>
               <DetailRow label="Revenue">
                 <span className="font-semibold text-green-500">${stats.revenue.toLocaleString()}</span>
