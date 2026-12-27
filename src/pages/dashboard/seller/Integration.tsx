@@ -8,12 +8,15 @@ import Modal from "../../../features/dashboard/components/Modal.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import { checkEmail, checkRequired, useDashboardForm } from "../../../features/dashboard/useDashboardForm.js";
 import { useNotice } from "../../../features/dashboard/useNotice.js";
+import { isDemoEmpty } from "../../../data/demoMode.js";
 import Input from "../../../components/ui/Input.js";
 import shopifyIcon     from "../../../assets/icons/shops/shopify-icon.svg?url";
 import ebayIcon        from "../../../assets/icons/shops/ebay-icon.svg?url";
 import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?url";
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import FailedLine from "../../../features/dashboard/components/FailedLine.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -82,7 +85,7 @@ const PLATFORM_INSTRUCTIONS: Record<string, string> = {
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 
-const initialConnected: ConnectedStore[] = [
+const initialConnected: ConnectedStore[] = isDemoEmpty ? [] : [
   {
     platform:  "shopify",
     storeName: "Raz3DPrints",
@@ -165,10 +168,11 @@ function ConnectDialog({
 
       <p className="text-[12px] leading-relaxed text-white/40">{PLATFORM_INSTRUCTIONS[platform]}</p>
 
+      {form.failed && <FailedLine>{`Couldn't connect ${label}. Try again.`}</FailedLine>}
       <div className="flex gap-3 pt-1">
         <ActionButton onClick={onClose} className="flex-1">Cancel</ActionButton>
         <ActionButton onClick={form.submit} disabled={form.saving} variant="primary" className="flex-1">
-          {form.saving ? "Connecting…" : "Connect"}
+          {form.saving ? "Connecting…" : form.failed ? "Try Again" : "Connect"}
         </ActionButton>
       </div>
     </Modal>
@@ -209,9 +213,7 @@ export default function IntegrationPage() {
           withBackground={false}
         >
           {connected.length === 0 ? (
-            <p className="py-8 text-center text-sm text-white/40">
-              No stores connected yet.
-            </p>
+            <EmptyLine>No stores connected yet.</EmptyLine>
           ) : (
             <div className="flex flex-col gap-2">
               {connected.map((store, i) => (
@@ -252,9 +254,7 @@ export default function IntegrationPage() {
           withBackground={false}
         >
           {available.length === 0 ? (
-            <p className="py-8 text-center text-sm text-white/40">
-              All platforms are connected!
-            </p>
+            <EmptyLine>All platforms are connected.</EmptyLine>
           ) : (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
               {available.map((platform) => {

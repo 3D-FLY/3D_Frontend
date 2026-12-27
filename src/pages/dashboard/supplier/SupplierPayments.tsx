@@ -17,6 +17,7 @@ import { getSupplierEarningsByMonth, type SupplierPayment } from "./mockSupplier
 import { mockOrders } from "../../../data/mockOrders.js";
 import { CURRENT_SUPPLIER_ID } from "../../../data/currentUser.js";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 const supplierOrders = mockOrders.filter((o) => o.supplierId === CURRENT_SUPPLIER_ID);
 
@@ -82,6 +83,9 @@ export default function SupplierPayments() {
         {/* ── Revenue chart ─────────────────────────────────────────────── */}
         <DashboardCard title="EARNINGS OVER TIME" autoHeight>
           {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+          {earningsByMonth.every((m) => m.earnings === 0) ? (
+            <EmptyLine>No revenues yet.</EmptyLine>
+          ) : (
           <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={earningsByMonth} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
@@ -109,6 +113,7 @@ export default function SupplierPayments() {
             </LineChart>
           </ResponsiveContainer>
           </div>
+          )}
         </DashboardCard>
 
         {/* ── Payout method ─────────────────────────────────────────────── */}
@@ -156,6 +161,7 @@ export default function SupplierPayments() {
             variant="data"
             scrollable
             maxHeight={280}
+            emptyMessage="No orders yet."
             subtle
             columns={[
               { key: "orderId", header: "Order #" },

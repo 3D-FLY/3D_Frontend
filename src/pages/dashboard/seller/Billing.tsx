@@ -18,10 +18,12 @@ import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/c
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
+import { isDemoEmpty } from "../../../data/demoMode.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { CURRENT_SELLER_ID } from "../../../data/currentUser.js";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 // ─── Derived data ─────────────────────────────────────────────────────────────
 
@@ -88,7 +90,7 @@ interface Invoice {
 }
 
 /** One invoice on the 1st of each of the last five months, newest first. */
-const mockInvoices: Invoice[] = ["$49.00", "$49.00", "$49.00", "$29.00", "$29.00"].map((amount, i) => {
+const mockInvoices: Invoice[] = (isDemoEmpty ? [] : ["$49.00", "$49.00", "$49.00", "$29.00", "$29.00"]).map((amount, i) => {
   const today = new Date();
   const first = new Date(Date.UTC(today.getFullYear(), today.getMonth() - i, 1));
   return { id: `INV-00${6 - i}`, date: first.toISOString().slice(0, 10), amount, status: "paid" };
@@ -181,6 +183,10 @@ export default function BillingPage() {
         {/* ── Section 2 — Revenue Chart ────────────────────────────────── */}
         <DashboardCard title="REVENUE BY PLATFORM" autoHeight>
           {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+          {revenueData.length === 0 ? (
+            <EmptyLine>No revenues yet.</EmptyLine>
+          ) : (
+          <>
           <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -230,10 +236,16 @@ export default function BillingPage() {
               </div>
             ))}
           </div>
+          </>
+          )}
         </DashboardCard>
 
         {/* ── Section 2b — Product Orders Chart ──────────────────────────── */}
         <DashboardCard title="ORDERS BY PRODUCT" autoHeight>
+          {productOrdersData.length === 0 ? (
+            <EmptyLine>No orders yet.</EmptyLine>
+          ) : (
+          <>
           <ProductBarsMobile />
           <div className="hidden md:block">
           <ResponsiveContainer width="100%" height={220}>
@@ -274,6 +286,8 @@ export default function BillingPage() {
             </BarChart>
           </ResponsiveContainer>
           </div>
+          </>
+          )}
         </DashboardCard>
 
         {/* ── Section 3 + 4 — Plan + Payment Method (side by side) ─────── */}
@@ -326,6 +340,11 @@ export default function BillingPage() {
         {/* ── Section 5 — Invoice History ──────────────────────────────── */}
         <DashboardCard title="INVOICES" autoHeight withBackground={false}>
           <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
+            {mockInvoices.length === 0 && (
+              <li>
+                <EmptyLine>No invoices yet.</EmptyLine>
+              </li>
+            )}
             {mockInvoices.map((inv) => (
               <li key={inv.id} className="flex items-center gap-3 py-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -358,6 +377,7 @@ export default function BillingPage() {
               { key: "download", header: "Download" },
             ]}
             rows={mockInvoices}
+            emptyMessage="No invoices yet."
             getRowKey={(inv: Invoice) => inv.id}
             renderCell={(inv: Invoice, key: string) => {
               if (key === "id")     return <span className="font-mono text-[12px] text-white/60">{inv.id}</span>;

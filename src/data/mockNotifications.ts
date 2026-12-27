@@ -1,5 +1,6 @@
 import type { OrderStatusKey } from "../constants/orderStatusConfig.js";
 import { demoDate } from "./demoDates.js";
+import { isDemoEmpty } from "./demoMode.js";
 
 export type NotificationReason =
   | "supplier_rejected"
@@ -51,7 +52,7 @@ const rawNotifications: Notification[] = [
   { id: "s5", orderId: "#0046", reason: "order_cancelled",   title: "Order Cancelled",     description: "Order #0046 has been cancelled by the platform",       date: "2025-05-14", status: "resolved",    isNew: false, role: "supplier" },
 ];
 
-export const mockNotifications: Notification[] = rawNotifications.map((n) => ({ ...n, date: demoDate(n.date) }));
+export const mockNotifications: Notification[] = (isDemoEmpty ? [] : rawNotifications).map((n) => ({ ...n, date: demoDate(n.date) }));
 
 export function getNotificationsByRole(role: NotificationRole): Notification[] {
   return mockNotifications.filter((a) => a.role === role);

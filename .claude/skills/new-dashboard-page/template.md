@@ -77,12 +77,12 @@ export default function SupplierExample() {
 
 Route (in `src/App.jsx`, above `/dashboard/supplier/*`):
 ```jsx
-const SupplierExamplePage = lazy(() => import("./pages/dashboard/supplier/SupplierExample.tsx"));
+const SupplierExamplePage = lazyPage(() => import("./pages/dashboard/supplier/SupplierExample.tsx"));
 // ...
 <Route
   path="/dashboard/supplier/example"
   element={
-    <Suspense fallback={<LoadingPage />}>
+    <Suspense fallback={<DashboardPageFallback />}>
       <SupplierExamplePage />
     </Suspense>
   }

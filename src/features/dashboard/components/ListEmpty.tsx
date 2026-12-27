@@ -1,3 +1,5 @@
+import EmptyLine from "./EmptyLine.js";
+
 interface ListEmptyProps {
   /** Plural name of the items, e.g. "orders". */
   items: string;
@@ -8,15 +10,15 @@ interface ListEmptyProps {
   onClear: () => void;
 }
 
-/** Shown instead of a list with no items. Below md it offers Clear Filter when a filter or a search is the reason. */
+/** Shown instead of a list with no items. It offers Clear Filter when a filter or a search is the reason. */
 export default function ListEmpty({ items, search, filter, onClear }: ListEmptyProps) {
   const searching = search.trim() !== "";
   const text = searching ? `No ${items} match your search.` : filter ? `No ${items} with this ${filter}.` : `No ${items} yet.`;
   return (
     <div className="flex flex-col items-center py-10 max-md:py-6">
-      <p className="text-center text-sm text-zinc-500 max-md:text-zinc-400">{text}</p>
+      <EmptyLine className="py-0!">{text}</EmptyLine>
       {(searching || filter) && (
-        <button type="button" onClick={onClear} className="min-h-11 px-4 text-[14px] font-semibold text-green-500 md:hidden">
+        <button type="button" onClick={onClear} className="min-h-11 px-4 text-[14px] font-semibold text-green-500 hover:underline">
           Clear Filter
         </button>
       )}

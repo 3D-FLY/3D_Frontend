@@ -1,6 +1,7 @@
 import Input from "../../../components/ui/Input.js";
 import { useDashboardForm } from "../useDashboardForm.js";
 import ActionButton from "./ActionButton.js";
+import FailedLine from "./FailedLine.js";
 import Modal from "./Modal.js";
 
 const MIN_LENGTH = 8;
@@ -53,10 +54,11 @@ export default function ChangePasswordDialog({ onClose, onSaved }: ChangePasswor
         />
       </div>
 
+      {form.failed && <FailedLine>Couldn't change the password. Try again.</FailedLine>}
       <div className="flex gap-3 pt-1">
         <ActionButton onClick={onClose} className="flex-1">Cancel</ActionButton>
         <ActionButton onClick={form.submit} disabled={form.saving} variant="primary" className="flex-1">
-          {form.saving ? "Saving…" : "Save"}
+          {form.saving ? "Saving…" : form.failed ? "Try Again" : "Save"}
         </ActionButton>
       </div>
     </Modal>

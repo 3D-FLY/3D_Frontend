@@ -23,6 +23,7 @@ import WorldMap, {
   FOCUS_ZOOM,
 } from "../../../features/network/WorldMap.jsx";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 // ─── react-select dark theme ──────────────────────────────────────────────────
 const selectStyles = {
@@ -270,7 +271,7 @@ function LocationsTable({ partners, suppliers, onShowOnMap, onReset, onRemove })
       <div className="flex min-h-0 flex-col" style={{ height: 272 }}>
         <ScrollableContent scrollbarSide="right">
           {filtered.length === 0 ? (
-            <p className="py-6 text-center text-sm text-zinc-500">No locations found.</p>
+            <EmptyLine className="py-6">No locations found.</EmptyLine>
           ) : (
             filtered.map((p, i) => {
               const { city, country } = splitPartnerName(p.name);

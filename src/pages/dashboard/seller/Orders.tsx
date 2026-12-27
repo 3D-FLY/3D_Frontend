@@ -26,6 +26,9 @@ import wixIcon from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon from "../../../assets/icons/shops/etsy-icon.svg?url";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import { useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
+import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 
 // ─── Platform maps ────────────────────────────────────────────────────────────
 
@@ -234,6 +237,7 @@ export default function SellerOrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = parseStatusFilter(searchParams.get("status"));
   const [search, setSearch]           = useState("");
+  const { runFromDialog, notice } = useDashboardAction();
   const [disputeOrder, setDisputeOrder] = useState<SellerOrder | null>(null);
   const [orders] = useState(getSellerOrders);
 
@@ -401,7 +405,7 @@ export default function SellerOrdersPage() {
         {/* ── Past Orders — everything marked DONE ───────────────────── */}
         <DashboardCard title="Print History" autoHeight bareOnMobile>
           {pastOrders.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
+            <EmptyLine>No past orders yet.</EmptyLine>
           ) : (
             <>
               {mobileCards(pastOrders, false)}
@@ -462,15 +466,23 @@ export default function SellerOrdersPage() {
         </DashboardCard>
       </DashboardPage>
 
+      <ActionBar notice={notice} />
       <AnimatePresence>
       {disputeOrder && (
         <DisputeModal
           order={{ ...disputeOrder, productName: disputeOrder.product.name }}
           onClose={() => setDisputeOrder(null)}
-          onSubmit={() => {
-            openOrderDispute(disputeOrder.id);
-            setDisputeOrder(null);
-          }}
+          onSubmit={(isRetry) =>
+            runFromDialog(
+              {
+                key: disputeOrder.id,
+                apply: () => openOrderDispute(disputeOrder.id),
+                done: `Dispute opened for ${disputeOrder.id}`,
+                failed: "",
+              },
+              isRetry,
+            )
+          }
         />
       )}
       </AnimatePresence>

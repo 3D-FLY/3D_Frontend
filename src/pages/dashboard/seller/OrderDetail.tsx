@@ -1,6 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
@@ -22,6 +21,8 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
+import { useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
 
 // ─── Platform maps ────────────────────────────────────────────────────────────
 
@@ -63,25 +64,6 @@ function PlatformIcon({ platform }: { platform: string }) {
     <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-400">
       {label}
     </span>
-  );
-}
-
-// ─── Not-found state ──────────────────────────────────────────────────────────
-
-function NotFound({ onBack }: { onBack: () => void }) {
-  return (
-    <DashboardLayout role="seller">
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-sm text-zinc-400">Order not found.</p>
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-2 text-sm text-[#5ac422] hover:underline"
-        >
-          <ArrowLeft size={15} /> Back to Orders
-        </button>
-      </div>
-    </DashboardLayout>
   );
 }
 
@@ -145,16 +127,11 @@ export default function SellerOrderDetailPage() {
 
   const order = buildOrderDetail(id);
   const [disputeOpen, setDisputeOpen] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; onUndo: () => void } | null>(null);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 8000);
-    return () => clearTimeout(timer);
-  }, [notice]);
+  // The data changes in place; every step of an action re-renders the page.
+  const { runFromDialog, notice } = useDashboardAction();
 
   if (!order) {
-    return <NotFound onBack={() => navigate("/dashboard/seller/orders")} />;
+    return <NotFound role="seller" item="Order" backTo="/dashboard/seller/orders" backLabel="Back to Orders" />;
   }
 
   const statusCfg = getStatusConfig(order.status);
@@ -166,18 +143,11 @@ export default function SellerOrderDetailPage() {
 
   const canDispute = order.status === "issue" && !order.disputed;
 
-  // The data changes in place; showing or closing the notice is what re-renders the page.
-  const submitDispute = () => {
-    const undo = openOrderDispute(order.id);
-    setDisputeOpen(false);
-    setNotice({
-      text: "Dispute opened",
-      onUndo: () => {
-        undo();
-        setNotice(null);
-      },
-    });
-  };
+  const submitDispute = (isRetry: boolean) =>
+    runFromDialog(
+      { key: order.id, apply: () => openOrderDispute(order.id), done: "Dispute opened", failed: "" },
+      isRetry,
+    );
 
   const formatDate = (dateStr: string) =>
     new Date(dateStr).toLocaleDateString("en-US", {
@@ -369,7 +339,7 @@ export default function SellerOrderDetailPage() {
 
       <ActionBar
         primary={canDispute ? { label: "Open Dispute", onClick: () => setDisputeOpen(true) } : undefined}
-        notice={notice ?? undefined}
+        notice={notice}
       />
       <AnimatePresence>
       {disputeOpen && (

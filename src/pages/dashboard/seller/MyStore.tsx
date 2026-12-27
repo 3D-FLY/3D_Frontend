@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Package } from "lucide-react";
-import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
+import { isSameMonth, monthTrend, previousMonth } from "../../../features/dashboard/monthStats.js";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
@@ -32,6 +32,8 @@ import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?ur
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import { LOADING_VALUE_CLASS, useHomeLoading } from "../../../features/dashboard/pageLoading.js";
 
 // ── Derived seller data ──────────────────────────────────────────────────────
 
@@ -219,6 +221,7 @@ function PlatformBarsMobile() {
 
 export default function MyStore() {
   const chartDraw = useChartDraw();
+  const loading = useHomeLoading();
   const navigate = useNavigate();
 
   const sellerNotifications = useMemo(
@@ -233,19 +236,18 @@ export default function MyStore() {
         {/* ── MOBILE: summary ───────────────────────────── */}
         <SummaryCard
           className="md:hidden"
+          loading={loading}
           figures={[
             {
               label: "Orders This Month",
               value: ordersThisMonth.length,
-              trend: `${pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month`,
-              trendUp: ordersThisMonth.length > ordersLastMonth.length,
+              ...monthTrend(ordersThisMonth.length, ordersLastMonth.length),
               to: "/dashboard/seller/orders",
             },
             {
               label: "Revenues",
               value: roundMoney(revenueThisMonth),
-              trend: `${pctChange(revenueThisMonth, revenueLastMonth)} from last month`,
-              trendUp: revenueThisMonth > revenueLastMonth,
+              ...monthTrend(revenueThisMonth, revenueLastMonth),
               to: "/dashboard/seller/billing",
             },
           ]}
@@ -265,13 +267,13 @@ export default function MyStore() {
               Orders This Month
             </span>
             <span
-              className="text-[52px] font-bold leading-none text-white"
+              className={`text-[52px] font-bold leading-none text-white ${loading ? LOADING_VALUE_CLASS : ""}`}
               style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
             >
               {ordersThisMonth.length}
             </span>
-            <span className="text-[15px] font-semibold text-green">
-              {pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month
+            <span className={`text-[15px] font-semibold text-green ${loading ? "invisible" : ""}`}>
+              {monthTrend(ordersThisMonth.length, ordersLastMonth.length).trend}
             </span>
           </div>
 
@@ -286,13 +288,13 @@ export default function MyStore() {
               Revenues
             </span>
             <span
-              className="text-[52px] font-bold leading-none text-white"
+              className={`text-[52px] font-bold leading-none text-white ${loading ? LOADING_VALUE_CLASS : ""}`}
               style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
             >
               ${revenueThisMonth.toLocaleString()}
             </span>
-            <span className="text-[15px] font-semibold text-green">
-              {pctChange(revenueThisMonth, revenueLastMonth)} from last month
+            <span className={`text-[15px] font-semibold text-green ${loading ? "invisible" : ""}`}>
+              {monthTrend(revenueThisMonth, revenueLastMonth).trend}
             </span>
           </div>
 
@@ -306,6 +308,10 @@ export default function MyStore() {
             >
               Best Seller
             </span>
+            {loading ? (
+              <span aria-hidden className={`h-24 w-24 ${LOADING_VALUE_CLASS} rounded-full`} />
+            ) : bestSeller.product ? (
+              <>
             <img
               src={bestSeller.product?.image || soldierXPTImg}
               alt={bestSeller.product?.name ?? "Best Seller"}
@@ -317,6 +323,10 @@ export default function MyStore() {
             <span className="text-[15px] font-semibold text-green-500">
               {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
             </span>
+              </>
+            ) : (
+              <EmptyLine>No orders yet.</EmptyLine>
+            )}
           </div>
         </div>
   
@@ -328,6 +338,7 @@ export default function MyStore() {
             return (
               <StatusBadge
                 key={status}
+                loading={loading}
                 count={count}
                 label={cfg.label}
                 accentColor={cfg.accentColor}
@@ -336,7 +347,7 @@ export default function MyStore() {
             );
           })}
         </StatusBadgeGrid>
-        {sellerNotifications.length === 0 && !sellerOrders.some((o) => o.status === "pending" || o.status === "issue") && (
+        {!loading && sellerNotifications.length === 0 && !sellerOrders.some((o) => o.status === "pending" || o.status === "issue") && (
           <AllClearLine />
         )}
 
@@ -344,12 +355,13 @@ export default function MyStore() {
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
 
           {/* NOTIFICATIONS */}
-          <DashboardCard title="Notifications" autoHeight className="h-full lg:col-span-2" viewAllTo="/dashboard/seller/notifications">
+          <DashboardCard loading={loading} title="Notifications" autoHeight className="h-full lg:col-span-2" viewAllTo="/dashboard/seller/notifications">
             <div className="md:hidden">
               <NotificationRowsMobile role="seller" notifications={sellerNotifications} />
             </div>
             <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
               <ScrollableContent scrollbarSide="left">
+                {sellerNotifications.length === 0 && <EmptyLine>No open notifications.</EmptyLine>}
                 {sellerNotifications.map((notification) => (
                   <NotificationListItem
                     key={notification.id}
@@ -365,6 +377,12 @@ export default function MyStore() {
           </DashboardCard>
 
           {/* BEST SELLER — mobile only; on desktop it is part of the analytics card */}
+          {(loading || !bestSeller.product) && (
+            <DashboardCard title="Best Seller" autoHeight loading={loading} className="md:hidden">
+              <EmptyLine>No orders yet.</EmptyLine>
+            </DashboardCard>
+          )}
+          {!loading && bestSeller.product && (
           <button
             type="button"
             onClick={() => bestSeller.product && navigate(`/dashboard/seller/products/${bestSeller.product.id}`)}
@@ -388,9 +406,14 @@ export default function MyStore() {
               </span>
             </div>
           </button>
+          )}
 
           {/* TOP PLATFORM */}
-          <DashboardCard title="Top Platform" fill className="h-full">
+          <DashboardCard loading={loading} title="Top Platform" fill className="h-full">
+            {platformChartData.length === 0 ? (
+              <EmptyLine>No orders yet.</EmptyLine>
+            ) : (
+            <>
             <div className="md:hidden">
               <PlatformBarsMobile />
             </div>
@@ -425,12 +448,14 @@ export default function MyStore() {
                 </ResponsiveContainer>
               </div>
             </div>
+            </>
+            )}
           </DashboardCard>
 
         </div>
 
         {/* ── 5. ORDERS IN PRODUCTION ──────────────────────────────────── */}
-        <DashboardCard title="Orders in Production" autoHeight className="max-md:hidden" viewAllTo="/dashboard/seller/orders">
+        <DashboardCard loading={loading} title="Orders in Production" autoHeight className="max-md:hidden" viewAllTo="/dashboard/seller/orders">
           <DashboardTable
             variant="list"
             gridTemplateColumns={PRODUCTION_TABLE_GRID}

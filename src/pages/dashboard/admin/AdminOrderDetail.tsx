@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
@@ -18,26 +17,10 @@ import {
   formatDateTime,
   getAdminOrderById,
 } from "./adminOrders.js";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
+import { useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
 
 const ORDERS_PATH = "/dashboard/admin/orders";
-
-function NotFound() {
-  const navigate = useNavigate();
-  return (
-    <DashboardLayout role="admin">
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-sm text-zinc-400">Order not found.</p>
-        <button
-          type="button"
-          onClick={() => navigate(ORDERS_PATH)}
-          className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-        >
-          <ArrowLeft size={15} /> Back to Orders
-        </button>
-      </div>
-    </DashboardLayout>
-  );
-}
 
 export default function AdminOrderDetail() {
   const { id } = useParams<{ id: string }>();
@@ -45,30 +28,23 @@ export default function AdminOrderDetail() {
   const order = getAdminOrderById(id);
   const rawOrder = mockOrders.find((o) => o.id === `#${id}`);
   const [assignOpen, setAssignOpen] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; onUndo: () => void } | null>(null);
+  // The data changes in place; every step of an action re-renders the page.
+  const { run, isBusy, notice } = useDashboardAction();
 
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 8000);
-    return () => clearTimeout(timer);
-  }, [notice]);
-
-  if (!order || !rawOrder) return <NotFound />;
+  if (!order || !rawOrder) return <NotFound role="admin" item="Order" backTo={ORDERS_PATH} backLabel="Back to Orders" />;
 
   // The next step exists only when the supplier gave the order back.
   const canAssign = rawOrder.status === "issue" && Boolean(rawOrder.supplierIssue);
 
-  // The data changes in place; showing or closing the notice is what re-renders the page.
-  const assignTo = (supplierId: string, name: string) => {
-    const undo = reassignOrder(rawOrder, supplierId);
-    setNotice({
-      text: `Sent to ${name}`,
-      onUndo: () => {
-        undo();
-        setNotice(null);
-      },
+  const busy = isBusy(rawOrder.id);
+
+  const assignTo = (supplierId: string, name: string) =>
+    run({
+      key: rawOrder.id,
+      apply: () => reassignOrder(rawOrder, supplierId),
+      done: `Sent to ${name}`,
+      failed: `Couldn't send ${rawOrder.id} to ${name}. Try again.`,
     });
-  };
 
   return (
     <DashboardLayout role="admin">
@@ -86,7 +62,7 @@ export default function AdminOrderDetail() {
                 detail={order.issue.detail}
                 action={canAssign && (
                   // Below md this is the fixed button of ActionBar
-                  <ActionButton variant="primary" className="mt-3 self-start max-md:hidden" onClick={() => setAssignOpen(true)}>
+                  <ActionButton variant="primary" className="mt-3 self-start max-md:hidden" disabled={busy} onClick={() => setAssignOpen(true)}>
                     Assign to New Supplier
                   </ActionButton>
                 )}
@@ -165,8 +141,8 @@ export default function AdminOrderDetail() {
         </div>
       </DashboardPage>
       <ActionBar
-        primary={canAssign ? { label: "Assign to New Supplier", onClick: () => setAssignOpen(true) } : undefined}
-        notice={notice ?? undefined}
+        primary={canAssign ? { label: "Assign to New Supplier", onClick: () => setAssignOpen(true), disabled: busy } : undefined}
+        notice={notice}
       />
       <ActionSheet
         open={assignOpen}

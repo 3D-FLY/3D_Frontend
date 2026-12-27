@@ -1,5 +1,6 @@
 import { mockSellers, type Seller } from "../../../data/mockSellers.js";
 import { getProductsBySellerId } from "../../../data/mockProducts.js";
+import { isDemoEmpty } from "../../../data/demoMode.js";
 
 // Admin adapter: in-memory store (seller) list derived from src/data. Edits live for the session only.
 
@@ -33,7 +34,7 @@ function toStoreRecord(seller: Seller): AdminStoreRecord {
   };
 }
 
-let stores: AdminStoreRecord[] = mockSellers.map(toStoreRecord);
+let stores: AdminStoreRecord[] = isDemoEmpty ? [] : mockSellers.map(toStoreRecord);
 
 function nextId(): string {
   const max = stores.reduce((m, s) => {

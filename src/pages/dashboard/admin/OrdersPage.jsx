@@ -11,6 +11,7 @@ import ListFade from "../../../features/dashboard/components/ListFade.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrdersListMobile from "./OrdersListMobile.js";
 import { getAdminOrders, adminOrderPath, formatDate } from "./adminOrders.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -156,7 +157,7 @@ export default function OrdersPage() {
         {/* Past Orders — everything marked DONE */}
         <DashboardCard title="Print History" autoHeight bareOnMobile>
           {pastOrders.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
+            <EmptyLine>No past orders yet.</EmptyLine>
           ) : (
             <>
               <OrdersListMobile

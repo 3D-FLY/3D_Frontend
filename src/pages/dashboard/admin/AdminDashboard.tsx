@@ -9,7 +9,7 @@ import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeG
 import AllClearLine from "../../../features/dashboard/components/AllClearLine.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
-import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
+import { isSameMonth, monthTrend, previousMonth } from "../../../features/dashboard/monthStats.js";
 import type { OrderAttention } from "../../../features/dashboard/components/OrderAttentionList.js";
 import OrderAttentionList from "../../../features/dashboard/components/OrderAttentionList.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
@@ -18,6 +18,7 @@ import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/ord
 import { getNotificationsByRole, type Notification } from "../../../data/mockNotifications.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockSellers } from "../../../data/mockSellers.js";
+import { useHomeLoading } from "../../../features/dashboard/pageLoading.js";
 
 // Everything not resolved yet, seen or not: opening the Notifications page must not empty Home.
 const getOpenNotifications = () => getNotificationsByRole("admin").filter((n) => n.status !== "resolved");
@@ -86,6 +87,7 @@ export default function AdminDashboard() {
   const [openNotifications] = useState(getOpenNotifications);
   const [recentOrders] = useState(getRecentOrders);
   const navigate = useNavigate();
+  const loading = useHomeLoading();
   const allClear =
     openNotifications.length === 0 &&
     !mockOrders.some((o) => o.status === "pending" || o.status === "issue" || o.status === "ready");
@@ -96,19 +98,18 @@ export default function AdminDashboard() {
         {/* Mobile: summary, status tiles, notifications. Search and Recent Orders live in the Orders page. */}
         <SummaryCard
           className="md:hidden"
+          loading={loading}
           figures={[
             {
               label: "Orders This Month",
               value: thisMonth.count,
-              trend: `${pctChange(thisMonth.count, lastMonth.count)} from last month`,
-              trendUp: thisMonth.count > lastMonth.count,
+              ...monthTrend(thisMonth.count, lastMonth.count),
               to: "/dashboard/admin/orders",
             },
             {
               label: "Commissions Collected",
               value: roundMoney(thisMonth.fees),
-              trend: `${pctChange(thisMonth.fees, lastMonth.fees)} from last month`,
-              trendUp: thisMonth.fees > lastMonth.fees,
+              ...monthTrend(thisMonth.fees, lastMonth.fees),
               to: "/dashboard/admin/payments",
             },
           ]}
@@ -116,6 +117,7 @@ export default function AdminDashboard() {
         <StatusBadgeGrid>
           {/* Desktop starts with Total Orders; mobile shows Ready instead */}
           <StatusBadge
+            loading={loading}
             className="max-md:hidden"
             count={mockOrders.length}
             label="Total Orders"
@@ -125,6 +127,7 @@ export default function AdminDashboard() {
           {TILE_STATUSES.map((status, i) => (
             <StatusBadge
               key={status}
+              loading={loading}
               className={status === "ready" ? "md:hidden" : ""}
               count={mockOrders.filter((o) => o.status === status).length}
               label={ORDER_STATUS_CONFIG[status].label}
@@ -133,13 +136,13 @@ export default function AdminDashboard() {
             />
           ))}
         </StatusBadgeGrid>
-        {allClear && <AllClearLine />}
-        <DashboardCard title="Notifications" autoHeight className="md:hidden" viewAllTo="/dashboard/admin/notifications">
+        {!loading && allClear && <AllClearLine />}
+        <DashboardCard loading={loading} title="Notifications" autoHeight className="md:hidden" viewAllTo="/dashboard/admin/notifications">
           <NotificationRowsMobile role="admin" notifications={openNotifications} />
         </DashboardCard>
 
         <div className="hidden items-stretch gap-6 md:grid lg:grid-cols-2">
-          <DashboardCard title="Notifications" autoHeight className="h-full" viewAllTo="/dashboard/admin/notifications">
+          <DashboardCard loading={loading} title="Notifications" autoHeight className="h-full" viewAllTo="/dashboard/admin/notifications">
             <OrderAttentionList items={toAttentionOrders(openNotifications)} />
           </DashboardCard>
 
@@ -165,6 +168,7 @@ export default function AdminDashboard() {
         <div className="hidden md:block">
         <DashboardCard
           title="Recent Orders"
+          loading={loading}
           autoHeight
           viewAllTo="/dashboard/admin/orders"
         >
@@ -174,6 +178,7 @@ export default function AdminDashboard() {
             gridTemplateColumns="1fr 1.5fr 1.2fr 1fr 24px"
             rows={recentOrders}
             cap={30}
+            emptyMessage="No orders yet."
             getRowKey={(o) => o.id}
             onRowClick={(o) => navigate(`/dashboard/admin/orders/${o.orderId}`)}
             renderCell={(o, key) => {

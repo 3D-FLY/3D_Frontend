@@ -7,7 +7,7 @@ import ActionBar from "./ActionBar.js";
 import ActionButton from "./ActionButton.js";
 import Modal from "./Modal.js";
 
-type FormState = Pick<DashboardForm<object>, "dirty" | "isDirty" | "saving" | "savedCount" | "submit">;
+type FormState = Pick<DashboardForm<object>, "dirty" | "isDirty" | "saving" | "savedCount" | "submit" | "failed" | "dismissFailure">;
 
 /** Save inside the page, from md up. On phones `FormActions` shows its own. */
 export function SaveButton({ form, className = "" }: { form: FormState; className?: string }) {
@@ -55,7 +55,11 @@ export default function FormActions({ form, alwaysShowSave = false, notice }: Fo
             ? { label: form.saving ? "Saving…" : "Save", onClick: form.submit, disabled: form.saving }
             : undefined
         }
-        notice={notice ?? savedNotice}
+        notice={
+          form.failed
+            ? { text: "Couldn't save your changes. Try again.", onRetry: form.submit, onClose: form.dismissFailure }
+            : (notice ?? savedNotice)
+        }
       />
       <AnimatePresence>
         {blocker.state === "blocked" && (

@@ -31,12 +31,12 @@ Reference pages: `src/pages/dashboard/admin/AdminDashboard.tsx` (cards + table),
 - Status labels and colors only from `src/constants/orderStatusConfig.ts`.
 
 ## 5. Route (src/App.jsx)
-- Add a lazy import next to the role's others: `const SupplierReportsPage = lazy(() => import("./pages/dashboard/supplier/SupplierReports.tsx"));`
+- Add a lazy import next to the role's others: `const SupplierReportsPage = lazyPage(() => import("./pages/dashboard/supplier/SupplierReports.tsx"));`
 - Add the `<Route>` **above** the role's `/dashboard/<role>/*` catch-all and above any less specific sibling:
   ```jsx
-  <Route path="/dashboard/supplier/reports" element={<Suspense fallback={<LoadingPage />}><SupplierReportsPage /></Suspense>} />
+  <Route path="/dashboard/supplier/reports" element={<Suspense fallback={<DashboardPageFallback />}><SupplierReportsPage /></Suspense>} />
   ```
-  Fallback: `<LoadingPage />` for supplier, `null` for admin/seller (current convention, still an open question).
+  Fallback: `<DashboardPageFallback />` for supplier, `null` for admin/seller (current convention, still an open question).
 
 ## 6. Sidebar
 - Append `{ label: "Reports", to: "/dashboard/supplier/reports", icon: <LucideIcon> }` to the role's array in `src/features/dashboard/components/Sidebar.tsx` and add the icon to the lucide import. Skip this for detail pages.

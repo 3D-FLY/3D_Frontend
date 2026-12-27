@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   LineChart,
@@ -27,6 +27,8 @@ import { mockSellers } from "../../../data/mockSellers.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import { useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
 
 function monthKey(iso: string) {
   const d = new Date(iso);
@@ -146,22 +148,22 @@ export default function FinancePage() {
   const [activeFilter, setActiveFilter] = useState<Filter>("6M");
   const [payouts, setPayouts] = useState<Payout[]>(initialPayouts);
 
-  const [lastPaid, setLastPaid] = useState<Payout | null>(null);
+  const { run, isBusy, notice } = useDashboardAction();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!lastPaid) return;
-    const timer = setTimeout(() => setLastPaid(null), 8000);
-    return () => clearTimeout(timer);
-  }, [lastPaid]);
 
   const setPayoutStatus = (id: string, status: Payout["status"]) =>
     setPayouts((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
 
-  const markPaid = (payout: Payout) => {
-    setPayoutStatus(payout.id, "paid");
-    setLastPaid(payout);
-  };
+  const markPaid = ({ id, supplier }: Payout) =>
+    run({
+      key: id,
+      apply: () => {
+        setPayoutStatus(id, "paid");
+        return () => setPayoutStatus(id, "pending");
+      },
+      done: `${supplier} marked as paid`,
+      failed: `Couldn't mark ${supplier} as paid. Try again.`,
+    });
 
   const payoutAction = (p: Payout) =>
     p.status === "pending" ? (
@@ -211,6 +213,9 @@ export default function FinancePage() {
           }
         >
           {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+          {monthlyData.length === 0 ? (
+            <EmptyLine>No payments yet.</EmptyLine>
+          ) : (
           <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -276,6 +281,7 @@ export default function FinancePage() {
             </LineChart>
           </ResponsiveContainer>
           </div>
+          )}
         </DashboardCard>
 
         {/* SECTION 3 — Two Columns */}
@@ -304,6 +310,7 @@ export default function FinancePage() {
                 { key: "status", header: "Status" },
               ]}
               rows={transactions}
+              emptyMessage="No orders yet."
               getRowKey={(tx) => tx.id}
               renderCell={(tx, key) => {
                 if (key === "date") return tx.date;
@@ -319,6 +326,11 @@ export default function FinancePage() {
           {/* RIGHT — Supplier Payouts */}
           <DashboardCard title="Supplier Payouts" autoHeight className="max-md:order-1 md:max-lg:order-first">
             <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
+              {payouts.length === 0 && (
+                <li>
+                  <EmptyLine>No payouts yet.</EmptyLine>
+                </li>
+              )}
               {payouts.map((p) => (
                 <li key={p.id} className="flex min-h-16 items-center justify-between gap-3 py-2">
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -344,6 +356,7 @@ export default function FinancePage() {
                 { key: "action", header: "Action" },
               ]}
               rows={payouts}
+              emptyMessage="No payouts yet."
               getRowKey={(p) => p.id}
               renderCell={(p, key) => {
                 if (key === "supplier") return p.supplier;
@@ -358,19 +371,7 @@ export default function FinancePage() {
         </div>
         </div>
       </DashboardPage>
-      <ActionBar
-        notice={
-          lastPaid
-            ? {
-                text: `${lastPaid.supplier} marked as paid`,
-                onUndo: () => {
-                  setPayoutStatus(lastPaid.id, "pending");
-                  setLastPaid(null);
-                },
-              }
-            : undefined
-        }
-      />
+      <ActionBar notice={notice} />
     </DashboardLayout>
   );
 }

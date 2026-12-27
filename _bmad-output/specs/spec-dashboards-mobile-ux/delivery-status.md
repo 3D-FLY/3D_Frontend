@@ -14,7 +14,7 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means prese
 | CAP-8 | Built, checked in story 1 | (nothing known) |
 | CAP-9 | Built, finished in story 5 | (nothing known) |
 | CAP-10 | Built in story 7 | Not seen with a phone keyboard |
-| CAP-11 | Not built | Failure states and Try Again; empty and not-found texts exist only in part |
+| CAP-11 | Built (story 8) | Real failures and loading come with the server; removing items has no failed state yet |
 | CAP-12 | Built in story 6 | Not seen on a real phone |
 | CAP-13 | Partly built | Modal and profile menu, focus after a page change, text contrast and small labels (items 13 and 16), screen reader check |
 | CAP-14 | Built | (nothing known) |
@@ -32,8 +32,8 @@ Story 5 is done and committed.
 
 Story 6 is done and committed.
 
-Story 7 is done and committed.
+Story 8 is done; the user approved it.
 
-**Next:** story 8 in `stories.yaml` (plan first). Stories 9 to 11, 13 and 14 follow in order.
+**Next:** story 9 in `stories.yaml`. Stories 10, 11, 13 (plan first) and 14 follow in order.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.

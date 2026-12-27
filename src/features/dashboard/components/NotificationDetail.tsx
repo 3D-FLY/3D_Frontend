@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import DashboardLayout from "../DashboardLayout.js";
 import DashboardCard from "./DashboardCard.js";
 import DashboardPage from "./DashboardPage.js";
@@ -26,6 +25,8 @@ import { SUPPLIER_NEXT_ACTION, getStatusConfig } from "../../../constants/orderS
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
 import { money } from "../money.js";
+import NotFound from "./NotFound.js";
+import { statusFailedText, useDashboardAction } from "../useDashboardAction.js";
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -47,59 +48,53 @@ interface NotificationDetailProps {
   role: SidebarRole;
 }
 
-function NotFound({ role }: { role: SidebarRole }) {
-  const navigate = useNavigate();
-  return (
-    <DashboardLayout role={role}>
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-sm text-zinc-400">Notification not found.</p>
-        <button
-          type="button"
-          onClick={() => navigate(roleInboxPath(role))}
-          className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-        >
-          <ArrowLeft size={15} /> Back to Notifications
-        </button>
-      </div>
-    </DashboardLayout>
-  );
-}
-
 export default function NotificationDetail({ role }: NotificationDetailProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [notice, setNotice] = useState<{ text: string; onUndo?: () => void } | null>(null);
+  // The data changes in place; every step of an action re-renders the page.
+  const { run, isBusy, notice } = useDashboardAction();
   const [assignOpen, setAssignOpen] = useState(false);
   const [note, setNote] = useState("");
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), notice.onUndo ? 8000 : 2000);
-    return () => clearTimeout(timer);
-  }, [notice]);
 
   const notification = mockNotifications.find((a) => a.id === id && a.role === role);
 
   if (!notification) {
-    return <NotFound role={role} />;
+    return <NotFound role={role} item="Notification" backTo={roleInboxPath(role)} backLabel="Back to Notifications" />;
   }
 
   const order = mockOrders.find((o) => o.id === notification.orderId);
 
-  // The data changes in place; showing or closing the notice is what re-renders the page.
-  const fireMockAction = () => setNotice({ text: "Action sent successfully." });
+  const busy = isBusy(notification.id);
 
-  const showUndo = (text: string, undo: () => void) =>
-    setNotice({
-      text,
-      onUndo: () => {
-        undo();
-        setNotice(null);
+  // Contacting someone and saving a note change nothing in the demo.
+  const fireMockAction = () =>
+    run({
+      key: notification.id,
+      apply: () => {},
+      done: "Action sent successfully.",
+      failed: "Couldn't send. Try again.",
+    });
+
+  const saveNote = () =>
+    run({
+      key: notification.id,
+      // The text comes back when it was not saved.
+      apply: () => {
+        setNote("");
+        return () => setNote(note);
       },
+      done: "Note saved",
+      failed: "Couldn't save the note. Try again.",
     });
 
   const assignTo = (supplierId: string, name: string) => {
-    if (order) showUndo(`Sent to ${name}`, reassignOrder(order, supplierId));
+    if (!order) return;
+    run({
+      key: notification.id,
+      apply: () => reassignOrder(order, supplierId),
+      done: `Sent to ${name}`,
+      failed: `Couldn't send ${order.id} to ${name}. Try again.`,
+    });
   };
 
   const runPrimaryAction = () => {
@@ -107,13 +102,21 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
     if (role === "admin") {
       setAssignOpen(true);
     } else if (role === "seller") {
-      showUndo("Dispute opened", openOrderDispute(order.id));
+      run({
+        key: notification.id,
+        apply: () => openOrderDispute(order.id),
+        done: "Dispute opened",
+        failed: `Couldn't open a dispute for ${order.id}. Try again.`,
+      });
     } else {
       const next = SUPPLIER_NEXT_ACTION[order.status];
       if (!next) return;
-      const oldStatus = order.status;
-      updateOrderStatus(order.id, next.status);
-      showUndo(`Order is now ${getStatusConfig(next.status).label}`, () => updateOrderStatus(order.id, oldStatus));
+      run({
+        key: notification.id,
+        apply: () => updateOrderStatus(order.id, next.status),
+        done: `Order is now ${getStatusConfig(next.status).label}`,
+        failed: statusFailedText(order.id, next.status),
+      });
     }
   };
 
@@ -213,14 +216,14 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
               <div className="flex flex-col gap-3">
                 {/* Below md the primary action is the fixed button of ActionBar */}
                 {primaryAction && (
-                  <ActionButton variant="primary" className="max-md:hidden" onClick={runPrimaryAction}>
+                  <ActionButton variant="primary" className="max-md:hidden" disabled={busy} onClick={runPrimaryAction}>
                     {primaryAction}
                   </ActionButton>
                 )}
                 {role === "admin" ? (
                   <>
-                    <ActionButton onClick={fireMockAction}>Contact Seller</ActionButton>
-                    <ActionButton onClick={fireMockAction}>Contact Supplier</ActionButton>
+                    <ActionButton disabled={busy} onClick={fireMockAction}>Contact Seller</ActionButton>
+                    <ActionButton disabled={busy} onClick={fireMockAction}>Contact Supplier</ActionButton>
                     <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-4">
                       <label htmlFor="internal-note" className="text-[12px] font-semibold text-zinc-400">
                         Add Internal Note
@@ -236,25 +239,22 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                       <ActionButton
                         size="sm"
                         className="self-end"
-                        disabled={!note.trim()}
-                        onClick={() => {
-                          fireMockAction();
-                          setNote("");
-                        }}
+                        disabled={busy || !note.trim()}
+                        onClick={saveNote}
                       >
                         Save Note
                       </ActionButton>
                     </div>
                   </>
                 ) : role === "seller" ? (
-                  <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
+                  <ActionButton disabled={busy} onClick={fireMockAction}>Contact Support</ActionButton>
                 ) : (
                   <>
                     {notification.reason === "new_order" && order?.status === "pending" && (
-                      <ActionButton variant="danger" onClick={fireMockAction}>Reject</ActionButton>
+                      <ActionButton variant="danger" disabled={busy} onClick={fireMockAction}>Reject</ActionButton>
                     )}
                     {notification.reason === "dispute_opened" && (
-                      <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
+                      <ActionButton disabled={busy} onClick={fireMockAction}>Contact Support</ActionButton>
                     )}
                     {!primaryAction && notification.reason !== "dispute_opened" && (
                       <p className="text-center text-[13px] text-zinc-400">No action needed for this notification.</p>
@@ -291,8 +291,8 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
         </div>
       </DashboardPage>
       <ActionBar
-        primary={primaryAction ? { label: primaryAction, onClick: runPrimaryAction } : undefined}
-        notice={notice ?? undefined}
+        primary={primaryAction ? { label: primaryAction, onClick: runPrimaryAction, disabled: busy } : undefined}
+        notice={notice}
       />
       {role === "admin" && order && (
         <ActionSheet

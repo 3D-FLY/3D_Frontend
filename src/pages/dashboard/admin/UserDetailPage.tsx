@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
@@ -12,6 +12,7 @@ import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { getAdminStoreById } from "./adminStores.js";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
 
 const LIST_PATH = "/dashboard/admin/users";
 
@@ -49,20 +50,7 @@ export default function UserDetailPage() {
   const store = getAdminStoreById(id);
 
   if (!store) {
-    return (
-      <DashboardLayout role="admin">
-        <div className="flex flex-col items-center justify-center gap-4 py-24">
-          <p className="text-sm text-zinc-400">Store not found.</p>
-          <button
-            type="button"
-            onClick={() => navigate(LIST_PATH)}
-            className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-          >
-            <ArrowLeft size={15} /> Back to Stores
-          </button>
-        </div>
-      </DashboardLayout>
-    );
+    return <NotFound role="admin" item="Store" backTo={LIST_PATH} backLabel="Back to Stores" />;
   }
 
   const products = mockProducts.filter((p) => p.sellerId === store.id);

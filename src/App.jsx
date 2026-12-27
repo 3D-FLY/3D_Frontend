@@ -1,5 +1,5 @@
 import "./App.css";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import {
   createBrowserRouter,
   RouterProvider,
@@ -29,45 +29,48 @@ import MyStore from "./pages/dashboard/seller/MyStore.tsx";
 import AdminDashboard from "./pages/dashboard/admin/AdminDashboard.tsx";
 import SupplierHomePage from "./pages/dashboard/supplier/SupplierHome.tsx";
 import LoadingPage from "./pages/LoadingPage.tsx";
+import DashboardPageFallback from "./features/dashboard/DashboardPageFallback.tsx";
+import NotFound from "./features/dashboard/components/NotFound.tsx";
+import { lazyPage } from "./features/dashboard/pageLoading.ts";
 import AdminDashboardShell from "./features/dashboard/AdminDashboardShell.tsx";
 import SupplierMapPage from "./pages/dashboard/admin/SupplierMapPage.jsx";
 import PaymentsPage from "./pages/dashboard/admin/FinancePage.tsx";
 import PartnerMapPage from "./pages/PartnerMapPage.jsx";
 import { PartnerLocationsProvider } from "./features/network/PartnerLocationsContext.jsx";
 
-const SuppliersPage          = lazy(() => import("./pages/dashboard/admin/SuppliersPage.jsx"));
-const SellerOrdersPage        = lazy(() => import("./pages/dashboard/seller/Orders.tsx"));
-const SellerBillingPage       = lazy(() => import("./pages/dashboard/seller/Billing.tsx"));
-const SellerSettingsPage      = lazy(() => import("./pages/dashboard/seller/Settings.tsx"));
-const SellerIntegrationPage   = lazy(() => import("./pages/dashboard/seller/Integration.tsx"));
-const SellerAddProductPage    = lazy(() => import("./pages/dashboard/seller/AddProduct.tsx"));
-const SellerProductsPage      = lazy(() => import("./pages/dashboard/seller/Products.tsx"));
-const SellerProductDetailPage  = lazy(() => import("./pages/dashboard/seller/ProductDetail.tsx"));
-const SellerOrderDetailPage    = lazy(() => import("./pages/dashboard/seller/OrderDetail.tsx"));
-const SellerNotificationsPage      = lazy(() => import("./pages/dashboard/seller/NotificationsPage.tsx"));
-const SellerNotificationDetailPage = lazy(() => import("./pages/dashboard/seller/NotificationDetailPage.tsx"));
-const AdminNotificationsPage       = lazy(() => import("./pages/dashboard/admin/NotificationsPage.tsx"));
-const AdminNotificationDetailPage  = lazy(() => import("./pages/dashboard/admin/NotificationDetailPage.tsx"));
-const OrdersPage      = lazy(() => import("./pages/dashboard/admin/OrdersPage.jsx"));
-const AdminOrderDetailPage = lazy(() => import("./pages/dashboard/admin/AdminOrderDetail.tsx"));
-const AdminSupplierFormPage = lazy(() => import("./pages/dashboard/admin/AdminSupplierForm.tsx"));
-const AdminStoreFormPage = lazy(() => import("./pages/dashboard/admin/AdminStoreForm.tsx"));
-const SettingsPage    = lazy(() => import("./pages/dashboard/admin/SettingsPage.jsx"));
-const UsersPage       = lazy(() => import("./pages/dashboard/admin/UsersPage.tsx"));
-const UserDetailPage    = lazy(() => import("./pages/dashboard/admin/UserDetailPage.tsx"));
-const SupplierDetailPage = lazy(() => import("./pages/dashboard/admin/SupplierDetailPage.jsx"));
-const StoresPage         = lazy(() => import("./pages/dashboard/admin/StoresPage.tsx"));
-const StoreDetailPage    = lazy(() => import("./pages/dashboard/admin/StoreDetailPage.tsx"));
-const SupplierOrdersPage         = lazy(() => import("./pages/dashboard/supplier/SupplierOrders.tsx"));
-const SupplierOrderDetailPage    = lazy(() => import("./pages/dashboard/supplier/SupplierOrderDetail.tsx"));
-const SupplierCapabilitiesPage   = lazy(() => import("./pages/dashboard/supplier/SupplierCapabilities.tsx"));
-const SupplierPaymentsPage       = lazy(() => import("./pages/dashboard/supplier/SupplierPayments.tsx"));
-const SupplierNotificationsPage      = lazy(() => import("./pages/dashboard/supplier/SupplierNotifications.tsx"));
-const SupplierNotificationDetailPage = lazy(() => import("./pages/dashboard/supplier/SupplierNotificationDetail.tsx"));
-const SupplierSettingsPage       = lazy(() => import("./pages/dashboard/supplier/SupplierSettings.tsx"));
-const AdminGlobalMapPage    = lazy(() => import("./pages/dashboard/admin/MapPage.tsx"));
-const SellerGlobalMapPage   = lazy(() => import("./pages/dashboard/seller/MapPage.tsx"));
-const SupplierGlobalMapPage = lazy(() => import("./pages/dashboard/supplier/MapPage.tsx"));
+const SuppliersPage          = lazyPage(() => import("./pages/dashboard/admin/SuppliersPage.jsx"));
+const SellerOrdersPage        = lazyPage(() => import("./pages/dashboard/seller/Orders.tsx"));
+const SellerBillingPage       = lazyPage(() => import("./pages/dashboard/seller/Billing.tsx"));
+const SellerSettingsPage      = lazyPage(() => import("./pages/dashboard/seller/Settings.tsx"));
+const SellerIntegrationPage   = lazyPage(() => import("./pages/dashboard/seller/Integration.tsx"));
+const SellerAddProductPage    = lazyPage(() => import("./pages/dashboard/seller/AddProduct.tsx"));
+const SellerProductsPage      = lazyPage(() => import("./pages/dashboard/seller/Products.tsx"));
+const SellerProductDetailPage  = lazyPage(() => import("./pages/dashboard/seller/ProductDetail.tsx"));
+const SellerOrderDetailPage    = lazyPage(() => import("./pages/dashboard/seller/OrderDetail.tsx"));
+const SellerNotificationsPage      = lazyPage(() => import("./pages/dashboard/seller/NotificationsPage.tsx"));
+const SellerNotificationDetailPage = lazyPage(() => import("./pages/dashboard/seller/NotificationDetailPage.tsx"));
+const AdminNotificationsPage       = lazyPage(() => import("./pages/dashboard/admin/NotificationsPage.tsx"));
+const AdminNotificationDetailPage  = lazyPage(() => import("./pages/dashboard/admin/NotificationDetailPage.tsx"));
+const OrdersPage      = lazyPage(() => import("./pages/dashboard/admin/OrdersPage.jsx"));
+const AdminOrderDetailPage = lazyPage(() => import("./pages/dashboard/admin/AdminOrderDetail.tsx"));
+const AdminSupplierFormPage = lazyPage(() => import("./pages/dashboard/admin/AdminSupplierForm.tsx"));
+const AdminStoreFormPage = lazyPage(() => import("./pages/dashboard/admin/AdminStoreForm.tsx"));
+const SettingsPage    = lazyPage(() => import("./pages/dashboard/admin/SettingsPage.jsx"));
+const UsersPage       = lazyPage(() => import("./pages/dashboard/admin/UsersPage.tsx"));
+const UserDetailPage    = lazyPage(() => import("./pages/dashboard/admin/UserDetailPage.tsx"));
+const SupplierDetailPage = lazyPage(() => import("./pages/dashboard/admin/SupplierDetailPage.jsx"));
+const StoresPage         = lazyPage(() => import("./pages/dashboard/admin/StoresPage.tsx"));
+const StoreDetailPage    = lazyPage(() => import("./pages/dashboard/admin/StoreDetailPage.tsx"));
+const SupplierOrdersPage         = lazyPage(() => import("./pages/dashboard/supplier/SupplierOrders.tsx"));
+const SupplierOrderDetailPage    = lazyPage(() => import("./pages/dashboard/supplier/SupplierOrderDetail.tsx"));
+const SupplierCapabilitiesPage   = lazyPage(() => import("./pages/dashboard/supplier/SupplierCapabilities.tsx"));
+const SupplierPaymentsPage       = lazyPage(() => import("./pages/dashboard/supplier/SupplierPayments.tsx"));
+const SupplierNotificationsPage      = lazyPage(() => import("./pages/dashboard/supplier/SupplierNotifications.tsx"));
+const SupplierNotificationDetailPage = lazyPage(() => import("./pages/dashboard/supplier/SupplierNotificationDetail.tsx"));
+const SupplierSettingsPage       = lazyPage(() => import("./pages/dashboard/supplier/SupplierSettings.tsx"));
+const AdminGlobalMapPage    = lazyPage(() => import("./pages/dashboard/admin/MapPage.tsx"));
+const SellerGlobalMapPage   = lazyPage(() => import("./pages/dashboard/seller/MapPage.tsx"));
+const SupplierGlobalMapPage = lazyPage(() => import("./pages/dashboard/supplier/MapPage.tsx"));
 /** Layout wrapper for pages that include the global Navbar + Footer. */
 function MainLayout() {
   return (
@@ -93,7 +96,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/orders/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerOrderDetailPage />
             </Suspense>
           }
@@ -101,7 +104,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/orders"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerOrdersPage />
             </Suspense>
           }
@@ -109,7 +112,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/billing"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerBillingPage />
             </Suspense>
           }
@@ -117,7 +120,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/settings"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerSettingsPage />
             </Suspense>
           }
@@ -125,7 +128,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/integration"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerIntegrationPage />
             </Suspense>
           }
@@ -133,7 +136,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/products/new"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerAddProductPage />
             </Suspense>
           }
@@ -141,7 +144,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/products/edit/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerAddProductPage />
             </Suspense>
           }
@@ -149,7 +152,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/products/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerProductDetailPage />
             </Suspense>
           }
@@ -157,7 +160,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/products"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerProductsPage />
             </Suspense>
           }
@@ -165,7 +168,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/notifications/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerNotificationDetailPage />
             </Suspense>
           }
@@ -173,7 +176,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/notifications"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerNotificationsPage />
             </Suspense>
           }
@@ -181,19 +184,27 @@ function AppRoutes() {
         <Route
           path="/dashboard/seller/map"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SellerGlobalMapPage />
             </Suspense>
           }
         />
         {/* Dashboard homes have a Suspense wrapper although they are not lazy: the shared boundary keeps
             the current page and its bars on screen while the next page loads. */}
-        <Route path="/dashboard/seller/*" element={<Suspense fallback={null}><MyStore /></Suspense>} />
+        <Route path="/dashboard/seller" element={<Suspense fallback={<DashboardPageFallback />}><MyStore /></Suspense>} />
+        <Route
+          path="/dashboard/seller/*"
+          element={
+            <Suspense fallback={<DashboardPageFallback />}>
+              <NotFound role="seller" item="Page" backTo="/dashboard/seller" backLabel="Back to My Store" />
+            </Suspense>
+          }
+        />
         <Route path="/dashboard/store" element={<MyStore />} />
         <Route
           path="/dashboard/admin/suppliers/new"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminSupplierFormPage />
             </Suspense>
           }
@@ -201,7 +212,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/suppliers/:id/edit"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminSupplierFormPage />
             </Suspense>
           }
@@ -209,7 +220,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/suppliers/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierDetailPage />
             </Suspense>
           }
@@ -217,7 +228,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/suppliers"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SuppliersPage />
             </Suspense>
           }
@@ -233,7 +244,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/orders/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminOrderDetailPage />
             </Suspense>
           }
@@ -241,7 +252,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/orders"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <OrdersPage />
             </Suspense>
           }
@@ -249,7 +260,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/settings"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SettingsPage />
             </Suspense>
           }
@@ -257,7 +268,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/users"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <UsersPage />
             </Suspense>
           }
@@ -265,7 +276,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/users/new"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminStoreFormPage />
             </Suspense>
           }
@@ -273,7 +284,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/users/:id/edit"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminStoreFormPage />
             </Suspense>
           }
@@ -281,7 +292,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/users/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <UserDetailPage />
             </Suspense>
           }
@@ -289,7 +300,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/stores"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <StoresPage />
             </Suspense>
           }
@@ -297,7 +308,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/stores/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <StoreDetailPage />
             </Suspense>
           }
@@ -305,7 +316,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/notifications/:id"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminNotificationDetailPage />
             </Suspense>
           }
@@ -313,27 +324,35 @@ function AppRoutes() {
         <Route
           path="/dashboard/admin/notifications"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminNotificationsPage />
             </Suspense>
           }
         />
-        <Route path="/dashboard/admin/payments" element={<Suspense fallback={null}><PaymentsPage /></Suspense>} />
+        <Route path="/dashboard/admin/payments" element={<Suspense fallback={<DashboardPageFallback />}><PaymentsPage /></Suspense>} />
         <Route
           path="/dashboard/admin/map"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <AdminGlobalMapPage />
             </Suspense>
           }
         />
-        <Route path="/dashboard/admin/*" element={<Suspense fallback={null}><AdminDashboard /></Suspense>} />
+        <Route path="/dashboard/admin" element={<Suspense fallback={<DashboardPageFallback />}><AdminDashboard /></Suspense>} />
+        <Route
+          path="/dashboard/admin/*"
+          element={
+            <Suspense fallback={<DashboardPageFallback />}>
+              <NotFound role="admin" item="Page" backTo="/dashboard/admin" backLabel="Back to Home" />
+            </Suspense>
+          }
+        />
 
         {/* Supplier dashboard routes */}
         <Route
           path="/dashboard/supplier/orders/:id"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierOrderDetailPage />
             </Suspense>
           }
@@ -341,7 +360,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/orders"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierOrdersPage />
             </Suspense>
           }
@@ -349,7 +368,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/capabilities"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierCapabilitiesPage />
             </Suspense>
           }
@@ -357,7 +376,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/revenue"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierPaymentsPage />
             </Suspense>
           }
@@ -366,7 +385,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/notifications/:id"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierNotificationDetailPage />
             </Suspense>
           }
@@ -374,7 +393,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/notifications"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierNotificationsPage />
             </Suspense>
           }
@@ -382,7 +401,7 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/settings"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierSettingsPage />
             </Suspense>
           }
@@ -390,12 +409,20 @@ function AppRoutes() {
         <Route
           path="/dashboard/supplier/map"
           element={
-            <Suspense fallback={<LoadingPage />}>
+            <Suspense fallback={<DashboardPageFallback />}>
               <SupplierGlobalMapPage />
             </Suspense>
           }
         />
-        <Route path="/dashboard/supplier/*" element={<Suspense fallback={null}><SupplierHomePage /></Suspense>} />
+        <Route path="/dashboard/supplier" element={<Suspense fallback={<DashboardPageFallback />}><SupplierHomePage /></Suspense>} />
+        <Route
+          path="/dashboard/supplier/*"
+          element={
+            <Suspense fallback={<DashboardPageFallback />}>
+              <NotFound role="supplier" item="Page" backTo="/dashboard/supplier" backLabel="Back to Home" />
+            </Suspense>
+          }
+        />
 
         <Route path="/loading-preview" element={<LoadingPage />} />
 

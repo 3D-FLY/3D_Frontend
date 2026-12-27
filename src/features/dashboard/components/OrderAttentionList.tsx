@@ -3,6 +3,7 @@ import ScrollableContent from "./ScrollableContent.js";
 import NotificationListItem from "./NotificationListItem.js";
 import { NOTIFICATION_REASON_LABEL } from "../../../data/mockNotifications.js";
 import type { NotificationReason, NotificationStatus } from "../../../data/mockNotifications.js";
+import EmptyLine from "./EmptyLine.js";
 
 export type AttentionReason = Extract<
   NotificationReason,
@@ -28,6 +29,7 @@ export default function OrderAttentionList({ items }: OrderAttentionListProps) {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
       <ScrollableContent scrollbarSide="left">
+        {items.length === 0 && <EmptyLine>No open notifications.</EmptyLine>}
         {items.map((item) => (
           <NotificationListItem
             key={item.id}

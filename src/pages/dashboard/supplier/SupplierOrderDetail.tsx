@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Copy, Check, Box } from "lucide-react";
+import { Copy, Check, Box } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import PaymentStatusPill from "../../../features/dashboard/components/PaymentStatusPill.js";
@@ -23,6 +23,8 @@ import {
 import RejectModal from "./RejectModal.js";
 import { reportSupplierIssue, updateOrderStatus } from "../../../data/mockOrders.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
+import { statusFailedText, useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -32,24 +34,6 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function NotFound() {
-  const navigate = useNavigate();
-  return (
-    <DashboardLayout role="supplier">
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-sm text-zinc-400">Order not found.</p>
-        <button
-          type="button"
-          onClick={() => navigate("/dashboard/supplier/orders")}
-          className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-        >
-          <ArrowLeft size={15} /> Back to Orders
-        </button>
-      </div>
-    </DashboardLayout>
-  );
-}
-
 export default function SupplierOrderDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -57,8 +41,7 @@ export default function SupplierOrderDetail() {
     () => getSupplierOrders().find((o) => o.id.replace("#", "") === id),
   );
   const [copied, setCopied] = useState(false);
-  // Status before the last change; set while the Undo message is on screen.
-  const [undoStatus, setUndoStatus] = useState<OrderStatusKey | null>(null);
+  const { run, runFromDialog, isBusy, notice } = useDashboardAction();
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const presets = useMotionPresets();
   const [rejectModalOpen, setRejectModalOpen]       = useState(false);
@@ -82,28 +65,34 @@ export default function SupplierOrderDetail() {
     return () => document.removeEventListener("mousedown", handler);
   }, [statusDropdownOpen]);
 
-  useEffect(() => {
-    if (!undoStatus) return;
-    const timer = setTimeout(() => setUndoStatus(null), 8000);
-    return () => clearTimeout(timer);
-  }, [undoStatus, order?.status]);
-
   if (!order) {
-    return <NotFound />;
+    return <NotFound role="supplier" item="Order" backTo="/dashboard/supplier/orders" backLabel="Back to Orders" />;
   }
 
   const ps = order.printSettings;
   const statusCfg = getStatusConfig(order.status);
 
-  const applyStatus = (next: OrderStatusKey) => {
-    updateOrderStatus(order.id, next);
-    setOrder((prev) => (prev ? { ...prev, status: next } : prev));
+  const busy = isBusy(order.id);
+
+  /** Changes the data and this page. Returns the way back for both. */
+  const apply = (change: () => () => void, next: OrderStatusKey) => () => {
+    const undo = change();
+    const show = (status: OrderStatusKey) => setOrder((prev) => (prev ? { ...prev, status } : prev));
+    show(next);
+    return () => {
+      undo();
+      show(order.status);
+    };
   };
 
   const updateStatus = (next: OrderStatusKey) => {
     if (next === order.status) return;
-    setUndoStatus(order.status);
-    applyStatus(next);
+    run({
+      key: order.id,
+      apply: apply(() => updateOrderStatus(order.id, next), next),
+      done: `Status changed to ${getStatusConfig(next).label}`,
+      failed: statusFailedText(order.id, next),
+    });
   };
 
   const handleCopyAddress = () => {
@@ -229,8 +218,9 @@ export default function SupplierOrderDetail() {
                 <div ref={statusDropdownRef} className="relative">
                   <button
                     type="button"
+                    disabled={busy}
                     onClick={() => setStatusDropdownOpen((o) => !o)}
-                    className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 transition-colors hover:bg-white/[0.08]"
+                    className="disabled:opacity-40 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 transition-colors hover:bg-white/[0.08]"
                   >
                     <div className="flex items-center gap-2">
                       <span className={`h-2 w-2 rounded-full ${statusCfg.dot}`} />
@@ -282,13 +272,13 @@ export default function SupplierOrderDetail() {
                 </div>
 
                 {nextAction && (
-                  <ActionButton variant="primary" onClick={() => updateStatus(nextAction.status)}>
+                  <ActionButton variant="primary" disabled={busy} onClick={() => updateStatus(nextAction.status)}>
                     {nextAction.label}
                   </ActionButton>
                 )}
 
                 {canReportIssue && (
-                  <ActionButton variant="danger" onClick={() => setRejectModalOpen(true)}>
+                  <ActionButton variant="danger" disabled={busy} onClick={() => setRejectModalOpen(true)}>
                     {issueLabel}
                   </ActionButton>
                 )}
@@ -334,18 +324,8 @@ export default function SupplierOrderDetail() {
       </DashboardPage>
 
       <ActionBar
-        primary={nextAction && { label: nextAction.label, onClick: () => updateStatus(nextAction.status) }}
-        notice={
-          undoStatus
-            ? {
-                text: `Status changed to ${statusCfg.label}`,
-                onUndo: () => {
-                  applyStatus(undoStatus);
-                  setUndoStatus(null);
-                },
-              }
-            : undefined
-        }
+        primary={nextAction && { label: nextAction.label, onClick: () => updateStatus(nextAction.status), disabled: busy }}
+        notice={notice}
       />
 
       <AnimatePresence>
@@ -355,11 +335,17 @@ export default function SupplierOrderDetail() {
             orderId={order.id}
             rejecting={isNew}
             onClose={() => setRejectModalOpen(false)}
-            onSubmit={(reason) => {
-              setUndoStatus(order.status);
-              reportSupplierIssue(order.id, reason);
-              setOrder((prev) => (prev ? { ...prev, status: "issue" } : prev));
-            }}
+            onSubmit={(reason, isRetry) =>
+              runFromDialog(
+                {
+                  key: order.id,
+                  apply: apply(() => reportSupplierIssue(order.id, reason), "issue"),
+                  done: `Status changed to ${getStatusConfig("issue").label}`,
+                  failed: "",
+                },
+                isRetry,
+              )
+            }
           />
         )}
       </AnimatePresence>

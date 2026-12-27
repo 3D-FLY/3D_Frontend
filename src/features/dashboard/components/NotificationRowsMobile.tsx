@@ -6,6 +6,7 @@ import {
   type Notification,
 } from "../../../data/mockNotifications.js";
 import { roleInboxPath, type SidebarRole } from "./Sidebar.js";
+import EmptyLine from "./EmptyLine.js";
 
 interface NotificationRowsMobileProps {
   role: SidebarRole;
@@ -15,7 +16,7 @@ interface NotificationRowsMobileProps {
 /** Mobile home list: plain rows inside a card, separated by hairlines. */
 export default function NotificationRowsMobile({ role, notifications }: NotificationRowsMobileProps) {
   if (notifications.length === 0) {
-    return <p className="text-[13px] text-zinc-400">No open notifications.</p>;
+    return <EmptyLine>No open notifications.</EmptyLine>;
   }
   return (
     <ul className="-my-3 list-none divide-y divide-white/10 p-0">

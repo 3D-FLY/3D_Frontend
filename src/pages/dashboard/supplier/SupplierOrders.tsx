@@ -20,6 +20,9 @@ import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../.
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { updateOrderStatus } from "../../../data/mockOrders.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import { statusFailedText, useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
+import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 
 const GRID_TEMPLATE = "48px 1.6fr 0.7fr 0.8fr 0.7fr 0.5fr 1.1fr 1.1fr 0.9fr 1.2fr 32px";
 
@@ -37,9 +40,11 @@ const STATUS_OPTIONS = SUPPLIER_EDITABLE_STATUS_KEYS;
 
 function StatusDropdown({
   status,
+  disabled,
   onChange,
 }: {
   status: OrderStatusKey;
+  disabled: boolean;
   onChange: (next: OrderStatusKey) => void;
 }) {
   const presets = useMotionPresets();
@@ -88,7 +93,8 @@ function StatusDropdown({
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
-        className="flex items-center gap-1 transition-opacity hover:opacity-80"
+        disabled={disabled}
+        className="flex items-center gap-1 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <OrderStatusPill status={status} />
         <span className="text-[10px] opacity-50">▾</span>
@@ -137,6 +143,7 @@ function StatusDropdown({
 export default function SupplierOrders() {
   const open = useOpenFromList();
   const [orders, setOrders] = useState<SupplierOrder[]>(() => getSupplierOrders());
+  const { run, isBusy, notice } = useDashboardAction();
   const [search, setSearch] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = parseStatusFilter(searchParams.get("status"));
@@ -149,8 +156,23 @@ export default function SupplierOrders() {
   };
 
   const handleStatusChange = (id: string, next: OrderStatusKey) => {
-    updateOrderStatus(id, next);
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: next } : o)));
+    const from = orders.find((o) => o.id === id)?.status;
+    if (!from || from === next) return;
+    const showStatus = (status: OrderStatusKey) =>
+      setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    run({
+      key: id,
+      apply: () => {
+        const undo = updateOrderStatus(id, next);
+        showStatus(next);
+        return () => {
+          undo();
+          showStatus(from);
+        };
+      },
+      done: `Order ${id} is now ${getStatusConfig(next).label}`,
+      failed: statusFailedText(id, next),
+    });
   };
 
   const filtered = useMemo(() => {
@@ -299,6 +321,7 @@ export default function SupplierOrders() {
                       return (
                         <StatusDropdown
                           status={o.status}
+                          disabled={isBusy(o.id)}
                           onChange={(next) => handleStatusChange(o.id, next)}
                         />
                       );
@@ -326,7 +349,7 @@ export default function SupplierOrders() {
         {/* ── Past Orders — everything marked DONE ───────────────────── */}
         <DashboardCard title="Print History" autoHeight bareOnMobile withBackground={false}>
           {pastOrders.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-500">No past orders yet.</p>
+            <EmptyLine>No past orders yet.</EmptyLine>
           ) : (
             <>
               {mobileCards(pastOrders, false)}
@@ -392,6 +415,7 @@ export default function SupplierOrders() {
           )}
         </DashboardCard>
       </DashboardPage>
+      <ActionBar notice={notice} />
     </DashboardLayout>
   );
 }

@@ -5,6 +5,7 @@ import OrderStatusPill from "../../../features/dashboard/components/OrderStatusP
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import type { SupplierOrder } from "./mockSupplier.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 interface NewOrdersMobileProps {
   /** Pending and accepted orders. */
@@ -12,13 +13,14 @@ interface NewOrdersMobileProps {
   /** The home page shows the Undo message. */
   onStatusChange: (order: SupplierOrder, next: OrderStatusKey) => void;
   onReject: (id: string) => void;
+  isBusy: (id: string) => boolean;
 }
 
 /**
  * Mobile home list of orders waiting for the supplier.
  * An accepted order stays here with Start Printing until printing begins, so it can't be forgotten.
  */
-export default function NewOrdersMobile({ orders, onStatusChange, onReject }: NewOrdersMobileProps) {
+export default function NewOrdersMobile({ orders, onStatusChange, onReject, isBusy }: NewOrdersMobileProps) {
   const presets = useMotionPresets();
   const sorted = [
     ...orders.filter((o) => o.status === "pending"),
@@ -30,7 +32,7 @@ export default function NewOrdersMobile({ orders, onStatusChange, onReject }: Ne
       <AnimatePresence initial={false}>
       {sorted.length === 0 && (
         <motion.li key="empty" {...presets.row}>
-          <p className="py-4 text-[13px] text-zinc-400">No new orders.</p>
+          <EmptyLine>No new orders.</EmptyLine>
         </motion.li>
       )}
       {sorted.map((o) => (
@@ -54,16 +56,16 @@ export default function NewOrdersMobile({ orders, onStatusChange, onReject }: Ne
             {o.status === "pending" ? (
               <>
                 <ActionButton
-                  onClick={() => onReject(o.id)} className="flex-1"
+                  disabled={isBusy(o.id)} onClick={() => onReject(o.id)} className="flex-1"
                 >
                   Reject
                 </ActionButton>
-                <ActionButton onClick={() => onStatusChange(o, "accepted")} variant="primary" className="flex-1">
+                <ActionButton disabled={isBusy(o.id)} onClick={() => onStatusChange(o, "accepted")} variant="primary" className="flex-1">
                   Accept
                 </ActionButton>
               </>
             ) : (
-              <ActionButton onClick={() => onStatusChange(o, "in_production")} variant="primary" className="flex-1">
+              <ActionButton disabled={isBusy(o.id)} onClick={() => onStatusChange(o, "in_production")} variant="primary" className="flex-1">
                 Start Printing
               </ActionButton>
             )}

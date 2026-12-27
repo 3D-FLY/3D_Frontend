@@ -1,5 +1,6 @@
 import type { OrderStatusKey } from "../constants/orderStatusConfig.js";
 import { demoDate } from "./demoDates.js";
+import { isDemoEmpty } from "./demoMode.js";
 import { DISPUTE_ELIGIBLE, mockNotifications, setNotificationStatus, syncNotificationsWithOrder } from "./mockNotifications.js";
 
 export interface ShippingAddress {
@@ -386,7 +387,7 @@ const rawOrders: Order[] = [
 ];
 
 /** Newest first. */
-export const mockOrders: Order[] = rawOrders
+export const mockOrders: Order[] = (isDemoEmpty ? [] : rawOrders)
   .map((o) => ({
     ...o,
     createdAt: demoDate(o.createdAt),
@@ -398,41 +399,58 @@ export function getOrdersByProductId(productId: string): Order[] {
   return mockOrders.filter((o) => o.productId === productId);
 }
 
-export function updateOrderStatus(orderId: string, status: OrderStatusKey): void {
-  const order = mockOrders.find((o) => o.id === orderId || o.id.replace("#", "") === orderId);
-  if (!order) return;
-  order.status = status;
-  syncNotificationsWithOrder(order.id, status);
-}
-
-/** The supplier rejects a new order, or reports a problem with one they accepted. Admin sees the reason and can reassign it. */
-export function reportSupplierIssue(orderId: string, reason: string): void {
-  const order = mockOrders.find((o) => o.id === orderId);
-  if (!order) return;
-  const rejected = order.status === "pending";
-  updateOrderStatus(order.id, "issue");
-  order.supplierIssue = { rejected, reason };
-}
-
-/** Opens a dispute, and moves the seller's open notifications about a problem with this order to In Progress. Returns the undo. */
-export function openOrderDispute(orderId: string): () => void {
-  const order = mockOrders.find((o) => o.id === orderId);
-  if (!order) return () => {};
-  const waiting = mockNotifications.filter(
-    (n) => n.role === "seller" && n.orderId === orderId && n.status === "open" && DISPUTE_ELIGIBLE.includes(n.reason),
-  );
-  order.disputed = true;
-  waiting.forEach((n) => setNotificationStatus(n.id, "in_progress"));
+/** Remembers the order and its notifications. Returns the way back. */
+function rememberOrder(order: Order): () => void {
+  const before = { ...order };
+  const notifications = mockNotifications.filter((n) => n.orderId === order.id).map(({ id, status }) => ({ id, status }));
   return () => {
+    // These two may not have existed before.
+    delete order.supplierIssue;
     delete order.disputed;
-    waiting.forEach((n) => setNotificationStatus(n.id, "open"));
+    Object.assign(order, before);
+    notifications.forEach((n) => setNotificationStatus(n.id, n.status));
   };
 }
 
-/** Gives the order to another supplier. It waits for their answer unless a status is passed. */
-export function assignOrderSupplier(orderId: string, supplierId: string, status: OrderStatusKey = "pending"): void {
+// Each of these changes the data at once and returns the undo, which also serves an action that failed.
+
+export function updateOrderStatus(orderId: string, status: OrderStatusKey): () => void {
+  const order = mockOrders.find((o) => o.id === orderId || o.id.replace("#", "") === orderId);
+  if (!order) return () => {};
+  const undo = rememberOrder(order);
+  order.status = status;
+  syncNotificationsWithOrder(order.id, status);
+  return undo;
+}
+
+/** The supplier rejects a new order, or reports a problem with one they accepted. Admin sees the reason and can reassign it. */
+export function reportSupplierIssue(orderId: string, reason: string): () => void {
   const order = mockOrders.find((o) => o.id === orderId);
-  if (!order) return;
+  if (!order) return () => {};
+  const rejected = order.status === "pending";
+  const undo = updateOrderStatus(order.id, "issue");
+  order.supplierIssue = { rejected, reason };
+  return undo;
+}
+
+/** Opens a dispute, and moves the seller's open notifications about a problem with this order to In Progress. */
+export function openOrderDispute(orderId: string): () => void {
+  const order = mockOrders.find((o) => o.id === orderId);
+  if (!order) return () => {};
+  const undo = rememberOrder(order);
+  order.disputed = true;
+  mockNotifications
+    .filter((n) => n.role === "seller" && n.orderId === orderId && n.status === "open" && DISPUTE_ELIGIBLE.includes(n.reason))
+    .forEach((n) => setNotificationStatus(n.id, "in_progress"));
+  return undo;
+}
+
+/** Gives the order to another supplier. It waits for their answer. */
+export function assignOrderSupplier(orderId: string, supplierId: string): () => void {
+  const order = mockOrders.find((o) => o.id === orderId);
+  if (!order) return () => {};
+  const undo = rememberOrder(order);
   order.supplierId = supplierId;
-  updateOrderStatus(order.id, status);
+  updateOrderStatus(order.id, "pending");
+  return undo;
 }

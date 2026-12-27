@@ -14,3 +14,9 @@ export function pctChange(curr: number, prev: number): string {
   const pct = Math.round(((curr - prev) / prev) * 100);
   return `${pct >= 0 ? "+" : ""}${pct}%`;
 }
+
+/** Trend line of a figure. None when both months are 0, as in a new account. */
+export function monthTrend(curr: number, prev: number): { trend?: string; trendUp?: boolean } {
+  if (curr === 0 && prev === 0) return {};
+  return { trend: `${pctChange(curr, prev)} from last month`, trendUp: curr > prev };
+}

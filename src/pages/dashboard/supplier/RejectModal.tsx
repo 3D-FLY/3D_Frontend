@@ -4,6 +4,8 @@ import { AlertTriangle } from "lucide-react";
 import { motion, useIsPresent } from "framer-motion";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
+import FailedLine from "../../../features/dashboard/components/FailedLine.js";
+import { useDialogSubmit } from "../../../features/dashboard/useDashboardAction.js";
 
 /** Asks why the supplier rejects a new order, or what is wrong with an accepted one. Rendered in <body> so the fixed mobile bars don't cover it. */
 export default function RejectModal({
@@ -16,7 +18,8 @@ export default function RejectModal({
   /** A new order is rejected; an accepted one gets an issue report. */
   rejecting: boolean;
   onClose: () => void;
-  onSubmit: (reason: string) => void;
+  /** Resolves to false when it failed. */
+  onSubmit: (reason: string, isRetry: boolean) => Promise<boolean>;
 }) {
   const [reason, setReason] = useState("");
   const presets = useMotionPresets();
@@ -24,11 +27,7 @@ export default function RejectModal({
   const isOpen = useIsPresent();
   const title = rejecting ? "Reject Order" : "Report an Issue";
 
-  const handleSubmit = () => {
-    if (!reason.trim()) return;
-    onSubmit(reason.trim());
-    onClose();
-  };
+  const { sending, failed, submit, close } = useDialogSubmit((isRetry) => onSubmit(reason.trim(), isRetry), onClose);
 
   return createPortal(
     <motion.div
@@ -39,7 +38,7 @@ export default function RejectModal({
         type="button"
         aria-label="Close"
         className="absolute inset-0 bg-black/60 backdrop-blur-md"
-        onClick={onClose}
+        onClick={close}
       />
       <motion.div
         role="dialog"
@@ -73,6 +72,7 @@ export default function RejectModal({
             onChange={(e) => setReason(e.target.value)}
             placeholder="Explain why you cannot fulfill this order..."
             rows={4}
+            readOnly={sending}
             className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-white/25 transition-colors focus:border-red-400/40"
           />
         </div>
@@ -82,10 +82,11 @@ export default function RejectModal({
           The platform team will see this and can send the order to another supplier.
         </p>
 
+        {failed && <FailedLine>{`Couldn't ${rejecting ? `reject ${orderId}` : "send the report"}. Try again.`}</FailedLine>}
         <div className="flex gap-3">
-          <ActionButton className="flex-1" onClick={onClose}>Cancel</ActionButton>
-          <ActionButton variant="dangerFilled" className="flex-1" onClick={handleSubmit} disabled={!reason.trim()}>
-            {rejecting ? "Reject Order" : "Submit Issue"}
+          <ActionButton className="flex-1" onClick={close} disabled={sending}>Cancel</ActionButton>
+          <ActionButton variant="dangerFilled" className="flex-1" onClick={submit} disabled={sending || !reason.trim()}>
+            {sending ? "Sending…" : failed ? "Try Again" : rejecting ? "Reject Order" : "Submit Issue"}
           </ActionButton>
         </div>
       </motion.div>

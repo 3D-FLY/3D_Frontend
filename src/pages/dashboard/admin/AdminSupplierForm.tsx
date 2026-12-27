@@ -1,6 +1,4 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import EntityFormPage, {
   EMPTY_ENTITY_FORM,
   type EntityFormValues,
@@ -11,6 +9,7 @@ import {
   updateAdminSupplier,
 } from "./adminSuppliers.js";
 import { showNoticeOnNextPage } from "../../../features/dashboard/useNotice.js";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
 
 const LIST_PATH = "/dashboard/admin/suppliers";
 
@@ -24,20 +23,7 @@ export default function AdminSupplierForm() {
   const existing = id ? getAdminSupplierById(id) : undefined;
 
   if (id && !existing) {
-    return (
-      <DashboardLayout role="admin">
-        <div className="flex flex-col items-center justify-center gap-4 py-24">
-          <p className="text-sm text-zinc-400">Supplier not found.</p>
-          <button
-            type="button"
-            onClick={() => navigate(LIST_PATH)}
-            className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-          >
-            <ArrowLeft size={15} /> Back to Suppliers
-          </button>
-        </div>
-      </DashboardLayout>
-    );
+    return <NotFound role="admin" item="Supplier" backTo={LIST_PATH} backLabel="Back to Suppliers" />;
   }
 
   const handleSubmit = (v: EntityFormValues) => {

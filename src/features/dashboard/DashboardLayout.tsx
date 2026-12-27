@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { SLIDE_TRANSITION } from "./motion.js";
 import { useOpenedInPlace } from "./inPlaceNavigation.js";
-import { takeNextPageNotice, useNotice } from "./useNotice.js";
+import { onAnnouncedNotice, takeNextPageNotice, useNotice } from "./useNotice.js";
 import ActionBar from "./components/ActionBar.js";
 import { usePageEntrance } from "./usePageEntrance.js";
 import DashboardNavbar from "./components/DashboardNavbar.js";
@@ -13,6 +13,8 @@ import MobileTopBar, { MOBILE_TOPBAR_H } from "./components/MobileTopBar.js";
 import MobileBottomNav, { MOBILE_BOTTOM_NAV_H } from "./components/MobileBottomNav.js";
 import { MOBILE_NAV } from "./mobileNav.js";
 import Turtle from "../../components/ui/Turtle.jsx";
+import LogoLoader from "../../components/ui/LogoLoader.js";
+import { usePageLoading } from "./pageLoading.js";
 import FooterSlim from "../../components/layout/FooterSlim.js";
 
 interface DashboardLayoutProps {
@@ -55,12 +57,14 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
   const inPlace = useOpenedInPlace();
   const [collapsed, setCollapsed] = useState(false);
   const [notice, showNotice] = useNotice();
+  const pageLoading = usePageLoading();
 
   // A message left by the page before, e.g. "Supplier saved"
   useEffect(() => {
     const text = takeNextPageNotice();
     if (text) showNotice(text);
   }, [pathname, showNotice]);
+  useEffect(() => onAnnouncedNotice(showNotice), [showNotice]);
 
   const handleScroll = useCallback(() => {
     setCollapsed(window.scrollY > 0);
@@ -199,6 +203,22 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
       </main>
 
       <ActionBar notice={notice} />
+
+      {/* The next page takes long: a small loader between the bars, which stay usable */}
+      {pageLoading && (
+        <motion.div
+          role="status"
+          aria-label="Loading"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          className={`fixed inset-0 z-40 flex items-center justify-center bg-dark/85 ${
+            mobileNav ? "md:top-[72px] md:left-[210px]" : "top-[72px] left-[210px]"
+          }`}
+        >
+          <LogoLoader size={70} />
+        </motion.div>
+      )}
 
       {/* FOOTER — full width, z:1100 → floats above sidebar+navbar when scrolled to */}
       <div className={desktopOnly} style={{ position: "relative", zIndex: 1100 }}>

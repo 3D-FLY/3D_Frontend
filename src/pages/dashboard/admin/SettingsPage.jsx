@@ -13,6 +13,7 @@ import { checkEmail, checkPhone, checkRequired, useDashboardForm } from "../../.
 import { useNotice } from "../../../features/dashboard/useNotice.js";
 import { adminNotificationToggles, adminSettings, adminUsers } from "../../../data/mockSettings.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
+import FailedLine from "../../../features/dashboard/components/FailedLine.js";
 
 // ─── Shared: Initials circle ──────────────────────────────────────────────────
 
@@ -295,8 +296,13 @@ function AdminUsersSection({ onInvited }) {
                 options={ROLE_OPTIONS}
               />
               <ActionButton variant="primary" className="max-md:w-full md:mt-[18px]" disabled={invite.saving} onClick={invite.submit}>
-                {invite.saving ? "Sending…" : "Send"}
+                {invite.saving ? "Sending…" : invite.failed ? "Try Again" : "Send"}
               </ActionButton>
+              {invite.failed && (
+                <div className="w-full">
+                  <FailedLine>Couldn't send the invitation. Try again.</FailedLine>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

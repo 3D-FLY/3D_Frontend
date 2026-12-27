@@ -1,3 +1,5 @@
+import { isDemoEmpty } from "./demoMode.js";
+
 export interface ProductVariant {
   id: string;
   color: string;
@@ -133,7 +135,7 @@ function makeProductsForSeller(sellerId: string, platforms: string[]): Product[]
   ];
 }
 
-export const mockProducts: Product[] = [
+export const mockProducts: Product[] = isDemoEmpty ? [] : [
   ...makeProductsForSeller("SEL-001", ["shopify", "ebay", "woocommerce"]),
   ...makeProductsForSeller("SEL-002", ["wix", "etsy"]),
   ...makeProductsForSeller("SEL-003", ["shopify", "amazon", "ebay"]),

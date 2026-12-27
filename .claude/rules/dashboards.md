@@ -15,7 +15,7 @@ paths:
 
 ## Routing (src/App.jsx)
 - Routes are flat (no nested `<Outlet>` layout routes for dashboards). Declare **more specific paths before less specific ones** (`orders/:id` before `orders`, before `<role>/*`).
-- Dashboard pages are lazy: `const SupplierOrdersPage = lazy(() => import("./pages/dashboard/supplier/SupplierOrders.tsx"));`, rendered inside `<Suspense fallback={…}>`.
+- Dashboard pages are lazy: `const SupplierOrdersPage = lazyPage(() => import("./pages/dashboard/supplier/SupplierOrders.tsx"));`, rendered inside `<Suspense fallback={<DashboardPageFallback />}>`.
 - Dashboard routes sit **outside** `MainLayout`, so the landing Navbar/Footer don't render there.
 - Renamed paths use `<Navigate replace>` (see `/dashboard/supplier/payments` → `/revenue`).
 
@@ -70,7 +70,6 @@ export default function SupplierExample() {
 
 ## Open questions
 - Seller and supplier pages wrap `DashboardPage` in an extra page-enter `motion.div`, and admin pages don't (see styling.md).
-- Suspense fallback differs: `null` (admin/seller) vs `<LoadingPage />` (supplier). Follow the role you're working in until this is decided.
 - `AdminDashboardShell` (layout in the route, `/dashboard/admin/supplier-map`) vs layout inside the page (everything else). Use layout-inside-page for new pages.
 - Admin has both `/supplier-map` and `/map`. The sidebar label "Store" points at `/stores`.
 
@@ -81,3 +80,11 @@ export default function SupplierExample() {
 - A result message after leaving the page: `showNoticeOnNextPage(text)`. On the same page: `useNotice()` with `ActionBar` or the `notice` prop of `FormActions`.
 - Demo values that a page saves live in `src/data/mockSettings.ts` (`createRecord`).
 - The router in `src/App.jsx` is a data router, because the leaving question uses `useBlocker`. Only one blocker can be active, so only one `FormActions` per page.
+
+## Actions, empty and failed states
+- An action that changes data: `const { run, isBusy, notice } = useDashboardAction()` (`src/features/dashboard/useDashboardAction.ts`), with `<ActionBar notice={notice} />`. `apply` changes the data and returns the undo; `failed` names what failed: "Couldn't accept #0041. Try again." Disable the buttons while `isBusy(key)`.
+- From a dialog with text: `runFromDialog` in the page, `useDialogSubmit` and `FailedLine` in the dialog. The text stays after a failure.
+- Nothing to show: `ListEmpty` in a list with a filter or search, `EmptyLine` in a card or instead of a chart, `emptyMessage` in `DashboardTable`.
+- Wrong address: `<NotFound role item backTo backLabel />`.
+- Routes: `lazyPage(() => import(...))` instead of `lazy`, with `fallback={<DashboardPageFallback />}`.
+- See the states in development with `?demo=fail`, `?demo=empty` or `?demo=loading` (`src/data/demoMode.ts`).

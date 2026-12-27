@@ -30,16 +30,9 @@ export function getSupplierGroups(order: Order, onSelect: (supplierId: string, n
 
 /** Sends the order to another supplier and resolves the Admin notifications that asked for it. Returns the undo. */
 export function reassignOrder(order: Order, supplierId: string): () => void {
-  const { supplierId: oldSupplier, status: oldStatus } = order;
-  const handled = mockNotifications
-    .filter((n) => n.role === "admin" && n.orderId === order.id && n.status !== "resolved" && SUPPLIER_ASSIGNABLE.includes(n.reason))
-    .map((n) => ({ id: n.id, status: n.status }));
-
-  assignOrderSupplier(order.id, supplierId);
-  handled.forEach((n) => setNotificationStatus(n.id, "resolved"));
-
-  return () => {
-    assignOrderSupplier(order.id, oldSupplier, oldStatus);
-    handled.forEach((n) => setNotificationStatus(n.id, n.status));
-  };
+  const undo = assignOrderSupplier(order.id, supplierId);
+  mockNotifications
+    .filter((n) => n.role === "admin" && n.orderId === order.id && SUPPLIER_ASSIGNABLE.includes(n.reason))
+    .forEach((n) => setNotificationStatus(n.id, "resolved"));
+  return undo;
 }

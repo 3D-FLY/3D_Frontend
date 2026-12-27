@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
@@ -18,6 +18,7 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
 
 // ─── Platform constants ───────────────────────────────────────────────────────
 
@@ -83,25 +84,6 @@ function OptionBadge({ active, children }: { active: boolean; children: ReactNod
   );
 }
 
-// ─── Not-found state ──────────────────────────────────────────────────────────
-
-function NotFound({ onBack }: { onBack: () => void }) {
-  return (
-    <DashboardLayout role="seller">
-      <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-sm text-zinc-400">Product not found.</p>
-        <button
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-        >
-          <ArrowLeft size={15} /> Back to Products
-        </button>
-      </div>
-    </DashboardLayout>
-  );
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SellerProductDetailPage() {
@@ -113,7 +95,7 @@ export default function SellerProductDetailPage() {
   const [editOpen, setEditOpen]   = useState(false);
 
   if (!product) {
-    return <NotFound onBack={() => navigate("/dashboard/seller/products")} />;
+    return <NotFound role="seller" item="Product" backTo="/dashboard/seller/products" backLabel="Back to Products" />;
   }
 
   const ps = product.printSettings;

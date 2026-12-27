@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { sendToServer } from "../../data/demoMode.js";
 
 /** Message per field name. A field without a message is fine. */
 export type FormErrors = Record<string, string | undefined>;
@@ -19,6 +20,9 @@ export interface DashboardForm<T> {
   /** Goes up with every save. */
   savedCount: number;
   submit: () => void;
+  /** The last save failed. The values are kept, and the next `submit` is the retry. */
+  failed: boolean;
+  dismissFailure: () => void;
   /** Where to look for the first wrong field. Needed only outside the page, e.g. in a dialog. */
   rootRef: RefObject<HTMLDivElement | null>;
 }
@@ -28,9 +32,6 @@ interface DashboardFormOptions<T> {
   validate?: (values: T) => FormErrors;
   onSave: (values: T) => void;
 }
-
-/** Stands in for the server's answer, so "Saving…" can be seen. */
-const DEMO_SAVE_MS = 600;
 
 function isSame(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
@@ -57,14 +58,20 @@ export function useDashboardForm<T extends object>({
   const [saving, setSaving] = useState(false);
   const [savedCount, setSavedCount] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [failed, setFailed] = useState(false);
+  const left = useRef(false);
 
   const dirty = !isSame(values, saved);
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
 
   // Leaving during a save drops it; the page asked first.
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (failedCount === 0) return;
@@ -75,7 +82,7 @@ export function useDashboardForm<T extends object>({
     field?.focus({ preventScroll: true });
   }, [failedCount]);
 
-  const submit = () => {
+  const submit = async () => {
     if (saving) return;
     if (hasErrors(validate(values))) {
       setShowErrors(true);
@@ -84,14 +91,19 @@ export function useDashboardForm<T extends object>({
     }
     setShowErrors(false);
     setSaving(true);
-    timer.current = setTimeout(() => {
-      setSaving(false);
-      setSaved(values);
-      setSavedCount((n) => n + 1);
-      // onSave may leave the page at once, which must not count as leaving with changes.
-      dirtyRef.current = false;
-      onSave(values);
-    }, DEMO_SAVE_MS);
+    setFailed(false);
+    const ok = await sendToServer(failed);
+    if (left.current) return;
+    setSaving(false);
+    if (!ok) {
+      setFailed(true);
+      return;
+    }
+    setSaved(values);
+    setSavedCount((n) => n + 1);
+    // onSave may leave the page at once, which must not count as leaving with changes.
+    dirtyRef.current = false;
+    onSave(values);
   };
 
   return {
@@ -104,7 +116,9 @@ export function useDashboardForm<T extends object>({
     isDirty: () => dirtyRef.current,
     saving,
     savedCount,
-    submit,
+    submit: () => void submit(),
+    failed,
+    dismissFailure: () => setFailed(false),
     rootRef,
   };
 }

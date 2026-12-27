@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
@@ -12,6 +12,7 @@ import { getAdminSupplierById } from "./adminSuppliers.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockSellers } from "../../../data/mockSellers.js";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
 function getSupplierOrders(supplierId) {
@@ -57,16 +58,7 @@ export default function SupplierDetailPage() {
   const supplier = getAdminSupplierById(id);
 
   if (!supplier) {
-    return (
-      <DashboardLayout role="admin">
-        <div className="flex flex-col items-center justify-center py-24 gap-4">
-          <p className="text-zinc-400 text-sm">Supplier not found.</p>
-          <button type="button" onClick={() => navigate("/dashboard/admin/suppliers")} className="flex items-center gap-2 text-green-500 text-sm hover:underline">
-            <ArrowLeft size={15} /> Back to Suppliers
-          </button>
-        </div>
-      </DashboardLayout>
-    );
+    return <NotFound role="admin" item="Supplier" backTo="/dashboard/admin/suppliers" backLabel="Back to Suppliers" />;
   }
 
   const orders = getSupplierOrders(supplier.id);

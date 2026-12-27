@@ -67,7 +67,8 @@ export function usePageEntrance(): RefObject<HTMLDivElement | null> {
 
     // One frame later the scroll position is restored (ScrollToTop), so the steps start at the first block on screen.
     const frame = requestAnimationFrame(() => {
-      hasEnteredBefore = true;
+      // The bars alone, while the first page loads, are not a page yet.
+      if (blocks.length > 0) hasEnteredBefore = true;
       // Read all positions first: starting an animation in between would force a new layout each time.
       const placed = entrances.map(({ el, animation }) => ({ animation, box: el.getBoundingClientRect() }));
       const isOnScreen = ({ box }: (typeof placed)[number]) => box.bottom > 0 && box.top < window.innerHeight;

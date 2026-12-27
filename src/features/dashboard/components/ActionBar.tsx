@@ -1,15 +1,24 @@
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
 import { useMotionPresets } from "../motion.js";
 import ActionButton from "./ActionButton.js";
 import { MOBILE_BOTTOM_NAV_H } from "./MobileBottomNav.js";
+
+export interface ActionBarNotice {
+  text: string;
+  onUndo?: () => void;
+  /** Of a failed action. Such a message stays, so give it `onClose` too. */
+  onRetry?: () => void;
+  onClose?: () => void;
+}
 
 interface ActionBarProps {
   /** The next step. Shown only below md, where it stays above the bottom nav. */
   primary?: { label: string; onClick: () => void; disabled?: boolean } | undefined;
   /** Short result message, at every width. */
-  notice?: { text: string; onUndo?: () => void } | undefined;
+  notice?: ActionBarNotice | undefined;
 }
 
 /** Fixed main action and result message. In <body>, because an animated page wrapper breaks position: fixed. */
@@ -35,6 +44,25 @@ export default function ActionBar({ primary, notice }: ActionBarProps) {
                   <ActionButton size="sm" className="border-transparent" onClick={notice.onUndo}>
                     Undo
                   </ActionButton>
+                )}
+                {(notice.onRetry || notice.onClose) && (
+                  <span className="flex shrink-0 items-center">
+                    {notice.onRetry && (
+                      <ActionButton size="sm" className="border-transparent px-3" onClick={notice.onRetry}>
+                        Try Again
+                      </ActionButton>
+                    )}
+                    {notice.onClose && (
+                      <button
+                        type="button"
+                        aria-label="Close message"
+                        onClick={notice.onClose}
+                        className="flex h-11 w-9 items-center justify-center rounded-full text-zinc-400 transition-colors hover:text-white max-md:w-11"
+                      >
+                        <X size={16} aria-hidden />
+                      </button>
+                    )}
+                  </span>
                 )}
               </motion.div>
             )}

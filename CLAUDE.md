@@ -62,7 +62,6 @@ assets/icons/            icons shared across features
 - "Revenue" vs "Revenues"; supplier route `/revenue` lives in `SupplierPayments.tsx`; admin "Payments" lives in `FinancePage.tsx`.
 - Admin sidebar label "Store" vs route `/stores`; "seller" in code vs "store" in UI copy.
 - Two admin map routes (`/supplier-map` via `AdminDashboardShell`, `/map` via `DashboardMap`).
-- Suspense fallback: `null` (admin/seller) vs `<LoadingPage />` (supplier).
 - Landing mobile breakpoint: `md` (most sections) vs `lg` (HowItWorks) vs 1280px (Navbar). Dashboards use `md`, and their mobile shell is configured per role in `src/features/dashboard/mobileNav.ts`.
 - Dead/duplicate code: `pages/SellerDashboard.tsx`, `pages/dashboard/seller/mockOrders.ts`, `HorizontalCarousel`, `NotificationList` vs `NotificationsList`, `mockSupplierPayments` and `mockSupplierRevenue` in `pages/dashboard/supplier/mockSupplier.ts` (unused; `SupplierPayments.tsx` builds its own from `mockOrders`).
 

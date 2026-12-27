@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
@@ -10,7 +10,7 @@ import AllClearLine from "../../../features/dashboard/components/AllClearLine.js
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
-import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
+import { isSameMonth, monthTrend, previousMonth } from "../../../features/dashboard/monthStats.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import NewOrdersMobile from "./NewOrdersMobile.js";
 import RejectModal from "./RejectModal.js";
@@ -22,6 +22,9 @@ import { getNotificationsByRole, getNotificationCardClasses } from "../../../dat
 import ScrollableContent from "../../../features/dashboard/components/ScrollableContent.js";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import { statusFailedText, useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
+import { useHomeLoading } from "../../../features/dashboard/pageLoading.js";
 
 function formatDeadline(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-GB", {
@@ -59,14 +62,8 @@ export default function SupplierHome() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<SupplierOrder[]>(() => getSupplierOrders());
   const [rejectingId, setRejectingId] = useState<string | null>(null);
-  // The last change, while its Undo message is on screen.
-  const [lastChange, setLastChange] = useState<{ id: string; from: OrderStatusKey; text: string } | null>(null);
-
-  useEffect(() => {
-    if (!lastChange) return;
-    const timer = setTimeout(() => setLastChange(null), 8000);
-    return () => clearTimeout(timer);
-  }, [lastChange]);
+  const { run, runFromDialog, isBusy, notice } = useDashboardAction();
+  const loading = useHomeLoading();
 
   const pending = useMemo(() => orders.filter((o) => o.status === "pending"), [orders]);
   const active = useMemo(
@@ -91,28 +88,35 @@ export default function SupplierHome() {
   const showStatus = (id: string, status: OrderStatusKey) =>
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
 
-  const changeStatus = (order: SupplierOrder, next: OrderStatusKey) => {
-    updateOrderStatus(order.id, next);
-    showStatus(order.id, next);
-    setLastChange({
-      id: order.id,
-      from: order.status,
-      text: next === "accepted" ? `Order ${order.id} accepted` : `Order ${order.id} is now ${ORDER_STATUS_CONFIG[next].label}`,
+  /** Changes the data and this page. Returns the way back for both. */
+  const apply = (id: string, from: OrderStatusKey, next: OrderStatusKey, change: () => () => void) => () => {
+    const undo = change();
+    showStatus(id, next);
+    return () => {
+      undo();
+      showStatus(id, from);
+    };
+  };
+
+  const changeStatus = ({ id, status }: SupplierOrder, next: OrderStatusKey) =>
+    run({
+      key: id,
+      apply: apply(id, status, next, () => updateOrderStatus(id, next)),
+      done: next === "accepted" ? `Order ${id} accepted` : `Order ${id} is now ${ORDER_STATUS_CONFIG[next].label}`,
+      failed: statusFailedText(id, next),
     });
-  };
 
-  const rejectOrder = (id: string, reason: string) => {
-    reportSupplierIssue(id, reason);
-    showStatus(id, "issue");
-    setLastChange({ id, from: "pending", text: `Order ${id} rejected` });
-  };
-
-  const undoLastChange = () => {
-    if (!lastChange) return;
-    updateOrderStatus(lastChange.id, lastChange.from);
-    showStatus(lastChange.id, lastChange.from);
-    setLastChange(null);
-  };
+  // Same result as rejecting from the order page.
+  const rejectOrder = (id: string, reason: string, isRetry: boolean) =>
+    runFromDialog(
+      {
+        key: id,
+        apply: apply(id, "pending", "issue", () => reportSupplierIssue(id, reason)),
+        done: `Order ${id} rejected`,
+        failed: "",
+      },
+      isRetry,
+    );
 
   const openNotifications = getNotificationsByRole("supplier").filter((n) => n.status !== "resolved");
   const allClear =
@@ -126,6 +130,7 @@ export default function SupplierHome() {
   const statusTile = (status: OrderStatusKey) => (
     <StatusBadge
       key={status}
+      loading={loading}
       count={orders.filter((o) => o.status === status).length}
       label={ORDER_STATUS_CONFIG[status].label}
       accentColor={ORDER_STATUS_CONFIG[status].accentColor}
@@ -140,19 +145,18 @@ export default function SupplierHome() {
         <DashboardPageTitle className="italic md:hidden">Welcome, David</DashboardPageTitle>
         <SummaryCard
           className="md:hidden"
+          loading={loading}
           figures={[
             {
               label: "Orders This Month",
               value: monthFigures.current.count,
-              trend: `${pctChange(monthFigures.current.count, monthFigures.previous.count)} from last month`,
-              trendUp: monthFigures.current.count > monthFigures.previous.count,
+              ...monthTrend(monthFigures.current.count, monthFigures.previous.count),
               to: "/dashboard/supplier/orders",
             },
             {
               label: "Revenues",
               value: `$${monthFigures.current.revenue.toLocaleString()}`,
-              trend: `${pctChange(monthFigures.current.revenue, monthFigures.previous.revenue)} from last month`,
-              trendUp: monthFigures.current.revenue > monthFigures.previous.revenue,
+              ...monthTrend(monthFigures.current.revenue, monthFigures.previous.revenue),
               to: "/dashboard/supplier/revenue",
             },
           ]}
@@ -160,12 +164,13 @@ export default function SupplierHome() {
         <StatusBadgeGrid className="md:hidden">
           {MOBILE_TILE_STATUSES.map(statusTile)}
         </StatusBadgeGrid>
-        {allClear && <AllClearLine />}
-        <DashboardCard title="New Orders" autoHeight className="md:hidden" viewAllTo="/dashboard/supplier/orders">
+        {!loading && allClear && <AllClearLine />}
+        <DashboardCard loading={loading} title="New Orders" autoHeight className="md:hidden" viewAllTo="/dashboard/supplier/orders">
           <NewOrdersMobile
             orders={orders.filter((o) => o.status === "pending" || o.status === "accepted")}
             onStatusChange={changeStatus}
             onReject={setRejectingId}
+            isBusy={isBusy}
           />
         </DashboardCard>
 
@@ -174,6 +179,7 @@ export default function SupplierHome() {
           {statusTile("pending")}
           {statusTile("in_production")}
           <StatusBadge
+            loading={loading}
             count={`$${monthFigures.current.revenue.toFixed(0)}`}
             label="This Month"
             accentColor="green"
@@ -182,9 +188,9 @@ export default function SupplierHome() {
         </div>
 
         {/* ── 2. PROPOSED ORDERS ────────────────────────────────────────── */}
-        <DashboardCard title="new orders" autoHeight className="max-md:hidden" viewAllTo="/dashboard/supplier/orders">
+        <DashboardCard loading={loading} title="new orders" autoHeight className="max-md:hidden" viewAllTo="/dashboard/supplier/orders">
           {pending.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-500">No pending orders</p>
+            <EmptyLine>No pending orders.</EmptyLine>
           ) : (
             <DashboardTable
               variant="list"
@@ -261,9 +267,9 @@ export default function SupplierHome() {
         </DashboardCard>
 
         {/* ── 3. IN PRODUCTION ──────────────────────────────────────────── */}
-        <DashboardCard title="IN PRODUCTION" autoHeight className="max-md:hidden" viewAllTo="/dashboard/supplier/orders">
+        <DashboardCard loading={loading} title="IN PRODUCTION" autoHeight className="max-md:hidden" viewAllTo="/dashboard/supplier/orders">
           {active.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-500">No active orders</p>
+            <EmptyLine>No active orders.</EmptyLine>
           ) : (
             <DashboardTable
               variant="list"
@@ -321,14 +327,14 @@ export default function SupplierHome() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
           {/* Notifications */}
-          <DashboardCard title="NOTIFICATIONS" autoHeight className="h-full" viewAllTo="/dashboard/supplier/notifications">
+          <DashboardCard loading={loading} title="NOTIFICATIONS" autoHeight className="h-full" viewAllTo="/dashboard/supplier/notifications">
             <div className="md:hidden">
               <NotificationRowsMobile role="supplier" notifications={openNotifications} />
             </div>
             <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
               <ScrollableContent scrollbarSide="left">
                 {supplierNotifications.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-zinc-500">No notifications</p>
+                  <EmptyLine>No notifications yet.</EmptyLine>
                 ) : (
                   supplierNotifications.map((notification) => (
                     <div
@@ -351,7 +357,10 @@ export default function SupplierHome() {
           </DashboardCard>
 
           {/* Revenue Chart */}
-          <DashboardCard title="Revenues by date" autoHeight className="h-full" viewAllTo="/dashboard/supplier/revenue">
+          <DashboardCard loading={loading} title="Revenues by date" autoHeight className="h-full" viewAllTo="/dashboard/supplier/revenue">
+            {revenueChartData.every((m) => m.earnings === 0) ? (
+              <EmptyLine>No revenues yet.</EmptyLine>
+            ) : (
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={revenueChartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
@@ -382,12 +391,13 @@ export default function SupplierHome() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            )}
           </DashboardCard>
 
         </div>
       </DashboardPage>
 
-      <ActionBar notice={lastChange ? { text: lastChange.text, onUndo: undoLastChange } : undefined} />
+      <ActionBar notice={notice} />
 
       <AnimatePresence>
         {rejectingId && (
@@ -396,8 +406,7 @@ export default function SupplierHome() {
             orderId={rejectingId}
             rejecting
             onClose={() => setRejectingId(null)}
-            // Same result as rejecting from the order page.
-            onSubmit={(reason) => rejectOrder(rejectingId, reason)}
+            onSubmit={(reason, isRetry) => rejectOrder(rejectingId, reason, isRetry)}
           />
         )}
       </AnimatePresence>
