@@ -1,18 +1,19 @@
 import { useState, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import StatusFilterChips, { parseStatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
+import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrdersListMobile from "./OrdersListMobile.js";
 import { getAdminOrders, adminOrderPath, formatDate } from "./adminOrders.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function OrdersPage() {
-  const navigate = useNavigate();
+  const open = useOpenFromList();
   const [orders] = useState(getAdminOrders);
   const [search, setSearch]       = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,7 +26,7 @@ export default function OrdersPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const openOrder = (order) => navigate(adminOrderPath(order.orderId));
+  const openOrder = (order) => open(adminOrderPath(order.orderId));
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

@@ -223,7 +223,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
   return (
     <div
-      className="flex cursor-pointer items-center gap-5 max-md:gap-3 max-md:py-3 rounded-xl border border-white/10 bg-white/11 px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]"
+      className="flex cursor-pointer items-center gap-5 max-md:gap-3 max-md:rounded-2xl max-md:bg-[rgba(149,149,149,0.1)] max-md:py-3 rounded-xl border border-white/10 bg-white/11 px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]"
       onClick={onView}
     >
       {/* Thumbnail */}
@@ -350,7 +350,7 @@ export default function SellerProductsPage() {
           header={
             <div className="flex items-center justify-between gap-4 max-md:flex-wrap max-md:gap-3">
               <div className="flex items-center gap-3">
-                <DashboardPageTitle>PRODUCTS</DashboardPageTitle>
+                <DashboardPageTitle className="md:uppercase">Products</DashboardPageTitle>
                 <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
                   {products.length}
                 </span>
@@ -363,8 +363,16 @@ export default function SellerProductsPage() {
             </div>
           }
         >
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by product name or SKU…"
+            className="min-h-11 w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500 md:hidden"
+          />
+
           <DashboardCard
-            title="ALL PRODUCTS"
+            title="All Products"
             autoHeight
             bareOnMobile
             withBackground={false}
@@ -374,14 +382,14 @@ export default function SellerProductsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search…"
-                className="w-48 max-md:w-36 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+                className="w-48 max-md:hidden rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
               />
             }
           >
             {filtered.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No products found.</p>
             ) : (
-              <motion.div variants={listVariants} initial="hidden" animate="show" className="flex flex-col gap-2">
+              <motion.div variants={listVariants} initial="hidden" animate="show" className="flex flex-col gap-2 max-md:gap-3">
                 {filtered.map((product) => (
                   <motion.div key={product.id} variants={rowVariants} className={openMenuId === product.id ? "relative z-20" : ""}>
                     <ProductRow

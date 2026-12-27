@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Package, MoreHorizontal } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
@@ -8,6 +8,7 @@ import DashboardCard from "../../../features/dashboard/components/DashboardCard.
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
+import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import type { OrderStatusKey as OrderStatus } from "../../../constants/orderStatusConfig.js";
@@ -223,7 +224,7 @@ function RowMenu({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SellerOrdersPage() {
-  const navigate = useNavigate();
+  const open = useOpenFromList();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = parseStatusFilter(searchParams.get("status"));
   const [search, setSearch]           = useState("");
@@ -260,7 +261,7 @@ export default function SellerOrdersPage() {
     });
   }, [orders, search]);
 
-  const openOrder = (id: string) => navigate(`/dashboard/seller/orders/${id.replace("#", "")}`);
+  const openOrder = (id: string) => open(`/dashboard/seller/orders/${id.replace("#", "")}`);
 
   const mobileCards = (orders: SellerOrder[], showStatus: boolean) => (
     <OrderCardsMobile
@@ -300,7 +301,7 @@ export default function SellerOrdersPage() {
         <DashboardPage
           header={
             <div className="flex items-center gap-3">
-              <DashboardPageTitle>ORDERS</DashboardPageTitle>
+              <DashboardPageTitle className="md:uppercase">Orders</DashboardPageTitle>
               <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
                 {filtered.length}
               </span>
@@ -336,7 +337,7 @@ export default function SellerOrdersPage() {
                     hoverable
                     scrollable={false}
                     onRowClick={(o) =>
-                      navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                      openOrder(o.id)
                     }
                     renderCell={(o, key) => {
                       if (key === "order") {
@@ -379,7 +380,7 @@ export default function SellerOrdersPage() {
                           <RowMenu
                             order={o}
                             onViewOrder={() =>
-                              navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                              openOrder(o.id)
                             }
                             onOpenDispute={() => {
                               setDisputeOrder(o);
@@ -412,7 +413,7 @@ export default function SellerOrdersPage() {
                     hoverable
                     scrollable={false}
                     onRowClick={(o) =>
-                      navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                      openOrder(o.id)
                     }
                     renderCell={(o, key) => {
                       if (key === "order") {
@@ -442,7 +443,7 @@ export default function SellerOrdersPage() {
                           <RowMenu
                             order={o}
                             onViewOrder={() =>
-                              navigate(`/dashboard/seller/orders/${o.id.replace("#", "")}`)
+                              openOrder(o.id)
                             }
                             onOpenDispute={() => {
                               setDisputeOrder(o);

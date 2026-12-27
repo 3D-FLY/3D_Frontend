@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import DashboardLayout from "../DashboardLayout.js";
 import DashboardCard from "./DashboardCard.js";
@@ -9,6 +9,7 @@ import {
   markNotificationsSeen,
   type NotificationReason,
 } from "../../../data/mockNotifications.js";
+import { useOpenFromList } from "../useOpenFromList.js";
 import FilterSelect from "./FilterSelect.js";
 import NotificationListItem from "./NotificationListItem.js";
 import type { SidebarRole } from "./Sidebar.js";
@@ -33,7 +34,7 @@ const REASON_FILTERS_BY_ROLE: Record<SidebarRole, ReasonFilter[]> = {
   ],
   supplier: [
     { key: "all", label: "All Types" },
-    { key: "new_order", label: "Order received", reasons: ["new_order"] },
+    { key: "new_order", label: "New Order", reasons: ["new_order"] },
     { key: "deadline", label: "Deadline", reasons: ["deadline_soon"] },
     { key: "dispute", label: "Dispute", reasons: ["dispute_opened"] },
     { key: "payment", label: "Payment", reasons: ["payment_received"] },
@@ -48,10 +49,19 @@ interface NotificationsListProps {
 }
 
 export default function NotificationsList({ role, bareOnMobile = false }: NotificationsListProps) {
-  const navigate = useNavigate();
+  const open = useOpenFromList();
   const [search, setSearch] = useState("");
-  const [reasonFilter, setReasonFilter] = useState("all");
   const reasonFilters = REASON_FILTERS_BY_ROLE[role];
+
+  // Kept in the URL, so Back and refresh keep it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const reasonFilter = reasonFilters.find((r) => r.key === searchParams.get("type"))?.key ?? "all";
+  const setReasonFilter = (key: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (key === "all") next.delete("type");
+    else next.set("type", key);
+    setSearchParams(next, { replace: true });
+  };
 
   // Mark this role's notifications as seen — clears the navbar bell badge.
   useEffect(() => {
@@ -82,7 +92,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
         <DashboardPage
           header={
             <div className="flex items-center gap-3">
-              <DashboardPageTitle>NOTIFICATIONS</DashboardPageTitle>
+              <DashboardPageTitle className="md:uppercase">Notifications</DashboardPageTitle>
               <span className="rounded-full border border-green-500/30 bg-green-500/15 px-2.5 py-0.5 text-[13px] font-bold text-green-500">
                 {filtered.length}
               </span>
@@ -152,7 +162,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
                     status={notification.status}
                     index={i}
                     glassOnMobile={bareOnMobile}
-                    onClick={() => navigate(roleInboxPath(role, notification.id))}
+                    onClick={() => open(roleInboxPath(role, notification.id))}
                   />
                 ))}
               </div>

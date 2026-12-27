@@ -72,7 +72,7 @@ export default function SupplierPayments() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="w-full"
       >
-        <DashboardPage header={<DashboardPageTitle>REVENUES</DashboardPageTitle>}>
+        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Revenues</DashboardPageTitle>}>
           {/* ── Stat cards ────────────────────────────────────────────────── */}
           <SummaryCard className="md:hidden" figures={statCards.map(({ label, value }) => ({ label, value }))} />
           <div className="hidden min-h-[180px] w-full grid-cols-3 gap-6 md:grid">

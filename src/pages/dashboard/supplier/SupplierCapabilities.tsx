@@ -276,7 +276,7 @@ export default function SupplierCapabilities() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="w-full"
       >
-        <DashboardPage header={<DashboardPageTitle>CAPABILITIES</DashboardPageTitle>}>
+        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Capabilities</DashboardPageTitle>}>
           <DashboardCard index={0} title="AVAILABILITY" autoHeight withBackground={false}>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
 

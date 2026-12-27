@@ -1,8 +1,10 @@
 import { motion } from "framer-motion";
+import { ChevronRight } from "lucide-react";
 import { EASE_SOFT, staggerDelay } from "../motion.js";
 import {
   getNotificationCardClasses,
   NOTIFICATION_STATUS_LABEL,
+  NOTIFICATION_STATUS_TEXT,
   type NotificationStatus,
 } from "../../../data/mockNotifications.js";
 
@@ -46,18 +48,23 @@ export default function NotificationListItem({
       }`}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[clamp(13px,1vw,14.5px)] font-semibold uppercase tracking-wide text-zinc-100">
-          {orderId} — {title}
+        <span className="text-[clamp(13px,1vw,14.5px)] font-semibold text-zinc-100 md:uppercase md:tracking-wide">
+          {orderId} <span className="md:hidden">·</span>
+          <span className="max-md:hidden">—</span> {title}
         </span>
         {description && (
-          <span className="truncate text-[11px] font-normal text-zinc-300">
+          <span className="truncate text-[11px] font-normal text-zinc-300 max-md:text-[12px] max-md:text-zinc-400">
             {description}
           </span>
         )}
-        <span className="sr-only">Status: {NOTIFICATION_STATUS_LABEL[status]}</span>
+        <span className={`text-[11px] font-semibold md:sr-only ${NOTIFICATION_STATUS_TEXT[status]}`}>
+          <span className="sr-only">Status: </span>
+          {NOTIFICATION_STATUS_LABEL[status]}
+        </span>
       </div>
 
-      <span className="shrink-0 text-sm text-zinc-300">→</span>
+      <ChevronRight size={16} aria-hidden className="shrink-0 text-zinc-400 md:hidden" />
+      <span className="shrink-0 text-sm text-zinc-300 max-md:hidden">→</span>
     </motion.div>
   );
 }

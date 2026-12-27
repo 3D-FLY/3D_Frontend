@@ -8,8 +8,8 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means prese
 | CAP-2 | Built | "All clear" line; label "Commissions Collected" |
 | CAP-3 | Built, checked in story 1 | (nothing known) |
 | CAP-4 | Built, checked in story 2 | Reject on the notification page (story 11) |
-| CAP-5 | Built | Reject on the notification page; a way for Admin to resolve; Contact and Save Note only show a message |
-| CAP-6 | Built | Add Product and Edit buttons still show on a phone; Clear Filter link; scroll position after Back (the page returns to the top) |
+| CAP-5 | Built, checked in story 3 | Reject on the notification page; a way for Admin to resolve; Contact and Save Note only show a message |
+| CAP-6 | Built, checked in story 3 | Add Product and Edit buttons still show on a phone; Clear Filter link; scroll position after Back (the page returns to the top) |
 | CAP-7 | Built, checked in story 2 | (nothing known) |
 | CAP-8 | Built, checked in story 1 | (nothing known) |
 | CAP-9 | Mostly built | Revenues payment history is still a scrolling table |
@@ -24,6 +24,8 @@ Commits: `18861c0` (shell, homes, colors, detail pages, buttons), `4c4ba6c` (Adm
 
 Story 2 is done and committed.
 
-**Next:** story 3 in `stories.yaml`. Stories 4 to 11, 13 and 14 follow in order.
+Story 3 is done and committed.
+
+**Next:** story 4 in `stories.yaml`. Stories 5 to 11, 13 and 14 follow in order.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.

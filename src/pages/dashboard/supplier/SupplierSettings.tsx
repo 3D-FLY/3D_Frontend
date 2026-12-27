@@ -260,7 +260,7 @@ export default function SupplierSettings() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="w-full"
       >
-        <DashboardPage header={<DashboardPageTitle>SETTINGS</DashboardPageTitle>}>
+        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
           <ProfileHeader />
 
           <DashboardCard index={0} title="PROFILE" autoHeight withBackground={false}>

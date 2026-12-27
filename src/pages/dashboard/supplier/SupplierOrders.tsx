@@ -1,6 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
@@ -12,6 +12,7 @@ import {
   getStatusConfig,
   type OrderStatusKey,
 } from "../../../constants/orderStatusConfig.js";
+import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
@@ -125,7 +126,7 @@ function StatusDropdown({
 }
 
 export default function SupplierOrders() {
-  const navigate = useNavigate();
+  const open = useOpenFromList();
   const [orders, setOrders] = useState<SupplierOrder[]>(() => getSupplierOrders());
   const [search, setSearch] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -162,6 +163,8 @@ export default function SupplierOrders() {
     });
   }, [orders, search]);
 
+  const openOrder = (id: string) => open(`/dashboard/supplier/orders/${id.replace("#", "")}`);
+
   const mobileCards = (list: SupplierOrder[], showStatus: boolean) => (
     <OrderCardsMobile
       className="md:hidden"
@@ -173,7 +176,7 @@ export default function SupplierOrders() {
         amount: `$${o.payment.toFixed(2)}`,
         ...(showStatus && { status: o.status }),
       }))}
-      onSelect={(id) => navigate(`/dashboard/supplier/orders/${id.replace("#", "")}`)}
+      onSelect={openOrder}
     />
   );
 
@@ -188,7 +191,7 @@ export default function SupplierOrders() {
         <DashboardPage
           header={
             <div className="flex items-center gap-3">
-              <DashboardPageTitle>ORDERS</DashboardPageTitle>
+              <DashboardPageTitle className="md:uppercase">Orders</DashboardPageTitle>
               <span className="rounded-full border border-green-500/30 bg-green-500/15 px-2.5 py-0.5 text-[13px] font-bold text-green-500">
                 {filtered.length}
               </span>
@@ -235,7 +238,7 @@ export default function SupplierOrders() {
                     getRowKey={(o) => o.id}
                     hoverable
                     scrollable={false}
-                    onRowClick={(o: SupplierOrder) => navigate(`/dashboard/supplier/orders/${o.id.replace("#", "")}`)}
+                    onRowClick={(o: SupplierOrder) => openOrder(o.id)}
                     renderCell={(o: SupplierOrder, key) => {
                       if (key === "image") {
                         return (
@@ -300,7 +303,7 @@ export default function SupplierOrders() {
                         return (
                           <button
                             type="button"
-                            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/supplier/orders/${o.id.replace("#", "")}`); }}
+                            onClick={(e) => { e.stopPropagation(); openOrder(o.id); }}
                             className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
                           >
                             →
@@ -337,7 +340,7 @@ export default function SupplierOrders() {
                     getRowKey={(o) => o.id}
                     hoverable
                     scrollable={false}
-                    onRowClick={(o: SupplierOrder) => navigate(`/dashboard/supplier/orders/${o.id.replace("#", "")}`)}
+                    onRowClick={(o: SupplierOrder) => openOrder(o.id)}
                     renderCell={(o: SupplierOrder, key) => {
                       if (key === "image") {
                         return (
@@ -369,7 +372,7 @@ export default function SupplierOrders() {
                         return (
                           <button
                             type="button"
-                            onClick={(e) => { e.stopPropagation(); navigate(`/dashboard/supplier/orders/${o.id.replace("#", "")}`); }}
+                            onClick={(e) => { e.stopPropagation(); openOrder(o.id); }}
                             className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
                           >
                             →

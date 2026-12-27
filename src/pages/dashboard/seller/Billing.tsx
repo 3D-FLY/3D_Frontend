@@ -147,7 +147,7 @@ export default function BillingPage() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="w-full"
       >
-        <DashboardPage header={<DashboardPageTitle>BILLING</DashboardPageTitle>}>
+        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Billing</DashboardPageTitle>}>
 
           {/* ── Section 1a — Primary stats ──────────────────────────────── */}
           <SummaryCard className="md:hidden" figures={summaryFigures} />

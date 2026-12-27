@@ -265,7 +265,7 @@ export default function SellerSettingsPage() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="w-full"
       >
-        <DashboardPage header={<DashboardPageTitle>SETTINGS</DashboardPageTitle>}>
+        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
 
           {/* Section 0 — Profile Header (no card) */}
           <ProfileHeader />

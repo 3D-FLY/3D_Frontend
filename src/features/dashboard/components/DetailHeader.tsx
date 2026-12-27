@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { useListAddress } from "../useOpenFromList.js";
 import { DashboardPageTitle } from "./DashboardPage.js";
 import OrderStatusPill from "./OrderStatusPill.js";
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
@@ -19,12 +20,13 @@ interface DetailHeaderProps {
 /** Header of every detail page: Back, title, and the order status when there is one (under the title on phones, so the order number never gets cut). */
 export default function DetailHeader({ title, backTo, backLabel, status, badge, action }: DetailHeaderProps) {
   const navigate = useNavigate();
+  const backAddress = useListAddress(backTo);
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-4">
         <button
           type="button"
-          onClick={() => navigate(backTo)}
+          onClick={() => navigate(backAddress)}
           aria-label={backLabel}
           title={backLabel}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 text-zinc-400 transition-colors hover:border-white/30 hover:text-white max-md:h-11 max-md:w-11"

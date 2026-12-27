@@ -169,7 +169,7 @@ export default function IntegrationPage() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="w-full"
       >
-        <DashboardPage header={<DashboardPageTitle>INTEGRATION</DashboardPageTitle>}>
+        <DashboardPage header={<DashboardPageTitle className="md:uppercase">Integration</DashboardPageTitle>}>
 
           {/* ── Connected Stores ──────────────────────────────────────────── */}
           <DashboardCard
