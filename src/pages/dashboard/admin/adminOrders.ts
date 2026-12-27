@@ -57,9 +57,11 @@ function buildOrderRow(o: Order): AdminOrderRow {
     supplier: supplier?.name ?? null,
     tracking: null,
     issue:
-      o.status === "issue"
-        ? { type: "shipping_issue", detail: "There is an issue with this order that requires attention." }
-        : null,
+      o.status !== "issue"
+        ? null
+        : o.supplierIssue
+          ? { type: o.supplierIssue.rejected ? "supplier_rejected" : "supplier_issue", detail: `Reason: ${o.supplierIssue.reason}` }
+          : { type: "shipping_issue", detail: "There is an issue with this order that requires attention." },
     items: [
       {
         name: product?.name ?? "Unknown",
@@ -103,6 +105,7 @@ export function formatDateTime(iso: string): string {
 
 export const ISSUE_TYPE_LABEL: Record<string, string> = {
   supplier_rejected: "Supplier Rejected",
+  supplier_issue:    "Reported by Supplier",
   shipping_issue:    "Shipping Issue",
   missing_data:      "Missing Data",
   no_supplier:       "No Supplier Found",

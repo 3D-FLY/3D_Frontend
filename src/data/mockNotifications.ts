@@ -14,6 +14,9 @@ export type NotificationReason =
   | "payment_received"
   | "order_cancelled";
 
+/** Problems a seller can open a dispute about. */
+export const DISPUTE_ELIGIBLE: NotificationReason[] = ["supplier_rejected", "shipping_issue"];
+
 export type NotificationStatus = "open" | "in_progress" | "resolved";
 
 export type NotificationRole = "admin" | "seller" | "supplier";

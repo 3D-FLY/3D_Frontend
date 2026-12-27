@@ -90,7 +90,7 @@ export default function SupplierDetailPage() {
                   })
                 }
               >
-                <Pencil size={14} /> Edit
+                <Pencil size={14} /> <span className="max-md:sr-only">Edit</span>
               </ActionButton>
             }
           />

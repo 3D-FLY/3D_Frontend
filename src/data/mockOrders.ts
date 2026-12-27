@@ -1,6 +1,6 @@
 import type { OrderStatusKey } from "../constants/orderStatusConfig.js";
 import { demoDate } from "./demoDates.js";
-import { syncNotificationsWithOrder } from "./mockNotifications.js";
+import { DISPUTE_ELIGIBLE, mockNotifications, setNotificationStatus, syncNotificationsWithOrder } from "./mockNotifications.js";
 
 export interface ShippingAddress {
   street: string;
@@ -32,6 +32,10 @@ export interface Order {
   supplierCost: number;
   platformFee: number;
   timeline: TimelineStep[];
+  /** Why the supplier last stopped the order. Read it only while the status is "issue". */
+  supplierIssue?: { rejected: boolean; reason: string };
+  /** The seller opened a dispute on this order. */
+  disputed?: boolean;
 }
 
 const DONE_TIMELINE = (d1: string, d2: string, d3: string, d4: string, d5: string): TimelineStep[] => [
@@ -399,6 +403,30 @@ export function updateOrderStatus(orderId: string, status: OrderStatusKey): void
   if (!order) return;
   order.status = status;
   syncNotificationsWithOrder(order.id, status);
+}
+
+/** The supplier rejects a new order, or reports a problem with one they accepted. Admin sees the reason and can reassign it. */
+export function reportSupplierIssue(orderId: string, reason: string): void {
+  const order = mockOrders.find((o) => o.id === orderId);
+  if (!order) return;
+  const rejected = order.status === "pending";
+  updateOrderStatus(order.id, "issue");
+  order.supplierIssue = { rejected, reason };
+}
+
+/** Opens a dispute, and moves the seller's open notifications about a problem with this order to In Progress. Returns the undo. */
+export function openOrderDispute(orderId: string): () => void {
+  const order = mockOrders.find((o) => o.id === orderId);
+  if (!order) return () => {};
+  const waiting = mockNotifications.filter(
+    (n) => n.role === "seller" && n.orderId === orderId && n.status === "open" && DISPUTE_ELIGIBLE.includes(n.reason),
+  );
+  order.disputed = true;
+  waiting.forEach((n) => setNotificationStatus(n.id, "in_progress"));
+  return () => {
+    delete order.disputed;
+    waiting.forEach((n) => setNotificationStatus(n.id, "open"));
+  };
 }
 
 /** Gives the order to another supplier. It waits for their answer unless a status is passed. */

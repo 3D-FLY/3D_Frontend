@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
@@ -10,12 +10,13 @@ import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
 import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
+import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import NewOrdersMobile from "./NewOrdersMobile.js";
 import RejectModal from "./RejectModal.js";
 import { getSupplierEarningsByMonth, getSupplierOrders, type SupplierOrder } from "./mockSupplier.js";
 import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
-import { updateOrderStatus } from "../../../data/mockOrders.js";
+import { reportSupplierIssue, updateOrderStatus } from "../../../data/mockOrders.js";
 import { getNotificationsByRole, getNotificationCardClasses } from "../../../data/mockNotifications.js";
 import ScrollableContent from "../../../features/dashboard/components/ScrollableContent.js";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -55,6 +56,14 @@ export default function SupplierHome() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState<SupplierOrder[]>(() => getSupplierOrders());
   const [rejectingId, setRejectingId] = useState<string | null>(null);
+  // The last change, while its Undo message is on screen.
+  const [lastChange, setLastChange] = useState<{ id: string; from: OrderStatusKey; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!lastChange) return;
+    const timer = setTimeout(() => setLastChange(null), 8000);
+    return () => clearTimeout(timer);
+  }, [lastChange]);
 
   const pending = useMemo(() => orders.filter((o) => o.status === "pending"), [orders]);
   const active = useMemo(
@@ -76,9 +85,30 @@ export default function SupplierHome() {
     return { current: stats(now), previous: stats(previousMonth(now)) };
   }, [orders]);
 
-  const changeStatus = (id: string, next: OrderStatusKey) => {
-    updateOrderStatus(id, next);
-    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: next } : o)));
+  const showStatus = (id: string, status: OrderStatusKey) =>
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+
+  const changeStatus = (order: SupplierOrder, next: OrderStatusKey) => {
+    updateOrderStatus(order.id, next);
+    showStatus(order.id, next);
+    setLastChange({
+      id: order.id,
+      from: order.status,
+      text: next === "accepted" ? `Order ${order.id} accepted` : `Order ${order.id} is now ${ORDER_STATUS_CONFIG[next].label}`,
+    });
+  };
+
+  const rejectOrder = (id: string, reason: string) => {
+    reportSupplierIssue(id, reason);
+    showStatus(id, "issue");
+    setLastChange({ id, from: "pending", text: `Order ${id} rejected` });
+  };
+
+  const undoLastChange = () => {
+    if (!lastChange) return;
+    updateOrderStatus(lastChange.id, lastChange.from);
+    showStatus(lastChange.id, lastChange.from);
+    setLastChange(null);
   };
 
   const openNotifications = getNotificationsByRole("supplier").filter((n) => n.status !== "resolved");
@@ -359,14 +389,17 @@ export default function SupplierHome() {
         </DashboardPage>
       </motion.div>
 
+      <ActionBar notice={lastChange ? { text: lastChange.text, onUndo: undoLastChange } : undefined} />
+
       <AnimatePresence>
         {rejectingId && (
           <RejectModal
             key="reject-modal"
             orderId={rejectingId}
+            rejecting
             onClose={() => setRejectingId(null)}
             // Same result as rejecting from the order page.
-            onSubmit={() => changeStatus(rejectingId, "issue")}
+            onSubmit={(reason) => rejectOrder(rejectingId, reason)}
           />
         )}
       </AnimatePresence>

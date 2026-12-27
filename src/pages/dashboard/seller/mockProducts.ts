@@ -90,7 +90,8 @@ function toLocalProduct(p: SharedProduct): Product {
   };
 }
 
-const sellerSharedProducts: Product[] = sharedProducts
+/** Built on every call, so order statuses are current. */
+const getSellerSharedProducts = (): Product[] => sharedProducts
   .filter((p) => p.sellerId === CURRENT_SELLER_ID)
   .map(toLocalProduct);
 
@@ -99,15 +100,15 @@ export function getProducts(): Product[] {
     const stored = localStorage.getItem(STORAGE_KEY);
     const localProducts: Product[] = stored ? (JSON.parse(stored) as Product[]) : [];
     const localIds = new Set(localProducts.map((p) => p.id));
-    const sharedNotOverridden = sellerSharedProducts.filter((p) => !localIds.has(p.id));
+    const sharedNotOverridden = getSellerSharedProducts().filter((p) => !localIds.has(p.id));
     return [...sharedNotOverridden, ...localProducts];
   } catch {
-    return sellerSharedProducts;
+    return getSellerSharedProducts();
   }
 }
 
 export function saveProducts(products: Product[]): void {
-  const sharedIds = new Set(sellerSharedProducts.map((p) => p.id));
+  const sharedIds = new Set(getSellerSharedProducts().map((p) => p.id));
   const localOnly = products.filter((p) => !sharedIds.has(p.id));
   localStorage.setItem(STORAGE_KEY, JSON.stringify(localOnly));
 }

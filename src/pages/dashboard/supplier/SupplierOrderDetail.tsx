@@ -21,7 +21,7 @@ import {
   type OrderStatusKey,
 } from "../../../constants/orderStatusConfig.js";
 import RejectModal from "./RejectModal.js";
-import { updateOrderStatus } from "../../../data/mockOrders.js";
+import { reportSupplierIssue, updateOrderStatus } from "../../../data/mockOrders.js";
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -60,7 +60,6 @@ export default function SupplierOrderDetail() {
   const [undoStatus, setUndoStatus] = useState<OrderStatusKey | null>(null);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const [rejectModalOpen, setRejectModalOpen]       = useState(false);
-  const [rejectReason, setRejectReason]             = useState("");
   const statusDropdownRef = useRef<HTMLDivElement>(null);
   const statusMenuRef = useRef<HTMLDivElement>(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 0 });
@@ -112,7 +111,10 @@ export default function SupplierOrderDetail() {
   };
 
   const nextAction = SUPPLIER_NEXT_ACTION[order.status];
-  const canReportIssue = !["ready", "shipped", "delivered", "cancelled"].includes(order.status);
+  // A new order is answered with Accept or Reject, so it has no status list.
+  const isNew = order.status === "pending";
+  const issueLabel = isNew ? "Reject Order" : "Report an Issue";
+  const canReportIssue = !["ready", "shipped", "delivered", "cancelled", "issue"].includes(order.status);
 
   return (
     <DashboardLayout role="supplier">
@@ -137,7 +139,7 @@ export default function SupplierOrderDetail() {
                     {
                       title: "Change Status",
                       // Issue is reached through Report an Issue, which asks for a reason.
-                      items: SUPPLIER_EDITABLE_STATUS_KEYS.filter((s) => s !== "issue").map((s) => ({
+                      items: isNew ? [] : SUPPLIER_EDITABLE_STATUS_KEYS.filter((s) => s !== "issue").map((s) => ({
                         label: getStatusConfig(s).label,
                         dot: getStatusConfig(s).dot,
                         selected: s === order.status,
@@ -146,7 +148,7 @@ export default function SupplierOrderDetail() {
                     },
                     {
                       items: canReportIssue
-                        ? [{ label: "Report an Issue", danger: true, onSelect: () => setRejectModalOpen(true) }]
+                        ? [{ label: issueLabel, danger: true, onSelect: () => setRejectModalOpen(true) }]
                         : [],
                     },
                   ]}
@@ -266,7 +268,9 @@ export default function SupplierOrderDetail() {
                               onMouseDown={(e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
-                                updateStatus(s);
+                                // An issue needs a reason first.
+                                if (s === "issue" && !isActive) setRejectModalOpen(true);
+                                else updateStatus(s);
                                 setStatusDropdownOpen(false);
                               }}
                               className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-60 hover:opacity-100"}`}
@@ -290,7 +294,7 @@ export default function SupplierOrderDetail() {
 
                   {canReportIssue && (
                     <ActionButton variant="danger" onClick={() => setRejectModalOpen(true)}>
-                      Report an Issue
+                      {issueLabel}
                     </ActionButton>
                   )}
 
@@ -354,11 +358,12 @@ export default function SupplierOrderDetail() {
           <RejectModal
             key="reject-modal"
             orderId={order.id}
-            onClose={() => { setRejectModalOpen(false); setRejectReason(""); }}
+            rejecting={isNew}
+            onClose={() => setRejectModalOpen(false)}
             onSubmit={(reason) => {
-              setRejectReason(reason);
-              setUndoStatus(null);
-              applyStatus("issue");
+              setUndoStatus(order.status);
+              reportSupplierIssue(order.id, reason);
+              setOrder((prev) => (prev ? { ...prev, status: "issue" } : prev));
             }}
           />
         )}

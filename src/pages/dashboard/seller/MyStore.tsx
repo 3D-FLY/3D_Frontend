@@ -38,7 +38,8 @@ const sellerOrders = mockOrders.filter((o) => o.sellerId === CURRENT_SELLER_ID);
 
 const HOME_STATUSES = ["pending", "in_production", "shipped", "issue"] as const satisfies readonly OrderStatus[];
 
-const SELLER_STATUS: { status: OrderStatus; count: number }[] = HOME_STATUSES.map((status) => ({
+/** Counted on every render, so a status changed elsewhere shows up right away. */
+const getStatusCounts = (): { status: OrderStatus; count: number }[] => HOME_STATUSES.map((status) => ({
   status,
   count: sellerOrders.filter((o) => o.status === status).length,
 }));
@@ -81,7 +82,7 @@ interface ProductionOrderRow {
   status: OrderStatus;
 }
 
-const productionOrders: ProductionOrderRow[] = sellerOrders
+const getProductionOrders = (): ProductionOrderRow[] => sellerOrders
   .filter((o) => o.status === "accepted" || o.status === "in_production" || o.status === "ready")
   .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
   .map((o) => {
@@ -326,7 +327,7 @@ export default function MyStore() {
 
           {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
           <StatusBadgeGrid className="[--tile-min-h:240px]">
-            {SELLER_STATUS.map(({ status, count }, i) => {
+            {getStatusCounts().map(({ status, count }, i) => {
               const cfg = getStatusConfig(status);
               return (
                 <StatusBadge
@@ -436,7 +437,7 @@ export default function MyStore() {
               variant="list"
               gridTemplateColumns={PRODUCTION_TABLE_GRID}
               columns={PRODUCTION_TABLE_COLUMNS}
-              rows={productionOrders}
+              rows={getProductionOrders()}
               getRowKey={(o) => o.id}
               scrollable={false}
               hoverable

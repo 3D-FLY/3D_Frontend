@@ -1,12 +1,18 @@
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
+import ActionBar from "../../../features/dashboard/components/ActionBar.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
+import ActionSheet from "../../../features/dashboard/components/ActionSheet.js";
 import DetailHeader from "../../../features/dashboard/components/DetailHeader.js";
 import DetailRow from "../../../features/dashboard/components/DetailRow.js";
 import OrderProduct from "../../../features/dashboard/components/OrderProduct.js";
 import OrderIssueBanner from "../../../features/dashboard/components/OrderIssueBanner.js";
+import { getSupplierGroups, reassignOrder } from "../../../features/dashboard/assignSupplier.js";
+import { mockOrders } from "../../../data/mockOrders.js";
 import {
   ISSUE_TYPE_LABEL,
   formatDateTime,
@@ -37,8 +43,32 @@ export default function AdminOrderDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const order = getAdminOrderById(id);
+  const rawOrder = mockOrders.find((o) => o.id === `#${id}`);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; onUndo: () => void } | null>(null);
 
-  if (!order) return <NotFound />;
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 8000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  if (!order || !rawOrder) return <NotFound />;
+
+  // The next step exists only when the supplier gave the order back.
+  const canAssign = rawOrder.status === "issue" && Boolean(rawOrder.supplierIssue);
+
+  // The data changes in place; showing or closing the notice is what re-renders the page.
+  const assignTo = (supplierId: string, name: string) => {
+    const undo = reassignOrder(rawOrder, supplierId);
+    setNotice({
+      text: `Sent to ${name}`,
+      onUndo: () => {
+        undo();
+        setNotice(null);
+      },
+    });
+  };
 
   return (
     <DashboardLayout role="admin">
@@ -54,6 +84,12 @@ export default function AdminOrderDetail() {
                 className="max-lg:order-1"
                 title={ISSUE_TYPE_LABEL[order.issue.type] ?? "Issue"}
                 detail={order.issue.detail}
+                action={canAssign && (
+                  // Below md this is the fixed button of ActionBar
+                  <ActionButton variant="primary" className="mt-3 self-start max-md:hidden" onClick={() => setAssignOpen(true)}>
+                    Assign to New Supplier
+                  </ActionButton>
+                )}
               />
             )}
 
@@ -128,6 +164,16 @@ export default function AdminOrderDetail() {
           </div>
         </div>
       </DashboardPage>
+      <ActionBar
+        primary={canAssign ? { label: "Assign to New Supplier", onClick: () => setAssignOpen(true) } : undefined}
+        notice={notice ?? undefined}
+      />
+      <ActionSheet
+        open={assignOpen}
+        onClose={() => setAssignOpen(false)}
+        label="Assign to New Supplier"
+        groups={getSupplierGroups(rawOrder, assignTo)}
+      />
     </DashboardLayout>
   );
 }

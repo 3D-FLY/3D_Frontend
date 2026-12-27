@@ -4,24 +4,26 @@ import { AlertTriangle } from "lucide-react";
 import { motion } from "framer-motion";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 
-/** Asks why an order can't be fulfilled. Rendered in <body> so the fixed mobile bars don't cover it. */
+/** Asks why the supplier rejects a new order, or what is wrong with an accepted one. Rendered in <body> so the fixed mobile bars don't cover it. */
 export default function RejectModal({
   orderId,
+  rejecting,
   onClose,
   onSubmit,
 }: {
   orderId: string;
+  /** A new order is rejected; an accepted one gets an issue report. */
+  rejecting: boolean;
   onClose: () => void;
   onSubmit: (reason: string) => void;
 }) {
   const [reason, setReason] = useState("");
-  const [sent, setSent]     = useState(false);
+  const title = rejecting ? "Reject Order" : "Report an Issue";
 
   const handleSubmit = () => {
     if (!reason.trim()) return;
-    onSubmit(reason);
-    setSent(true);
-    setTimeout(onClose, 2000);
+    onSubmit(reason.trim());
+    onClose();
   };
 
   return createPortal(
@@ -41,7 +43,7 @@ export default function RejectModal({
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Report Issue / Reject Order"
+        aria-label={title}
         initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         exit={{ opacity: 0, y: 12, filter: "blur(6px)" }}
@@ -52,7 +54,7 @@ export default function RejectModal({
         <div className="flex items-center gap-3">
           <AlertTriangle size={18} className="text-red-400 shrink-0" />
           <h2 className="text-base font-bold uppercase tracking-widest text-white">
-            Report Issue / Reject Order
+            {title}
           </h2>
         </div>
 
@@ -64,10 +66,11 @@ export default function RejectModal({
 
         {/* Reason textarea */}
         <div className="flex flex-col gap-2">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-white/40">
-            Describe the issue
+          <label htmlFor="reject-reason" className="text-[11px] font-bold uppercase tracking-wider text-white/40">
+            {rejecting ? "Reason" : "Describe the issue"}
           </label>
           <textarea
+            id="reject-reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Explain why you cannot fulfill this order..."
@@ -78,19 +81,15 @@ export default function RejectModal({
 
         {/* Contact support note */}
         <p className="text-[11px] text-white/30">
-          After submitting, our support team will review this and contact you if needed.
+          The platform team will see this and can send the order to another supplier.
         </p>
 
-        {sent ? (
-          <p className="text-center text-sm font-semibold text-green-500">✓ Issue reported. The admin has been notified.</p>
-        ) : (
-          <div className="flex gap-3">
-            <ActionButton className="flex-1" onClick={onClose}>Cancel</ActionButton>
-            <ActionButton variant="dangerFilled" className="flex-1" onClick={handleSubmit} disabled={!reason.trim()}>
-              Submit Issue
-            </ActionButton>
-          </div>
-        )}
+        <div className="flex gap-3">
+          <ActionButton className="flex-1" onClick={onClose}>Cancel</ActionButton>
+          <ActionButton variant="dangerFilled" className="flex-1" onClick={handleSubmit} disabled={!reason.trim()}>
+            {rejecting ? "Reject Order" : "Submit Issue"}
+          </ActionButton>
+        </div>
       </motion.div>
     </motion.div>,
     document.body,

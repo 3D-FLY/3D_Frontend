@@ -9,19 +9,20 @@ import ActionBar from "./ActionBar.js";
 import ActionButton from "./ActionButton.js";
 import DetailHeader from "./DetailHeader.js";
 import DetailRow from "./DetailRow.js";
-import ActionSheet, { type ActionSheetGroup } from "./ActionSheet.js";
+import ActionSheet from "./ActionSheet.js";
+import { SUPPLIER_ASSIGNABLE, getSupplierGroups, reassignOrder } from "../assignSupplier.js";
 import OrderStatusPill from "./OrderStatusPill.js";
 import {
+  DISPUTE_ELIGIBLE,
   mockNotifications,
   NOTIFICATION_STATUS_DOT,
   NOTIFICATION_STATUS_LABEL,
-  setNotificationStatus,
+  NOTIFICATION_STATUS_TEXT,
   type Notification,
-  type NotificationReason,
 } from "../../../data/mockNotifications.js";
-import { assignOrderSupplier, mockOrders, updateOrderStatus, type Order } from "../../../data/mockOrders.js";
+import { mockOrders, openOrderDispute, updateOrderStatus, type Order } from "../../../data/mockOrders.js";
 import { getProductById } from "../../../data/mockProducts.js";
-import { getSupplierById, mockSuppliers } from "../../../data/mockSuppliers.js";
+import { getSupplierById } from "../../../data/mockSuppliers.js";
 import { SUPPLIER_NEXT_ACTION, getStatusConfig } from "../../../constants/orderStatusConfig.js";
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
@@ -35,32 +36,12 @@ function formatDate(dateStr: string): string {
   });
 }
 
-const DISPUTE_ELIGIBLE: NotificationReason[] = ["supplier_rejected", "shipping_issue"];
-const SUPPLIER_ASSIGNABLE: NotificationReason[] = ["supplier_rejected", "no_supplier"];
-
 /** The one main action, if there is still something to do. A supplier's action is the next step of the order itself. */
 function getPrimaryAction({ role, reason, status }: Notification, order: Order | undefined): string | undefined {
   if (!order || status === "resolved") return undefined;
   if (role === "admin") return SUPPLIER_ASSIGNABLE.includes(reason) ? "Assign to New Supplier" : undefined;
   if (role === "seller") return status === "open" && DISPUTE_ELIGIBLE.includes(reason) ? "Open Dispute" : undefined;
   return reason === "new_order" || reason === "deadline_soon" ? SUPPLIER_NEXT_ACTION[order.status]?.label : undefined;
-}
-
-/** Other active suppliers, those that can print this order first. */
-function getSupplierGroups(order: Order, onSelect: (supplierId: string, name: string) => void): ActionSheetGroup[] {
-  const tech = getProductById(order.productId)?.printSettings.tech;
-  const others = mockSuppliers.filter((s) => s.isActive && s.id !== order.supplierId);
-  const fits = (s: (typeof others)[number]) => s.technologies.some((x) => x === tech) && s.materials.includes(order.material);
-  const items = (list: typeof others) =>
-    list.map((s) => ({
-      label: s.name,
-      detail: `${s.city} · ${s.technologies.join(", ")} · ${s.materials.join(", ")}`,
-      onSelect: () => onSelect(s.id, s.name),
-    }));
-  return [
-    { title: `Can Print ${tech ?? ""} ${order.material}`, items: items(others.filter(fits)) },
-    { title: "Other Suppliers", items: items(others.filter((s) => !fits(s))) },
-  ];
 }
 
 interface NotificationDetailProps {
@@ -109,27 +90,17 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
   // The data changes in place; showing or closing the notice is what re-renders the page.
   const fireMockAction = () => setNotice({ text: "Action sent successfully." });
 
-  /** Undo puts back the order and the notification as they were before the action. */
-  const showUndo = (text: string, undoOrder?: () => void) => {
-    const before = notification.status;
-    return () =>
-      setNotice({
-        text,
-        onUndo: () => {
-          undoOrder?.();
-          setNotificationStatus(notification.id, before);
-          setNotice(null);
-        },
-      });
-  };
+  const showUndo = (text: string, undo: () => void) =>
+    setNotice({
+      text,
+      onUndo: () => {
+        undo();
+        setNotice(null);
+      },
+    });
 
   const assignTo = (supplierId: string, name: string) => {
-    if (!order) return;
-    const { supplierId: oldSupplier, status: oldStatus } = order;
-    const notify = showUndo(`Sent to ${name}`, () => assignOrderSupplier(order.id, oldSupplier, oldStatus));
-    assignOrderSupplier(order.id, supplierId);
-    setNotificationStatus(notification.id, "resolved");
-    notify();
+    if (order) showUndo(`Sent to ${name}`, reassignOrder(order, supplierId));
   };
 
   const runPrimaryAction = () => {
@@ -137,16 +108,13 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
     if (role === "admin") {
       setAssignOpen(true);
     } else if (role === "seller") {
-      const notify = showUndo("Dispute opened");
-      setNotificationStatus(notification.id, "in_progress");
-      notify();
+      showUndo("Dispute opened", openOrderDispute(order.id));
     } else {
       const next = SUPPLIER_NEXT_ACTION[order.status];
       if (!next) return;
       const oldStatus = order.status;
-      const notify = showUndo(`Order is now ${getStatusConfig(next.status).label}`, () => updateOrderStatus(order.id, oldStatus));
       updateOrderStatus(order.id, next.status);
-      notify();
+      showUndo(`Order is now ${getStatusConfig(next.status).label}`, () => updateOrderStatus(order.id, oldStatus));
     }
   };
 
@@ -175,7 +143,20 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
         className="w-full"
       >
         <DashboardPage
-          header={<DetailHeader title={notification.title} backTo={roleInboxPath(role)} backLabel="Back to Notifications" />}
+          header={
+            <DetailHeader
+              title={notification.title}
+              backTo={roleInboxPath(role)}
+              backLabel="Back to Notifications"
+              // On desktop the status stays in the details card.
+              badge={
+                <span className={`flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide md:hidden ${NOTIFICATION_STATUS_TEXT[notification.status]}`}>
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${NOTIFICATION_STATUS_DOT[notification.status]}`} />
+                  {NOTIFICATION_STATUS_LABEL[notification.status]}
+                </span>
+              }
+            />
+          }
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* ─── LEFT COLUMN ─────────────────────────────────────────── */}
@@ -185,7 +166,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                   <DetailRow label="Order #">
                     <span className="font-mono text-[13px] text-zinc-200">{notification.orderId}</span>
                   </DetailRow>
-                  <DetailRow label="Status">
+                  <DetailRow label="Status" className="max-md:hidden">
                     <span className={`h-2 w-2 shrink-0 rounded-full ${NOTIFICATION_STATUS_DOT[notification.status]}`} />
                     {NOTIFICATION_STATUS_LABEL[notification.status]}
                   </DetailRow>

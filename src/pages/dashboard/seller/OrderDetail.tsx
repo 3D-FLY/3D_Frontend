@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
@@ -11,9 +12,10 @@ import DetailRow from "../../../features/dashboard/components/DetailRow.js";
 import OrderProduct from "../../../features/dashboard/components/OrderProduct.js";
 import OrderIssueBanner from "../../../features/dashboard/components/OrderIssueBanner.js";
 import { getStatusConfig } from "../../../constants/orderStatusConfig.js";
-import { mockOrders } from "../../../data/mockOrders.js";
+import { mockOrders, openOrderDispute } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
+import DisputeModal from "./DisputeModal.js";
 import shopifyIcon     from "../../../assets/icons/shops/shopify-icon.svg?url";
 import ebayIcon        from "../../../assets/icons/shops/ebay-icon.svg?url";
 import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?url";
@@ -120,6 +122,7 @@ function buildOrderDetail(id: string | undefined) {
     weight: product.estimatedWeight,
     date: rawOrder.createdAt,
     status: rawOrder.status,
+    disputed: rawOrder.disputed ?? false,
     pricing: {
       unitPrice: rawOrder.sellerPrice,
       quantity: rawOrder.quantity,
@@ -141,6 +144,14 @@ export default function SellerOrderDetailPage() {
   const navigate = useNavigate();
 
   const order = buildOrderDetail(id);
+  const [disputeOpen, setDisputeOpen] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; onUndo: () => void } | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 8000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   if (!order) {
     return <NotFound onBack={() => navigate("/dashboard/seller/orders")} />;
@@ -152,6 +163,21 @@ export default function SellerOrderDetailPage() {
   const subtotal = unitPrice * quantity;
   const fee      = subtotal * (platformFeePercent / 100);
   const total    = subtotal - fee;
+
+  const canDispute = order.status === "issue" && !order.disputed;
+
+  // The data changes in place; showing or closing the notice is what re-renders the page.
+  const submitDispute = () => {
+    const undo = openOrderDispute(order.id);
+    setDisputeOpen(false);
+    setNotice({
+      text: "Dispute opened",
+      onUndo: () => {
+        undo();
+        setNotice(null);
+      },
+    });
+  };
 
   const formatDate = (dateStr: string) =>
     new Date(dateStr).toLocaleDateString("en-US", {
@@ -179,13 +205,13 @@ export default function SellerOrderDetailPage() {
                 <OrderIssueBanner
                   className="max-lg:order-1"
                   title="Issue"
-                  detail="There is an issue with this order."
-                  action={
-                    <ActionButton className="mt-3"
-                    >
-                      Open Ticket
+                  detail={order.disputed ? "You opened a dispute. Our team is looking into it." : "There is an issue with this order."}
+                  action={canDispute && (
+                    // Below md this is the fixed button of ActionBar
+                    <ActionButton className="mt-3 max-md:hidden" onClick={() => setDisputeOpen(true)}>
+                      Open Dispute
                     </ActionButton>
-                  }
+                  )}
                 />
               )}
 
@@ -347,6 +373,18 @@ export default function SellerOrderDetailPage() {
           </div>
         </DashboardPage>
       </motion.div>
+
+      <ActionBar
+        primary={canDispute ? { label: "Open Dispute", onClick: () => setDisputeOpen(true) } : undefined}
+        notice={notice ?? undefined}
+      />
+      {disputeOpen && (
+        <DisputeModal
+          order={{ id: order.id, productName: order.product.name, status: order.status, total: subtotal }}
+          onClose={() => setDisputeOpen(false)}
+          onSubmit={submitDispute}
+        />
+      )}
     </DashboardLayout>
   );
 }

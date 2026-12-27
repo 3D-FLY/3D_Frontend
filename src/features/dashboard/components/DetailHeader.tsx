@@ -32,7 +32,7 @@ export default function DetailHeader({ title, backTo, backLabel, status, badge, 
           <ArrowLeft size={18} />
         </button>
         <div className="min-w-0">
-          <DashboardPageTitle className="truncate">{title}</DashboardPageTitle>
+          <DashboardPageTitle className="break-words md:truncate">{title}</DashboardPageTitle>
           {(status || badge) && (
             <div className="flex items-center gap-2 md:hidden">
               {status && <OrderStatusPill status={status} />}

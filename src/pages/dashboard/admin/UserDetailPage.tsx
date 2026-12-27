@@ -83,7 +83,7 @@ export default function UserDetailPage() {
                 size="sm"
                 onClick={() => navigate(`${LIST_PATH}/${store.id}/edit`, { state: { from: `${LIST_PATH}/${store.id}` } })}
               >
-                <Pencil size={14} /> Edit
+                <Pencil size={14} /> <span className="max-md:sr-only">Edit</span>
               </ActionButton>
             }
           />

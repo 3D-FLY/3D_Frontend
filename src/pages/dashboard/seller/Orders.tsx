@@ -8,14 +8,14 @@ import DashboardCard from "../../../features/dashboard/components/DashboardCard.
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
-import Modal from "../../../features/dashboard/components/Modal.js";
 import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import type { OrderStatusKey as OrderStatus } from "../../../constants/orderStatusConfig.js";
-import { mockOrders as sharedOrders } from "../../../data/mockOrders.js";
+import { mockOrders as sharedOrders, openOrderDispute } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
 import { CURRENT_SELLER_ID } from "../../../data/currentUser.js";
+import DisputeModal from "./DisputeModal.js";
 import shopifyIcon from "../../../assets/icons/shops/shopify-icon.svg?url";
 import ebayIcon from "../../../assets/icons/shops/ebay-icon.svg?url";
 import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?url";
@@ -57,7 +57,8 @@ interface SellerOrder {
 
 // ─── Derived data ─────────────────────────────────────────────────────────────
 
-const mockOrders: SellerOrder[] = sharedOrders
+/** Built on every visit, so a status changed elsewhere shows up right away. */
+const getSellerOrders = (): SellerOrder[] => sharedOrders
   .filter((o) => o.sellerId === CURRENT_SELLER_ID)
   .map((o) => {
     const product = mockProducts.find((p) => p.id === o.productId);
@@ -219,76 +220,6 @@ function RowMenu({
   );
 }
 
-function DisputeModal({
-  order,
-  disputeText,
-  onChangeText,
-  onClose,
-  onSubmit,
-}: {
-  order: SellerOrder;
-  disputeText: string;
-  onChangeText: (text: string) => void;
-  onClose: () => void;
-  onSubmit: () => void;
-}) {
-  return (
-    <Modal onClose={onClose} size="sm">
-      <h2 className="text-lg font-extrabold uppercase italic tracking-wide text-white">
-        Open Dispute
-      </h2>
-
-      <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-wider text-white/40">Order</span>
-          <span className="text-sm text-white">{order.id}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-wider text-white/40">Product</span>
-          <span className="text-sm text-white">{order.product.name}</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-wider text-white/40">Status</span>
-          <OrderStatusPill status={order.status} />
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-wider text-white/40">Total</span>
-          <span className="text-sm text-white">${order.total.toFixed(2)}</span>
-        </div>
-      </div>
-
-      <div className="border-t border-white/10" />
-
-      <div className="flex flex-col gap-2">
-        <label className="text-[11px] uppercase tracking-wider text-white/40">
-          Describe the issue
-        </label>
-        <textarea
-          value={disputeText}
-          onChange={(e) => onChangeText(e.target.value)}
-          placeholder="Please describe the issue with this order in detail..."
-          rows={5}
-          className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-white/25 transition-colors focus:border-yellow-400/40"
-        />
-      </div>
-
-      <div className="flex items-center justify-end gap-3">
-        <ActionButton
-          onClick={onClose}
-        >
-          Cancel
-        </ActionButton>
-        <ActionButton
-          disabled={!disputeText.trim()}
-          onClick={onSubmit} variant="primary"
-        >
-          Submit Dispute
-        </ActionButton>
-      </div>
-    </Modal>
-  );
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SellerOrdersPage() {
@@ -297,7 +228,7 @@ export default function SellerOrdersPage() {
   const statusFilter = parseStatusFilter(searchParams.get("status"));
   const [search, setSearch]           = useState("");
   const [disputeOrder, setDisputeOrder] = useState<SellerOrder | null>(null);
-  const [disputeText, setDisputeText]   = useState("");
+  const [orders] = useState(getSellerOrders);
 
   const setStatusFilter = (s: StatusFilter) => {
     const next = new URLSearchParams(searchParams);
@@ -308,7 +239,7 @@ export default function SellerOrdersPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return mockOrders.filter((o) => {
+    return orders.filter((o) => {
       const matchSearch =
         !q ||
         o.id.toLowerCase().includes(q) ||
@@ -316,18 +247,18 @@ export default function SellerOrdersPage() {
       const matchStatus = statusFilter === "all" || o.status === statusFilter;
       return matchSearch && matchStatus && o.status !== "delivered";
     });
-  }, [search, statusFilter]);
+  }, [orders, search, statusFilter]);
 
   const pastOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return mockOrders.filter((o) => {
+    return orders.filter((o) => {
       const matchSearch =
         !q ||
         o.id.toLowerCase().includes(q) ||
         o.product.name.toLowerCase().includes(q);
       return matchSearch && o.status === "delivered";
     });
-  }, [search]);
+  }, [orders, search]);
 
   const openOrder = (id: string) => navigate(`/dashboard/seller/orders/${id.replace("#", "")}`);
 
@@ -351,7 +282,6 @@ export default function SellerOrdersPage() {
             onViewOrder={() => openOrder(id)}
             onOpenDispute={() => {
               setDisputeOrder(order);
-              setDisputeText("");
             }}
           />
         ) : null;
@@ -453,7 +383,6 @@ export default function SellerOrdersPage() {
                             }
                             onOpenDispute={() => {
                               setDisputeOrder(o);
-                              setDisputeText("");
                             }}
                           />
                         );
@@ -517,7 +446,6 @@ export default function SellerOrdersPage() {
                             }
                             onOpenDispute={() => {
                               setDisputeOrder(o);
-                              setDisputeText("");
                             }}
                           />
                         );
@@ -534,16 +462,11 @@ export default function SellerOrdersPage() {
 
       {disputeOrder && (
         <DisputeModal
-          order={disputeOrder}
-          disputeText={disputeText}
-          onChangeText={setDisputeText}
-          onClose={() => {
-            setDisputeOrder(null);
-            setDisputeText("");
-          }}
+          order={{ ...disputeOrder, productName: disputeOrder.product.name }}
+          onClose={() => setDisputeOrder(null)}
           onSubmit={() => {
+            openOrderDispute(disputeOrder.id);
             setDisputeOrder(null);
-            setDisputeText("");
           }}
         />
       )}
