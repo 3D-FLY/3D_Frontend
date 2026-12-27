@@ -150,7 +150,8 @@ export default function SellerProductDetailPage() {
               backTo="/dashboard/seller/products"
               backLabel="Back to Products"
               action={
-                <ActionButton size="sm" onClick={() => setEditOpen(true)}>
+                // Editing a product is desktop only
+                <ActionButton size="sm" className="max-md:hidden" onClick={() => setEditOpen(true)}>
                   <Pencil size={14} /> Edit
                 </ActionButton>
               }

@@ -12,6 +12,7 @@ import {
   getStatusConfig,
   type OrderStatusKey,
 } from "../../../constants/orderStatusConfig.js";
+import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsMobile.js";
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
@@ -213,7 +214,7 @@ export default function SupplierOrders() {
           {/* ── Table ───────────────────────────────────────────────────── */}
           <DashboardCard title="MY ORDERS" autoHeight bareOnMobile withBackground={false}>
             {filtered.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">No orders found.</p>
+              <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatusFilter("all"); }} />
             ) : (
               <>
                 {mobileCards(filtered, true)}

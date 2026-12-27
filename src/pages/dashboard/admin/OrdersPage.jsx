@@ -6,6 +6,7 @@ import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/c
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import StatusFilterChips, { parseStatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
+import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
 import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import OrdersListMobile from "./OrdersListMobile.js";
 import { getAdminOrders, adminOrderPath, formatDate } from "./adminOrders.js";
@@ -80,7 +81,7 @@ export default function OrdersPage() {
         {/* Table */}
         <DashboardCard title="All Orders" autoHeight bareOnMobile>
           {filtered.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-500">No orders found.</p>
+            <ListEmpty items="orders" search={search} filter={statusFilter === "all" ? undefined : "status"} onClear={() => { setSearch(""); setStatus("all"); }} />
           ) : (
             <>
               <OrdersListMobile orders={filtered} onSelect={openOrder} className="md:hidden" />

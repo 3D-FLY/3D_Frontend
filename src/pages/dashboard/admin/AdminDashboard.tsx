@@ -6,6 +6,7 @@ import DashboardCard from "../../../features/dashboard/components/DashboardCard.
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
+import AllClearLine from "../../../features/dashboard/components/AllClearLine.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
 import { isSameMonth, pctChange, previousMonth } from "../../../features/dashboard/monthStats.js";
@@ -85,6 +86,9 @@ export default function AdminDashboard() {
   const [openNotifications] = useState(getOpenNotifications);
   const [recentOrders] = useState(getRecentOrders);
   const navigate = useNavigate();
+  const allClear =
+    openNotifications.length === 0 &&
+    !mockOrders.some((o) => o.status === "pending" || o.status === "issue" || o.status === "ready");
 
   return (
     <DashboardLayout role="admin">
@@ -101,7 +105,7 @@ export default function AdminDashboard() {
               to: "/dashboard/admin/orders",
             },
             {
-              label: "Commissions",
+              label: "Commissions Collected",
               value: roundMoney(thisMonth.fees),
               trend: `${pctChange(thisMonth.fees, lastMonth.fees)} from last month`,
               trendUp: thisMonth.fees > lastMonth.fees,
@@ -130,6 +134,7 @@ export default function AdminDashboard() {
             />
           ))}
         </StatusBadgeGrid>
+        {allClear && <AllClearLine />}
         <DashboardCard title="Notifications" autoHeight className="md:hidden" viewAllTo="/dashboard/admin/notifications">
           <NotificationRowsMobile role="admin" notifications={openNotifications} />
         </DashboardCard>

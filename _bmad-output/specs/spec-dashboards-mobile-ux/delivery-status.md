@@ -5,11 +5,11 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means prese
 | Capability | State | Missing |
 |---|---|---|
 | CAP-1 | Built | Badge above 99, spoken badge text and current-page mark; avatar is 36px, needs 44px |
-| CAP-2 | Built | "All clear" line; label "Commissions Collected" |
+| CAP-2 | Built, finished in story 4 | A rejected order still counts as Issue for the supplier (open question) |
 | CAP-3 | Built, checked in story 1 | (nothing known) |
 | CAP-4 | Built, checked in story 2 | Reject on the notification page (story 11) |
 | CAP-5 | Built, checked in story 3 | Reject on the notification page; a way for Admin to resolve; Contact and Save Note only show a message |
-| CAP-6 | Built, checked in story 3 | Add Product and Edit buttons still show on a phone; Clear Filter link; scroll position after Back (the page returns to the top) |
+| CAP-6 | Built, finished in story 4 | Search text is not kept after Back |
 | CAP-7 | Built, checked in story 2 | (nothing known) |
 | CAP-8 | Built, checked in story 1 | (nothing known) |
 | CAP-9 | Mostly built | Revenues payment history is still a scrolling table |
@@ -26,6 +26,8 @@ Story 2 is done and committed.
 
 Story 3 is done and committed.
 
-**Next:** story 4 in `stories.yaml`. Stories 5 to 11, 13 and 14 follow in order.
+Story 4 is done and committed.
+
+**Next:** story 5 in `stories.yaml`. Stories 6 to 11, 13 and 14 follow in order.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.

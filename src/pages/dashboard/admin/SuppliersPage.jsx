@@ -6,12 +6,15 @@ import EntityCard from "../../../features/dashboard/components/EntityCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
+import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
+import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import AdminUsersHeader from "./AdminUsersHeader.js";
 import { getAdminSuppliers, removeAdminSupplier } from "./adminSuppliers.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function SuppliersPage() {
   const navigate = useNavigate();
+  const open = useOpenFromList();
   const [suppliers, setSuppliers] = useState(getAdminSuppliers);
   const [search, setSearch]       = useState("");
 
@@ -48,7 +51,7 @@ export default function SuppliersPage() {
 
         {/* Cards grid */}
         {filtered.length === 0 ? (
-          <p className="py-10 text-center text-sm text-zinc-500">No suppliers found.</p>
+          <ListEmpty items="suppliers" search={search} onClear={() => setSearch("")} />
         ) : (
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((supplier, i) => (
@@ -59,7 +62,7 @@ export default function SuppliersPage() {
                 name={supplier.name}
                 subtitle={supplier.city}
                 badges={<ActiveBadge active={supplier.active} color="#5ac422" />}
-                onClick={() => navigate(`/dashboard/admin/suppliers/${supplier.id}`)}
+                onClick={() => open(`/dashboard/admin/suppliers/${supplier.id}`)}
                 onEdit={() => navigate(`/dashboard/admin/suppliers/${supplier.id}/edit`)}
                 onDelete={() => handleDelete(supplier.id)}
                 onNavigate={() => handleViewOrders(supplier.id)}

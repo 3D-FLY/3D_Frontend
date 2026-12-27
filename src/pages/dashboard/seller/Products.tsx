@@ -6,6 +6,8 @@ import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
+import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
+import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import Modal from "../../../features/dashboard/components/Modal.js";
 import Input from "../../../components/ui/Input.js";
 import { getProducts, saveProducts, type Product, type ProductForm } from "./mockProducts.js";
@@ -193,7 +195,8 @@ function DropdownMenu({ onView, onEdit, onDelete }: DropdownMenuProps) {
     <div className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-white/10 bg-[rgba(5,10,7,0.97)] shadow-2xl">
       {([
         { label: "View",   handler: onView,   cls: "text-zinc-200 hover:bg-white/[0.05]"          },
-        { label: "Edit",   handler: onEdit,   cls: "text-zinc-200 hover:bg-white/[0.05]"          },
+        // The product form is desktop only
+        { label: "Edit",   handler: onEdit,   cls: "text-zinc-200 hover:bg-white/[0.05] max-md:hidden" },
         { label: "Delete", handler: onDelete, cls: "text-red-400  hover:bg-red-400/[0.05]"        },
       ] as const).map(({ label, handler, cls }) => (
         <button
@@ -310,6 +313,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
 export default function SellerProductsPage() {
   const navigate = useNavigate();
+  const open = useOpenFromList();
   const [products, setProducts] = useState<Product[]>(getProducts);
   const [search, setSearch]       = useState("");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -356,7 +360,7 @@ export default function SellerProductsPage() {
                 </span>
               </div>
               <ActionButton
-                onClick={() => navigate("/dashboard/seller/products/new")} variant="primary"
+                onClick={() => navigate("/dashboard/seller/products/new")} variant="primary" className="max-md:hidden"
               >
                 + Add Product
               </ActionButton>
@@ -387,7 +391,7 @@ export default function SellerProductsPage() {
             }
           >
             {filtered.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">No products found.</p>
+              <ListEmpty items="products" search={search} onClear={() => setSearch("")} />
             ) : (
               <motion.div variants={listVariants} initial="hidden" animate="show" className="flex flex-col gap-2 max-md:gap-3">
                 {filtered.map((product) => (
@@ -400,7 +404,7 @@ export default function SellerProductsPage() {
                       }
                       onView={() => {
                         setOpenMenuId(null);
-                        navigate(`/dashboard/seller/products/${product.id}`);
+                        open(`/dashboard/seller/products/${product.id}`);
                       }}
                       onEdit={() => {
                         setOpenMenuId(null);

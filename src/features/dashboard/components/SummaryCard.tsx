@@ -25,7 +25,8 @@ export default function SummaryCard({ figures, className = "" }: SummaryCardProp
       {figures.map((figure) => {
         const content = (
           <>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">{figure.label}</span>
+            {/* Takes the spare height, so the numbers line up when one label wraps */}
+            <span className="flex flex-1 items-center text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-400">{figure.label}</span>
             <span className="text-[28px] font-bold leading-[1.1] text-white">{figure.value}</span>
             {figure.trend && (
               <span className={`text-[12px] font-semibold ${figure.trendUp ? "text-green-500" : "text-zinc-400"}`}>

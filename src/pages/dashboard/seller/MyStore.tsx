@@ -14,6 +14,7 @@ import DashboardTable from "../../../features/dashboard/components/DashboardTabl
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import ScrollableContent from "../../../features/dashboard/components/ScrollableContent.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
+import AllClearLine from "../../../features/dashboard/components/AllClearLine.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
@@ -341,6 +342,9 @@ export default function MyStore() {
               );
             })}
           </StatusBadgeGrid>
+          {sellerNotifications.length === 0 && !sellerOrders.some((o) => o.status === "pending" || o.status === "issue") && (
+            <AllClearLine />
+          )}
 
           {/* ── 3 + 4. NOTIFICATIONS + TOP PLATFORM (2-col) ────────────────────── */}
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">

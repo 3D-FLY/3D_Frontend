@@ -1,14 +1,15 @@
 import { useLocation, useNavigate } from "react-router-dom";
 
-/** Opens a detail page from a list. The Back button of `DetailHeader` then returns to the list with its filter. */
+/** Opens a detail page from a list. The Back button of `DetailHeader` then returns to the same filter and scroll position. */
 export function useOpenFromList(): (path: string) => void {
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
-  return (path) => navigate(path, { state: { from: `${pathname}${search}` } });
+  const { pathname } = useLocation();
+  return (path) => navigate(path, { state: { fromList: pathname } });
 }
 
-/** The list address the page was opened from, or the plain list. */
-export function useListAddress(listPath: string): string {
-  const from: unknown = useLocation().state?.from;
-  return typeof from === "string" && from.split("?")[0] === listPath ? from : listPath;
+/** Back to a list: a real step back when the page was opened from it, otherwise the plain list. */
+export function useBackToList(listPath: string): () => void {
+  const navigate = useNavigate();
+  const fromList: unknown = useLocation().state?.fromList;
+  return () => (fromList === listPath ? navigate(-1) : navigate(listPath));
 }

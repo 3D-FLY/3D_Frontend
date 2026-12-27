@@ -11,6 +11,7 @@ import {
 } from "../../../data/mockNotifications.js";
 import { useOpenFromList } from "../useOpenFromList.js";
 import FilterSelect from "./FilterSelect.js";
+import ListEmpty from "./ListEmpty.js";
 import NotificationListItem from "./NotificationListItem.js";
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
@@ -148,9 +149,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
           {/* ── List ────────────────────────────────────────────────────── */}
           <DashboardCard title="ALL NOTIFICATIONS" autoHeight bareOnMobile={bareOnMobile}>
             {filtered.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">
-                No notifications found.
-              </p>
+              <ListEmpty items="notifications" search={search} filter={reasonFilter === "all" ? undefined : "type"} onClear={() => { setSearch(""); setReasonFilter("all"); }} />
             ) : (
               <div className="flex w-full flex-col">
                 {filtered.map((notification, i) => (

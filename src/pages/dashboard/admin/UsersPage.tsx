@@ -6,12 +6,15 @@ import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
+import ListEmpty from "../../../features/dashboard/components/ListEmpty.js";
+import { useOpenFromList } from "../../../features/dashboard/useOpenFromList.js";
 import AdminUsersHeader from "./AdminUsersHeader.js";
 import { getAdminStores, removeAdminStore } from "./adminStores.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function UsersPage() {
   const navigate = useNavigate();
+  const open = useOpenFromList();
   const [stores, setStores] = useState(getAdminStores);
   const [search, setSearch] = useState("");
 
@@ -47,7 +50,7 @@ export default function UsersPage() {
 
         {/* Cards grid */}
         {filtered.length === 0 ? (
-          <p className="py-10 text-center text-sm text-zinc-500">No stores found.</p>
+          <ListEmpty items="stores" search={search} onClear={() => setSearch("")} />
         ) : (
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((store, i) => (
@@ -65,7 +68,7 @@ export default function UsersPage() {
                     <ActiveBadge active={store.active} color="#5ac422" />
                   </>
                 }
-                onClick={() => navigate(`/dashboard/admin/users/${store.id}`)}
+                onClick={() => open(`/dashboard/admin/users/${store.id}`)}
                 onEdit={() => navigate(`/dashboard/admin/users/${store.id}/edit`)}
                 onDelete={() => handleDelete(store.id)}
                 onNavigate={() => navigate(`/dashboard/admin/users/${store.id}`)}

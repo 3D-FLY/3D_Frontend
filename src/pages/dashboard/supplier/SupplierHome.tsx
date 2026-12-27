@@ -6,6 +6,7 @@ import DashboardCard from "../../../features/dashboard/components/DashboardCard.
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
+import AllClearLine from "../../../features/dashboard/components/AllClearLine.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
@@ -112,6 +113,9 @@ export default function SupplierHome() {
   };
 
   const openNotifications = getNotificationsByRole("supplier").filter((n) => n.status !== "resolved");
+  const allClear =
+    openNotifications.length === 0 &&
+    !orders.some((o) => ["pending", "accepted", "ready", "issue"].includes(o.status));
   const supplierNotifications = getNotificationsByRole("supplier").slice(0, 5);
 
   const revenueChartData = getSupplierEarningsByMonth(6, orders);
@@ -161,6 +165,7 @@ export default function SupplierHome() {
           <StatusBadgeGrid className="md:hidden">
             {MOBILE_TILE_STATUSES.map((status, i) => statusTile(status, i))}
           </StatusBadgeGrid>
+          {allClear && <AllClearLine />}
           <DashboardCard title="New Orders" index={1} autoHeight className="md:hidden" viewAllTo="/dashboard/supplier/orders">
             <NewOrdersMobile
               orders={orders.filter((o) => o.status === "pending" || o.status === "accepted")}
