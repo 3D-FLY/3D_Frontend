@@ -5,6 +5,9 @@ import ActionButton from "../../../features/dashboard/components/ActionButton.js
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
 import Modal from "../../../features/dashboard/components/Modal.js";
+import ActionBar from "../../../features/dashboard/components/ActionBar.js";
+import { checkEmail, checkRequired, useDashboardForm } from "../../../features/dashboard/useDashboardForm.js";
+import { useNotice } from "../../../features/dashboard/useNotice.js";
 import Input from "../../../components/ui/Input.js";
 import shopifyIcon     from "../../../assets/icons/shops/shopify-icon.svg?url";
 import ebayIcon        from "../../../assets/icons/shops/ebay-icon.svg?url";
@@ -107,37 +110,86 @@ function ConnectionStatus({ status }: { status: ConnectedStore["status"] }) {
   );
 }
 
+// ─── Connect dialog ───────────────────────────────────────────────────────────
+
+function checkField(field: PlatformField, value: string): string | undefined {
+  if (field.key === "email") return checkEmail(value);
+  const missing = checkRequired(value, field.label);
+  if (missing || field.key !== "url") return missing;
+  return /^(https?:\/\/)?[^\s/]+\.[^\s/]{2,}(\/\S*)?$/.test(value.trim())
+    ? undefined
+    : `Enter the full address, like ${field.placeholder}`;
+}
+
+function ConnectDialog({
+  platform,
+  onClose,
+  onConnect,
+}: {
+  platform: string;
+  onClose: () => void;
+  onConnect: (store: ConnectedStore) => void;
+}) {
+  const fields = PLATFORM_FIELDS[platform] ?? [];
+  const label = PLATFORM_LABELS[platform] ?? platform;
+  const form = useDashboardForm<Record<string, string>>({
+    initial: {},
+    validate: (v) => Object.fromEntries(fields.map((f) => [f.key, checkField(f, v[f.key] ?? "")])),
+    onSave: (v) => {
+      const main = v[fields[0]?.key ?? ""]?.trim() ?? "";
+      onConnect({ platform, storeName: main || label, url: main, status: "connected" });
+    },
+  });
+
+  return (
+    <Modal onClose={onClose} size="md">
+      <div className="flex items-center gap-3">
+        <img src={PLATFORM_ICONS[platform]} alt="" className="h-8 w-8 object-contain" />
+        <h2 className="text-base font-bold uppercase tracking-widest text-white">Connect {label}</h2>
+      </div>
+
+      <div ref={form.rootRef} className="contents">
+        {fields.map((field) => (
+          <Input
+            key={field.key}
+            label={field.label}
+            value={form.values[field.key] ?? ""}
+            onChange={(e) => form.set(field.key)(e.target.value)}
+            placeholder={field.placeholder}
+            error={form.errors[field.key] ?? ""}
+            aria-invalid={Boolean(form.errors[field.key])}
+            wrapperClassName="w-full"
+          />
+        ))}
+      </div>
+
+      <p className="text-[12px] leading-relaxed text-white/40">{PLATFORM_INSTRUCTIONS[platform]}</p>
+
+      <div className="flex gap-3 pt-1">
+        <ActionButton onClick={onClose} className="flex-1">Cancel</ActionButton>
+        <ActionButton onClick={form.submit} disabled={form.saving} variant="primary" className="flex-1">
+          {form.saving ? "Connecting…" : "Connect"}
+        </ActionButton>
+      </div>
+    </Modal>
+  );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function IntegrationPage() {
   const [connected, setConnected]   = useState<ConnectedStore[]>(initialConnected);
   const [connecting, setConnecting] = useState<string | null>(null);
-  const [formValues, setFormValues] = useState<Record<string, string>>({});
+  const [notice, showNotice] = useNotice();
 
   const available = ALL_PLATFORMS.filter(
     (p) => !connected.some((c) => c.platform === p),
   );
 
-  const openModal = (platform: string) => {
-    setConnecting(platform);
-    setFormValues({});
-  };
-
-  const closeModal = () => {
+  const handleConnect = (store: ConnectedStore) => {
+    setConnected((prev) => [...prev, store]);
     setConnecting(null);
-    setFormValues({});
-  };
-
-  const handleConnect = () => {
-    if (!connecting) return;
-    const fields = PLATFORM_FIELDS[connecting];
-    if (!fields.every((f) => formValues[f.key]?.trim())) return;
-    const storeName = formValues[fields[0].key]?.trim() || PLATFORM_LABELS[connecting];
-    setConnected((prev) => [
-      ...prev,
-      { platform: connecting, storeName, url: formValues[fields[0].key] ?? "", status: "connected" },
-    ]);
-    closeModal();
+    showNotice(`${PLATFORM_LABELS[store.platform]} connected`);
   };
 
   const handleDisconnect = (store: ConnectedStore) => {
@@ -145,10 +197,6 @@ export default function IntegrationPage() {
       setConnected((prev) => prev.filter((c) => c !== store));
     }
   };
-
-  const canConnect = connecting
-    ? PLATFORM_FIELDS[connecting].every((f) => formValues[f.key]?.trim())
-    : false;
 
   return (
     <DashboardLayout role="seller">
@@ -235,7 +283,7 @@ export default function IntegrationPage() {
                     </span>
                   ) : (
                     <ActionButton
-                      onClick={() => openModal(platform)} size="sm"
+                      onClick={() => setConnecting(platform)} size="sm"
                     >
                       + Connect
                     </ActionButton>
@@ -249,54 +297,10 @@ export default function IntegrationPage() {
 
       </DashboardPage>
 
-      {/* ── ConnectModal ──────────────────────────────────────────────────── */}
       <AnimatePresence>
-      {connecting && (
-        <Modal onClose={closeModal} size="md">
-          <div className="flex items-center gap-3">
-            <img
-              src={PLATFORM_ICONS[connecting]}
-              alt={PLATFORM_LABELS[connecting]}
-              className="h-8 w-8 object-contain"
-            />
-            <h2 className="text-base font-bold uppercase tracking-widest text-white">
-              Connect {PLATFORM_LABELS[connecting]}
-            </h2>
-          </div>
-
-          {PLATFORM_FIELDS[connecting].map((field) => (
-            <Input
-              key={field.key}
-              label={field.label}
-              value={formValues[field.key] ?? ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setFormValues((prev) => ({ ...prev, [field.key]: e.target.value }))
-              }
-              placeholder={field.placeholder}
-              wrapperClassName="w-full"
-            />
-          ))}
-
-          <p className="text-[12px] leading-relaxed text-white/40">
-            {PLATFORM_INSTRUCTIONS[connecting]}
-          </p>
-
-          <div className="flex gap-3 pt-1">
-            <ActionButton
-              onClick={closeModal} className="flex-1"
-            >
-              Cancel
-            </ActionButton>
-            <ActionButton
-              onClick={handleConnect}
-              disabled={!canConnect} variant="primary" className="flex-1"
-            >
-              Connect
-            </ActionButton>
-          </div>
-        </Modal>
-      )}
+        {connecting && <ConnectDialog platform={connecting} onClose={() => setConnecting(null)} onConnect={handleConnect} />}
       </AnimatePresence>
+      <ActionBar notice={notice} />
     </DashboardLayout>
   );
 }

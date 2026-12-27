@@ -3,6 +3,8 @@ import { Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { SLIDE_TRANSITION } from "./motion.js";
 import { useOpenedInPlace } from "./inPlaceNavigation.js";
+import { takeNextPageNotice, useNotice } from "./useNotice.js";
+import ActionBar from "./components/ActionBar.js";
 import { usePageEntrance } from "./usePageEntrance.js";
 import DashboardNavbar from "./components/DashboardNavbar.js";
 import Sidebar, { roleLabels } from "./components/Sidebar.js";
@@ -52,6 +54,13 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
   // The Stores / Suppliers switch: the page stays still, only the list inside changes.
   const inPlace = useOpenedInPlace();
   const [collapsed, setCollapsed] = useState(false);
+  const [notice, showNotice] = useNotice();
+
+  // A message left by the page before, e.g. "Supplier saved"
+  useEffect(() => {
+    const text = takeNextPageNotice();
+    if (text) showNotice(text);
+  }, [pathname, showNotice]);
 
   const handleScroll = useCallback(() => {
     setCollapsed(window.scrollY > 0);
@@ -188,6 +197,8 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
           </div>
         </div>
       </main>
+
+      <ActionBar notice={notice} />
 
       {/* FOOTER — full width, z:1100 → floats above sidebar+navbar when scrolled to */}
       <div className={desktopOnly} style={{ position: "relative", zIndex: 1100 }}>

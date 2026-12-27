@@ -73,3 +73,11 @@ export default function SupplierExample() {
 - Suspense fallback differs: `null` (admin/seller) vs `<LoadingPage />` (supplier). Follow the role you're working in until this is decided.
 - `AdminDashboardShell` (layout in the route, `/dashboard/admin/supplier-map`) vs layout inside the page (everything else). Use layout-inside-page for new pages.
 - Admin has both `/supplier-map` and `/map`. The sidebar label "Store" points at `/stores`.
+
+## Forms
+- State: `useDashboardForm({ initial, validate, onSave })` (`src/features/dashboard/useDashboardForm.ts`). `validate` returns a message per field; use `checkRequired`, `checkEmail`, `checkPhone` from the same file.
+- Fields: `FormField` with `error={form.errors.x}`. For another control, set `aria-invalid` (the first one gets focus on a failed save) and put `FieldError` under it.
+- On the page, once, after `DashboardPage`: `<FormActions form={form} />`. It gives the phone Save (only after a change; `alwaysShowSave` for add / edit pages), the "Changes saved" message and the question before leaving. Put `<SaveButton form={form} />` in the page for desktop.
+- A result message after leaving the page: `showNoticeOnNextPage(text)`. On the same page: `useNotice()` with `ActionBar` or the `notice` prop of `FormActions`.
+- Demo values that a page saves live in `src/data/mockSettings.ts` (`createRecord`).
+- The router in `src/App.jsx` is a data router, because the leaving question uses `useBlocker`. Only one blocker can be active, so only one `FormActions` per page.

@@ -5,17 +5,21 @@ import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionButton, { actionButtonClass } from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
-import Modal from "../../../features/dashboard/components/Modal.js";
-import Input from "../../../components/ui/Input.js";
-
-const INPUT =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
-const LABEL =
-  "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
+import ChangePasswordDialog from "../../../features/dashboard/components/ChangePasswordDialog.js";
+import FormActions, { SaveButton } from "../../../features/dashboard/components/FormActions.js";
+import FormField from "../../../features/dashboard/components/FormField.js";
+import {
+  checkEmail,
+  checkPhone,
+  checkRequired,
+  useDashboardForm,
+  type DashboardForm,
+} from "../../../features/dashboard/useDashboardForm.js";
+import { useNotice } from "../../../features/dashboard/useNotice.js";
+import { supplierSettings } from "../../../data/mockSettings.js";
 
 const MOCK_SUPPLIER = {
   name:  "David Print",
-  email: "david@printlab.io",
   plan:  "Supplier",
 };
 
@@ -28,50 +32,10 @@ function initialsOf(name: string): string {
     .toUpperCase();
 }
 
-function ChangePasswordModal({ onClose }: { onClose: () => void }) {
-  const [pwForm, setPwForm] = useState({ newPw: "", confirm: "" });
+type SettingsForm = DashboardForm<ReturnType<typeof supplierSettings.get>>;
 
-  return (
-    <Modal onClose={onClose} size="sm">
-      <h2 className="text-base font-bold uppercase tracking-widest text-white">
-        Change Password
-      </h2>
-
-      <Input
-        label="New Password"
-        password
-        placeholder="Enter new password"
-        value={pwForm.newPw}
-        onChange={(e) => setPwForm((f) => ({ ...f, newPw: e.target.value }))}
-        wrapperClassName="w-full"
-      />
-      <Input
-        label="Confirm Password"
-        password
-        placeholder="Confirm new password"
-        value={pwForm.confirm}
-        onChange={(e) => setPwForm((f) => ({ ...f, confirm: e.target.value }))}
-        wrapperClassName="w-full"
-      />
-
-      <div className="flex gap-3 pt-1">
-        <ActionButton
-          onClick={onClose} className="flex-1"
-        >
-          Cancel
-        </ActionButton>
-        <ActionButton
-          onClick={onClose} variant="primary" className="flex-1"
-        >
-          Save
-        </ActionButton>
-      </div>
-    </Modal>
-  );
-}
-
-function ProfileHeader() {
-  const [photo, setPhoto]       = useState<string | null>(null);
+function ProfileHeader({ form }: { form: SettingsForm }) {
+  const { photo } = form.values;
   const [hovering, setHovering] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -79,7 +43,7 @@ function ProfileHeader() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setPhoto(ev.target?.result as string);
+    reader.onload = (ev) => form.set("photo")(ev.target?.result as string);
     reader.readAsDataURL(file);
   };
 
@@ -120,7 +84,7 @@ function ProfileHeader() {
 
       <div className="flex min-w-0 flex-col gap-4 max-md:gap-2">
         <span className="break-words text-[36px] max-md:text-2xl font-bold leading-none text-white">{MOCK_SUPPLIER.name}</span>
-        <span className="text-lg max-md:truncate max-md:text-sm text-zinc-400">{MOCK_SUPPLIER.email}</span>
+        <span className="text-lg max-md:truncate max-md:text-sm text-zinc-400">{form.saved.email}</span>
         <span className="w-fit rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-4 py-1.5 text-[13px] font-bold text-[#5ac422]">
           {MOCK_SUPPLIER.plan}
         </span>
@@ -129,49 +93,19 @@ function ProfileHeader() {
   );
 }
 
-function ProfileSection() {
-  const [form, setForm] = useState({
-    companyName: "PrintLab Berlin",
-    street:      "Alexanderplatz 1",
-    postalCode:  "10178",
-    country:     "Germany",
-    email:       "david@printlab.io",
-    phone:       "+49-30-0000000",
-  });
+function ProfileSection({ form, onPasswordSaved }: { form: SettingsForm; onPasswordSaved: () => void }) {
   const [pwVisible, setPwVisible]   = useState(false);
   const [changingPw, setChangingPw] = useState(false);
-  const set =
-    (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="md:col-span-2">
-          <label className={LABEL}>Company Name</label>
-          <input className={INPUT} value={form.companyName} onChange={set("companyName")} placeholder="Company Name" />
-        </div>
-        <div className="md:col-span-2">
-          <label className={LABEL}>Street</label>
-          <input className={INPUT} value={form.street} onChange={set("street")} placeholder="Street and number" />
-        </div>
-        <div>
-          <label className={LABEL}>Postal Code</label>
-          <input className={INPUT} value={form.postalCode} onChange={set("postalCode")} placeholder="Postal code" />
-        </div>
-        <div>
-          <label className={LABEL}>Country</label>
-          <input className={INPUT} value={form.country} onChange={set("country")} placeholder="Country" />
-        </div>
-        <div>
-          <label className={LABEL}>Email</label>
-          <input type="email" className={INPUT} value={form.email} onChange={set("email")} placeholder="Email" />
-        </div>
-        <div>
-          <label className={LABEL}>Phone</label>
-          <input className={INPUT} value={form.phone} onChange={set("phone")} placeholder="Phone" />
-        </div>
+        <FormField className="md:col-span-2" label="Company Name" autoComplete="organization" value={form.values.companyName} onChange={form.set("companyName")} error={form.errors.companyName} placeholder="Company Name" />
+        <FormField className="md:col-span-2" label="Street" autoComplete="street-address" value={form.values.street} onChange={form.set("street")} error={form.errors.street} placeholder="Street and number" />
+        <FormField label="Postal Code" autoComplete="postal-code" value={form.values.postalCode} onChange={form.set("postalCode")} error={form.errors.postalCode} placeholder="Postal code" />
+        <FormField label="Country" autoComplete="country-name" value={form.values.country} onChange={form.set("country")} error={form.errors.country} placeholder="Country" />
+        <FormField label="Email" type="email" autoComplete="email" value={form.values.email} onChange={form.set("email")} error={form.errors.email} placeholder="Email" />
+        <FormField label="Phone" type="tel" autoComplete="tel" value={form.values.phone} onChange={form.set("phone")} error={form.errors.phone} placeholder="Phone" />
       </div>
 
       <div className="h-px w-full bg-white/10" />
@@ -185,7 +119,8 @@ function ProfileSection() {
           <button
             type="button"
             onClick={() => setPwVisible((v) => !v)}
-            className="text-zinc-500 transition-colors hover:text-zinc-300"
+            aria-label={pwVisible ? "Hide password" : "Show password"}
+            className="text-zinc-500 transition-colors hover:text-zinc-300 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
           >
             {pwVisible ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -193,18 +128,18 @@ function ProfileSection() {
         <button
           type="button"
           onClick={() => setChangingPw(true)}
-          className="w-fit text-[15px] font-semibold text-[#5ac422] hover:underline"
+          className="w-fit text-[15px] font-semibold text-[#5ac422] hover:underline max-md:min-h-11"
         >
           Change Password
         </button>
       </div>
 
-      <div className="flex justify-end">
-        <ActionButton variant="primary">Save</ActionButton>
+      <div className="flex justify-end max-md:hidden">
+        <SaveButton form={form} />
       </div>
 
       <AnimatePresence>
-        {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+        {changingPw && <ChangePasswordDialog onClose={() => setChangingPw(false)} onSaved={onPasswordSaved} />}
       </AnimatePresence>
     </div>
   );
@@ -254,13 +189,24 @@ function EndPartnershipSection() {
 }
 
 export default function SupplierSettings() {
+  const [notice, showNotice] = useNotice();
+  const form = useDashboardForm({
+    initial: supplierSettings.get(),
+    validate: (v) => ({
+      companyName: checkRequired(v.companyName, "Company name"),
+      email: checkEmail(v.email),
+      phone: checkPhone(v.phone),
+    }),
+    onSave: supplierSettings.save,
+  });
+
   return (
     <DashboardLayout role="supplier">
       <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
-        <ProfileHeader />
+        <ProfileHeader form={form} />
 
         <DashboardCard title="PROFILE" autoHeight withBackground={false}>
-          <ProfileSection />
+          <ProfileSection form={form} onPasswordSaved={() => showNotice("Password changed")} />
         </DashboardCard>
 
         <DashboardCard title="LEGAL" autoHeight withBackground={false}>
@@ -271,6 +217,7 @@ export default function SupplierSettings() {
           <EndPartnershipSection />
         </DashboardCard>
       </DashboardPage>
+      <FormActions form={form} notice={notice} />
     </DashboardLayout>
   );
 }

@@ -10,6 +10,7 @@ import {
   getAdminSupplierById,
   updateAdminSupplier,
 } from "./adminSuppliers.js";
+import { showNoticeOnNextPage } from "../../../features/dashboard/useNotice.js";
 
 const LIST_PATH = "/dashboard/admin/suppliers";
 
@@ -43,6 +44,7 @@ export default function AdminSupplierForm() {
     const input = { name: v.name, city: v.city, email: v.email, phone: v.phone, active: v.active };
     if (existing) updateAdminSupplier(existing.id, input);
     else addAdminSupplier(input);
+    showNoticeOnNextPage("Supplier saved");
     navigate(backTo, { replace: true });
   };
 

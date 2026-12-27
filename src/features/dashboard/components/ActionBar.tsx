@@ -7,7 +7,7 @@ import { MOBILE_BOTTOM_NAV_H } from "./MobileBottomNav.js";
 
 interface ActionBarProps {
   /** The next step. Shown only below md, where it stays above the bottom nav. */
-  primary?: { label: string; onClick: () => void } | undefined;
+  primary?: { label: string; onClick: () => void; disabled?: boolean } | undefined;
   /** Short result message, at every width. */
   notice?: { text: string; onUndo?: () => void } | undefined;
 }
@@ -40,11 +40,20 @@ export default function ActionBar({ primary, notice }: ActionBarProps) {
             )}
             </AnimatePresence>
           </div>
+          <AnimatePresence initial={false}>
           {primary && (
-            <ActionButton variant="primary" className="pointer-events-auto min-h-12 w-full md:hidden" onClick={primary.onClick}>
-              {primary.label}
-            </ActionButton>
+            <motion.div {...presets.notice} className="w-full md:hidden">
+              <ActionButton
+                variant="primary"
+                className="pointer-events-auto min-h-12 w-full disabled:opacity-100 disabled:brightness-75"
+                disabled={primary.disabled}
+                onClick={primary.onClick}
+              >
+                {primary.label}
+              </ActionButton>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>,
         document.body,
       )}

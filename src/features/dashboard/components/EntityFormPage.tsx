@@ -1,10 +1,11 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../DashboardLayout.js";
 import DashboardPage from "./DashboardPage.js";
 import ActionButton from "./ActionButton.js";
 import DetailHeader from "./DetailHeader.js";
+import FormActions, { SaveButton } from "./FormActions.js";
 import FormField from "./FormField.js";
+import { checkEmail, checkPhone, checkRequired, useDashboardForm } from "../useDashboardForm.js";
 
 export interface EntityFormValues {
   name: string;
@@ -53,23 +54,22 @@ export default function EntityFormPage({
   onSubmit,
 }: EntityFormPageProps) {
   const navigate = useNavigate();
-  const [form, setForm] = useState<EntityFormValues>(initial);
-  const [submitted, setSubmitted] = useState(false);
-
-  const set = (key: "name" | "city" | "email" | "phone" | "plan") => (value: string) =>
-    setForm((f) => ({ ...f, [key]: value }));
-
-  const handleSave = () => {
-    setSubmitted(true);
-    if (!form.name.trim()) return;
-    onSubmit(form);
-  };
+  const form = useDashboardForm<EntityFormValues>({
+    initial,
+    validate: (v) => ({
+      name: checkRequired(v.name, "Name"),
+      email: checkEmail(v.email, false),
+      phone: checkPhone(v.phone),
+    }),
+    onSave: onSubmit,
+  });
+  const { active } = form.values;
 
   const fields = [
-    { label: "Name", key: "name", placeholder: namePlaceholder },
-    { label: "City", key: "city", placeholder: cityPlaceholder },
-    { label: "Email", key: "email", placeholder: "contact@example.com" },
-    { label: "Phone", key: "phone", placeholder: "+1-555-000-0000" },
+    { label: "Name", key: "name", type: "text", placeholder: namePlaceholder },
+    { label: "City", key: "city", type: "text", placeholder: cityPlaceholder },
+    { label: "Email", key: "email", type: "email", placeholder: "contact@example.com" },
+    { label: "Phone", key: "phone", type: "tel", placeholder: "+1-555-000-0000" },
   ] as const;
 
   return (
@@ -79,15 +79,16 @@ export default function EntityFormPage({
       >
         <div className="flex max-w-2xl flex-col gap-5">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {fields.map(({ label, key, placeholder }) => (
+            {fields.map(({ label, key, type, placeholder }) => (
               <div key={key} data-enter>
                 <FormField
                   label={label}
-                  value={form[key]}
-                  onChange={set(key)}
+                  type={type}
+                  value={form.values[key]}
+                  onChange={form.set(key)}
                   placeholder={placeholder}
                   accentColor={accentColor}
-                  error={key === "name" && submitted && !form.name.trim() ? "Name is required" : undefined}
+                  error={form.errors[key]}
                 />
               </div>
             ))}
@@ -96,8 +97,8 @@ export default function EntityFormPage({
                 <FormField
                   as="select"
                   label="Plan"
-                  value={form.plan}
-                  onChange={set("plan")}
+                  value={form.values.plan}
+                  onChange={form.set("plan")}
                   accentColor={accentColor}
                   options={[
                     { value: "basic", label: "Basic" },
@@ -117,42 +118,42 @@ export default function EntityFormPage({
               </span>
               <button
                 type="button"
-                onClick={() => setForm((f) => ({ ...f, active: !f.active }))}
-                aria-label="Toggle active status"
-                className={`relative h-6 w-12 rounded-full transition-colors ${form.active ? "" : "bg-zinc-700"}`}
-                style={form.active ? { backgroundColor: accentColor } : undefined}
+                onClick={() => form.set("active")(!active)}
+                role="switch"
+                aria-checked={active}
+                aria-label="Active"
+                className={`relative h-6 w-12 rounded-full max-md:after:absolute max-md:after:-inset-2.5 transition-colors ${active ? "" : "bg-zinc-700"}`}
+                style={active ? { backgroundColor: accentColor } : undefined}
               >
                 <span
                   className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                    form.active ? "translate-x-6" : "translate-x-0"
+                    active ? "translate-x-6" : "translate-x-0"
                   }`}
                 />
               </button>
               <span
-                className={`w-14 text-sm font-semibold ${form.active ? "" : "text-zinc-500"}`}
-                style={form.active ? { color: accentColor } : undefined}
+                className={`w-14 text-sm font-semibold ${active ? "" : "text-zinc-500"}`}
+                style={active ? { color: accentColor } : undefined}
               >
-                {form.active ? "Active" : "Inactive"}
+                {active ? "Active" : "Inactive"}
               </span>
             </div>
           </div>
 
           <div data-enter>
-            <div className="flex gap-3 pt-2">
+            {/* On phones: Back in the header, and Save above the bottom bar */}
+            <div className="flex gap-3 pt-2 max-md:hidden">
               <ActionButton
                 onClick={() => navigate(backTo)} className="flex-1"
               >
                 Cancel
               </ActionButton>
-              <ActionButton
-                onClick={handleSave} variant="primary" className="flex-1"
-              >
-                Save
-              </ActionButton>
+              <SaveButton form={form} className="flex-1" />
             </div>
           </div>
         </div>
       </DashboardPage>
+      <FormActions form={form} alwaysShowSave />
     </DashboardLayout>
   );
 }

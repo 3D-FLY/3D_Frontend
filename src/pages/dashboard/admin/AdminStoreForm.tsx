@@ -11,6 +11,7 @@ import {
   updateAdminStore,
   type StorePlan,
 } from "./adminStores.js";
+import { showNoticeOnNextPage } from "../../../features/dashboard/useNotice.js";
 
 const LIST_PATH = "/dashboard/admin/users";
 
@@ -51,6 +52,7 @@ export default function AdminStoreForm() {
     };
     if (existing) updateAdminStore(existing.id, input);
     else addAdminStore(input);
+    showNoticeOnNextPage("Store saved");
     navigate(backTo, { replace: true });
   };
 

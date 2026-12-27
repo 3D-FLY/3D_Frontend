@@ -5,6 +5,10 @@ import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
+import FormActions, { SaveButton } from "../../../features/dashboard/components/FormActions.js";
+import { FieldError } from "../../../features/dashboard/components/FormField.js";
+import { useDashboardForm, type FormErrors } from "../../../features/dashboard/useDashboardForm.js";
+import { createRecord } from "../../../data/mockSettings.js";
 import { mockCapabilities } from "./mockSupplier.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
@@ -38,11 +42,69 @@ interface PrinterEntry {
   count: number;
 }
 
+interface Capabilities {
+  isActive: boolean;
+  workingFrom: string;
+  workingTo: string;
+  activeDays: string[];
+  technologies: string[];
+  printers: PrinterEntry[];
+  /** Per technology. */
+  materialsByTech: Record<string, string[]>;
+  /** Per technology, then per material. */
+  colorsByTechMaterial: Record<string, Record<string, string[]>>;
+}
+
+const capabilities = createRecord<Capabilities>({
+  isActive: mockCapabilities.isActive,
+  workingFrom: mockCapabilities.workingHours.from,
+  workingTo: mockCapabilities.workingHours.to,
+  activeDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+  technologies: mockCapabilities.technologies,
+  printers: [{ id: "p1", brand: "", customBrand: "", model: "", count: 1 }],
+  materialsByTech: {
+    FDM: mockCapabilities.materials.filter((m) => (TECH_MATERIALS.FDM ?? []).includes(m)),
+    SLS: [],
+    SLA: [],
+  },
+  colorsByTechMaterial: {
+    FDM: { PLA: mockCapabilities.colors, ABS: [], PETG: [], TPU: [], ASA: [] },
+    SLS: { Nylon: [], TPU: [], ASA: [] },
+    SLA: { "Standard Resin": [], "ABS-like Resin": [], "Flexible Resin": [] },
+  },
+});
+
+/** A printer row nobody has filled in yet. It is not a mistake. */
+function isBlankPrinter(p: PrinterEntry): boolean {
+  return !p.brand && !p.model.trim() && p.count === 1;
+}
+
+function validateCapabilities(v: Capabilities): FormErrors {
+  const errors: FormErrors = {
+    workingFrom: v.workingFrom ? undefined : "Choose a time",
+    workingTo: v.workingTo ? undefined : "Choose a time",
+  };
+  for (const p of v.printers) {
+    if (isBlankPrinter(p)) continue;
+    if (!p.brand) errors[`${p.id}-brand`] = "Choose a brand";
+    if (p.brand === "Other" && !p.customBrand.trim()) errors[`${p.id}-custom`] = "Enter the brand name";
+    if (!p.model.trim()) errors[`${p.id}-model`] = "Enter the printer model";
+  }
+  return errors;
+}
+
+/** Adds or removes an item and keeps the order of `all`, so undoing a tap by hand leaves no change to save. */
+function toggleIn(all: string[], selected: string[], item: string): string[] {
+  return all.filter((x) => (x === item ? !selected.includes(x) : selected.includes(x)));
+}
+
 function PrinterBrandSelect({
   value,
+  error,
   onChange,
 }: {
   value: string;
+  error?: string | undefined;
   onChange: (brand: string) => void;
 }) {
   const presets = useMotionPresets();
@@ -85,7 +147,7 @@ function PrinterBrandSelect({
     <div className="relative w-fit">
       <span
         aria-hidden
-        className="invisible block whitespace-nowrap rounded-md border border-transparent px-3 py-2 pr-12 text-sm uppercase"
+        className="invisible block whitespace-nowrap rounded-md border border-transparent px-3 py-2 pr-12 text-sm uppercase max-md:min-h-11 max-md:text-base"
       >
         Select printer brand
       </span>
@@ -94,9 +156,11 @@ function PrinterBrandSelect({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={value ? undefined : "Printer brand"}
+        aria-invalid={Boolean(error)}
         onClick={() => setOpen((o) => !o)}
-        className={`absolute inset-0 flex h-full w-full items-center rounded-md border bg-dark px-3 py-2 pr-10 text-left text-sm outline-none transition-colors ${
-          open ? "border-green-500" : "border-white/10 hover:border-white/20"
+        className={`absolute inset-0 flex h-full w-full items-center rounded-md border bg-dark px-3 py-2 pr-10 text-left text-sm max-md:text-base outline-none transition-colors ${
+          open ? "border-green-500" : error ? "border-red-400/60" : "border-white/10 hover:border-white/20"
         } ${value ? "text-white" : "text-white/25 uppercase"}`}
       >
         {value || "Select printer brand"}
@@ -141,7 +205,7 @@ function PrinterBrandSelect({
                       onChange(b);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center px-3.5 py-2 text-left text-sm transition-colors hover:bg-white/[0.06] ${
+                    className={`flex w-full items-center px-3.5 py-2 max-md:min-h-11 text-left text-sm transition-colors hover:bg-white/[0.06] ${
                       selected ? "text-green-500" : "text-white/80 hover:text-white"
                     }`}
                   >
@@ -163,14 +227,15 @@ function ColorSwatch({ color, onRemove }: { color: string; onRemove: () => void 
   return (
     <div className="group relative">
       <span
-        className="inline-block h-7 w-7 rounded-full border border-white/20"
+        className="inline-block h-7 w-7 max-md:h-9 max-md:w-9 rounded-full border border-white/20"
         style={{ backgroundColor: color }}
         title={color}
       />
       <button
         type="button"
         onClick={onRemove}
-        className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-dark text-[9px] text-white group-hover:flex"
+        aria-label={`Remove color ${color}`}
+        className="absolute -right-1 -top-1 hidden h-4 w-4 max-md:-right-2 max-md:-top-2 max-md:flex max-md:h-5 max-md:w-5 max-md:text-[11px] max-md:after:absolute max-md:after:-inset-3 items-center justify-center rounded-full border border-white/20 bg-dark text-[9px] text-white group-hover:flex"
       >
         ×
       </button>
@@ -180,90 +245,66 @@ function ColorSwatch({ color, onRemove }: { color: string; onRemove: () => void 
 
 export default function SupplierCapabilities() {
   const presets = useMotionPresets();
-  const [isActive, setIsActive] = useState(mockCapabilities.isActive);
-  const [workingFrom, setWorkingFrom] = useState(mockCapabilities.workingHours.from);
-  const [workingTo, setWorkingTo] = useState(mockCapabilities.workingHours.to);
-  const [activeDays, setActiveDays] = useState<string[]>(["Mon", "Tue", "Wed", "Thu", "Fri"]);
-  const [technologies, setTechnologies] = useState<string[]>(mockCapabilities.technologies);
-  const [printers, setPrinters] = useState<PrinterEntry[]>([
-    { id: "p1", brand: "", customBrand: "", model: "", count: 1 },
-  ]);
-  const [saved, setSaved] = useState(false);
-
-  // State: materials per technology
-  const [materialsByTech, setMaterialsByTech] = useState<Record<string, string[]>>({
-    FDM: mockCapabilities.materials.filter((m) => (TECH_MATERIALS.FDM ?? []).includes(m)),
-    SLS: [],
-    SLA: [],
+  const form = useDashboardForm({
+    initial: capabilities.get(),
+    validate: validateCapabilities,
+    onSave: capabilities.save,
   });
+  const { isActive, workingFrom, workingTo, activeDays, technologies, printers, materialsByTech, colorsByTechMaterial } =
+    form.values;
+  const { errors } = form;
 
-  // State: colors per material per technology
-  const [colorsByTechMaterial, setColorsByTechMaterial] = useState<Record<string, Record<string, string[]>>>({
-    FDM: { PLA: mockCapabilities.colors, ABS: [], PETG: [], TPU: [], ASA: [] },
-    SLS: { Nylon: [], TPU: [], ASA: [] },
-    SLA: { "Standard Resin": [], "ABS-like Resin": [], "Flexible Resin": [] },
-  });
-
-  // State: which tech tab is active in the card
+  // Which tech tab is open in the card
   const [activeTechTab, setActiveTechTab] = useState<string>("FDM");
 
-  // State: color picker per material
+  // Color picker per material
   const [pendingColors, setPendingColors] = useState<Record<string, string>>({});
   const [showColorPicker, setShowColorPicker] = useState<Record<string, boolean>>({});
 
-  const toggleTech = (opt: string) =>
-    setTechnologies((prev) => (prev.includes(opt) ? prev.filter((t) => t !== opt) : [...prev, opt]));
-  const toggleDay = (day: string) =>
-    setActiveDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
+  const update = (change: (prev: Capabilities) => Partial<Capabilities>) =>
+    form.setValues((prev) => ({ ...prev, ...change(prev) }));
 
-  const toggleMaterialForTech = (tech: string, mat: string) => {
-    setMaterialsByTech((prev) => {
-      const current = prev[tech] ?? [];
+  const toggleTech = (opt: string) =>
+    update((v) => ({ technologies: toggleIn(Object.keys(TECH_MATERIALS), v.technologies, opt) }));
+  const toggleDay = (day: string) => update((v) => ({ activeDays: toggleIn(DAYS, v.activeDays, day) }));
+
+  const toggleMaterialForTech = (tech: string, mat: string) =>
+    update((v) => ({
+      materialsByTech: {
+        ...v.materialsByTech,
+        [tech]: toggleIn(TECH_MATERIALS[tech] ?? [], v.materialsByTech[tech] ?? [], mat),
+      },
+    }));
+
+  const updateColors = (tech: string, mat: string, change: (colors: string[]) => string[]) =>
+    update((v) => {
+      const techColors = v.colorsByTechMaterial[tech] ?? {};
       return {
-        ...prev,
-        [tech]: current.includes(mat) ? current.filter((m) => m !== mat) : [...current, mat],
+        colorsByTechMaterial: {
+          ...v.colorsByTechMaterial,
+          [tech]: { ...techColors, [mat]: change(techColors[mat] ?? []) },
+        },
       };
     });
-  };
 
   const addColorToMaterial = (tech: string, mat: string) => {
     const color = pendingColors[`${tech}-${mat}`] ?? "#5ac422";
-    setColorsByTechMaterial((prev) => {
-      const techColors = prev[tech] ?? {};
-      const matColors = techColors[mat] ?? [];
-      if (matColors.includes(color)) return prev;
-      return { ...prev, [tech]: { ...techColors, [mat]: [...matColors, color] } };
-    });
+    updateColors(tech, mat, (colors) => (colors.includes(color) ? colors : [...colors, color]));
     setShowColorPicker((prev) => ({ ...prev, [`${tech}-${mat}`]: false }));
   };
 
-  const removeColorFromMaterial = (tech: string, mat: string, color: string) => {
-    setColorsByTechMaterial((prev) => {
-      const techColors = prev[tech] ?? {};
-      const matColors = techColors[mat] ?? [];
-      return { ...prev, [tech]: { ...techColors, [mat]: matColors.filter((c) => c !== color) } };
-    });
-  };
+  const removeColorFromMaterial = (tech: string, mat: string, color: string) =>
+    updateColors(tech, mat, (colors) => colors.filter((c) => c !== color));
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
-  };
+  const addPrinter = () =>
+    update((v) => ({
+      printers: [...v.printers, { id: `p_${Date.now()}`, brand: "", customBrand: "", model: "", count: 1 }],
+    }));
 
-  const addPrinter = () => {
-    setPrinters((prev) => [
-      ...prev,
-      { id: `p_${Date.now()}`, brand: "", customBrand: "", model: "", count: 1 },
-    ]);
-  };
+  const removePrinter = (id: string) => update((v) => ({ printers: v.printers.filter((p) => p.id !== id) }));
 
-  const removePrinter = (id: string) => {
-    setPrinters((prev) => prev.filter((p) => p.id !== id));
-  };
-
-  const updatePrinter = (id: string, patch: Partial<PrinterEntry>) => {
-    setPrinters((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-  };
+  const updatePrinter = (id: string, patch: Partial<PrinterEntry>) =>
+    update((v) => ({ printers: v.printers.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
 
   return (
     <DashboardLayout role="supplier">
@@ -281,8 +322,9 @@ export default function SupplierCapabilities() {
                   type="button"
                   role="switch"
                   aria-checked={isActive}
-                  onClick={() => setIsActive((v) => !v)}
-                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus:outline-none ${
+                  aria-label="Available"
+                  onClick={() => form.set("isActive")(!isActive)}
+                  className={`relative inline-flex h-6 w-11 max-md:after:absolute max-md:after:-inset-2.5 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus:outline-none ${
                     isActive ? "border-green-500 bg-green-500" : "border-zinc-500 bg-zinc-700/60"
                   }`}
                 >
@@ -312,8 +354,9 @@ export default function SupplierCapabilities() {
                         key={day}
                         type="button"
                         onClick={() => toggleDay(day)}
+                        aria-pressed={active}
                         className={[
-                          "rounded-md border px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide transition-colors",
+                          "rounded-md border px-4 py-1.5 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors",
                           active
                             ? "border-green-500/40 bg-green-500/15 text-green-500"
                             : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/20 hover:text-white/60",
@@ -336,9 +379,12 @@ export default function SupplierCapabilities() {
                     <input
                       type="time"
                       value={workingFrom}
-                      onChange={(e) => setWorkingFrom(e.target.value)}
-                      className="rounded-md border border-white/10 bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500"
+                      onChange={(e) => form.set("workingFrom")(e.target.value)}
+                      aria-label="From"
+                      aria-invalid={Boolean(errors.workingFrom)}
+                      className={`rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 max-md:min-h-11 max-md:text-base max-md:[color-scheme:dark] ${errors.workingFrom ? "border-red-400/60" : "border-white/10"}`}
                     />
+                    <FieldError message={errors.workingFrom} />
                   </div>
                   <span className="mt-5 text-white/30">—</span>
                   <div className="flex flex-1 flex-col gap-1">
@@ -346,9 +392,12 @@ export default function SupplierCapabilities() {
                     <input
                       type="time"
                       value={workingTo}
-                      onChange={(e) => setWorkingTo(e.target.value)}
-                      className="rounded-md border border-white/10 bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500"
+                      onChange={(e) => form.set("workingTo")(e.target.value)}
+                      aria-label="To"
+                      aria-invalid={Boolean(errors.workingTo)}
+                      className={`rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 max-md:min-h-11 max-md:text-base max-md:[color-scheme:dark] ${errors.workingTo ? "border-red-400/60" : "border-white/10"}`}
                     />
+                    <FieldError message={errors.workingTo} />
                   </div>
                 </div>
               </div>
@@ -372,6 +421,7 @@ export default function SupplierCapabilities() {
                     <button
                       key={tech}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => {
                         toggleTech(tech);
                         if (!active) setActiveTechTab(tech);
@@ -381,7 +431,7 @@ export default function SupplierCapabilities() {
                         }
                       }}
                       className={[
-                        "rounded-md border px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide transition-colors",
+                        "rounded-md border px-4 py-1.5 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors",
                         active
                           ? "border-green-500/40 bg-green-500/15 text-green-500"
                           : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/20 hover:text-white/60",
@@ -405,7 +455,7 @@ export default function SupplierCapabilities() {
                       type="button"
                       onClick={() => setActiveTechTab(tech)}
                       className={[
-                        "px-4 py-2 text-[12px] font-bold uppercase tracking-wide transition-colors border-b-2 -mb-px",
+                        "px-4 py-2 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors border-b-2 -mb-px",
                         activeTechTab === tech
                           ? "border-green-500 text-green-500"
                           : "border-transparent text-white/40 hover:text-white/70",
@@ -431,8 +481,9 @@ export default function SupplierCapabilities() {
                           key={mat}
                           type="button"
                           onClick={() => toggleMaterialForTech(activeTechTab, mat)}
+                          aria-pressed={active}
                           className={[
-                            "rounded-md border px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide transition-colors",
+                            "rounded-md border px-4 py-1.5 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors",
                             active
                               ? "border-green-500/40 bg-green-500/15 text-green-500"
                               : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/20 hover:text-white/60",
@@ -456,7 +507,7 @@ export default function SupplierCapabilities() {
                         return (
                           <div key={mat} className="flex flex-col gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
                             <span className="text-[11px] font-semibold text-white/60">{mat}</span>
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2 max-md:gap-4">
                               {matColors.map((c) => (
                                 <ColorSwatch
                                   key={c}
@@ -467,7 +518,8 @@ export default function SupplierCapabilities() {
                               <button
                                 type="button"
                                 onClick={() => setShowColorPicker((prev) => ({ ...prev, [pickerKey]: true }))}
-                                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-white/40 transition-colors hover:border-green-500/40 hover:text-green-500"
+                                aria-label={`Add a color to ${mat}`}
+                                className="flex h-7 w-7 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-white/20 text-white/40 max-md:text-zinc-300 transition-colors hover:border-green-500/40 hover:text-green-500"
                               >
                                 +
                               </button>
@@ -479,12 +531,13 @@ export default function SupplierCapabilities() {
                                 <motion.div
                                   {...presets.row}
                                 >
-                                  <div className="mt-1 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                                  <div className="mt-1 flex items-center gap-3 max-md:flex-wrap rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
                                     <input
                                       type="color"
                                       value={pendingColors[pickerKey] ?? "#5ac422"}
                                       onChange={(e) => setPendingColors((prev) => ({ ...prev, [pickerKey]: e.target.value }))}
-                                      className="h-8 w-8 shrink-0 cursor-pointer rounded-full border border-white/20 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:rounded-full [&::-webkit-color-swatch-wrapper]:p-0"
+                                      aria-label="Color"
+                                      className="h-8 w-8 max-md:h-11 max-md:w-11 shrink-0 cursor-pointer rounded-full border border-white/20 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:rounded-full [&::-webkit-color-swatch-wrapper]:p-0"
                                     />
                                     <span className="text-sm font-mono text-white/60">
                                       {pendingColors[pickerKey] ?? "#5ac422"}
@@ -492,14 +545,14 @@ export default function SupplierCapabilities() {
                                     <button
                                       type="button"
                                       onClick={() => addColorToMaterial(activeTechTab, mat)}
-                                      className="ml-auto rounded-md border border-green-500/30 bg-green-500/15 px-3 py-1.5 text-[12px] font-bold text-green-500 transition-colors hover:bg-green-500/25"
+                                      className="ml-auto rounded-md border border-green-500/30 bg-green-500/15 px-3 py-1.5 max-md:min-h-11 max-md:px-4 text-[12px] font-bold text-green-500 transition-colors hover:bg-green-500/25"
                                     >
                                       Add
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setShowColorPicker((prev) => ({ ...prev, [pickerKey]: false }))}
-                                      className="rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-bold text-white/40 transition-colors hover:text-white"
+                                      className="rounded-md border border-white/10 px-3 py-1.5 max-md:min-h-11 max-md:px-4 text-[12px] font-bold text-white/40 transition-colors hover:text-white"
                                     >
                                       Cancel
                                     </button>
@@ -530,10 +583,14 @@ export default function SupplierCapabilities() {
                 >
                   <div className="pb-4">
                   <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+                <div>
                 <PrinterBrandSelect
                   value={printer.brand}
+                  error={errors[`${printer.id}-brand`]}
                   onChange={(brand) => updatePrinter(printer.id, { brand, customBrand: "" })}
                 />
+                <FieldError message={errors[`${printer.id}-brand`]} />
+                </div>
 
                 {/* Custom brand input — only when "Other" is selected */}
                 <AnimatePresence initial={false}>
@@ -548,27 +605,36 @@ export default function SupplierCapabilities() {
                         value={printer.customBrand}
                         onChange={(e) => updatePrinter(printer.id, { customBrand: e.target.value })}
                         placeholder="Brand name..."
-                        className="rounded-md border border-white/10 bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-white/25 min-w-[140px]"
+                        aria-label="Brand name"
+                        aria-invalid={Boolean(errors[`${printer.id}-custom`])}
+                        className={`rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-white/25 min-w-[140px] max-md:min-h-11 max-md:text-base max-md:w-full ${errors[`${printer.id}-custom`] ? "border-red-400/60" : "border-white/10"}`}
                       />
+                      <FieldError message={errors[`${printer.id}-custom`]} />
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 {/* Model input */}
+                <div className="flex min-w-[160px] flex-1 flex-col">
                 <input
                   type="text"
                   value={printer.model}
                   onChange={(e) => updatePrinter(printer.id, { model: e.target.value })}
                   placeholder="printer model"
-                  className="rounded-md border border-white/10 bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-white/25 placeholder:uppercase min-w-[160px] flex-1"
+                  aria-label="Printer model"
+                  aria-invalid={Boolean(errors[`${printer.id}-model`])}
+                  className={`w-full rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-white/25 placeholder:uppercase max-md:min-h-11 max-md:text-base ${errors[`${printer.id}-model`] ? "border-red-400/60" : "border-white/10"}`}
                 />
+                <FieldError message={errors[`${printer.id}-model`]} />
+                </div>
 
                 {/* Count stepper */}
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => updatePrinter(printer.id, { count: Math.max(1, printer.count - 1) })}
-                    className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 text-white/50 hover:border-white/30 hover:text-white transition-colors"
+                    aria-label="One printer less"
+                    className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-md border border-white/10 text-white/50 hover:border-white/30 hover:text-white transition-colors"
                   >
                     −
                   </button>
@@ -578,7 +644,8 @@ export default function SupplierCapabilities() {
                   <button
                     type="button"
                     onClick={() => updatePrinter(printer.id, { count: printer.count + 1 })}
-                    className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 text-white/50 hover:border-white/30 hover:text-white transition-colors"
+                    aria-label="One more printer"
+                    className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-md border border-white/10 text-white/50 hover:border-white/30 hover:text-white transition-colors"
                   >
                     +
                   </button>
@@ -588,8 +655,9 @@ export default function SupplierCapabilities() {
                 <button
                   type="button"
                   onClick={() => removePrinter(printer.id)}
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-white/20 hover:bg-red-400/10 hover:text-red-400 transition-colors"
+                  className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-md text-white/20 hover:bg-red-400/10 hover:text-red-400 transition-colors"
                   title="Remove printer"
+                  aria-label="Remove printer"
                 >
                   🗑
                 </button>
@@ -609,15 +677,11 @@ export default function SupplierCapabilities() {
           </div>
         </DashboardCard>
 
-        <div className="flex items-center justify-end gap-3">
-          {saved && <span className="text-[12px] font-semibold text-green-500">Saved successfully.</span>}
-          <ActionButton
-            onClick={handleSave} variant="primary"
-          >
-            Save
-          </ActionButton>
+        <div className="flex items-center justify-end gap-3 max-md:hidden">
+          <SaveButton form={form} />
         </div>
       </DashboardPage>
+      <FormActions form={form} />
     </DashboardLayout>
   );
 }

@@ -4,7 +4,7 @@
 This repo is the web frontend: a public landing site and three role dashboards (Admin, Seller, Supplier). There is no backend yet, and all data is mock data in `src/data/`.
 
 ## Stack
-Vite 7 · React 18 · React Router 7 (`BrowserRouter`, flat `<Routes>` in `src/App.jsx`) · Tailwind CSS v4 (PostCSS plugin, legacy config loaded via `@config` in `src/index.css`) · Framer Motion · lucide-react · Recharts · react-simple-maps · react-select · country-state-city · vite-plugin-svgr.
+Vite 7 · React 18 · React Router 7 (data router with one catch-all route, flat `<Routes>` in `src/App.jsx`) · Tailwind CSS v4 (PostCSS plugin, legacy config loaded via `@config` in `src/index.css`) · Framer Motion · lucide-react · Recharts · react-simple-maps · react-select · country-state-city · vite-plugin-svgr.
 TypeScript is strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `module: nodenext`). There are no path aliases, so every import is relative.
 
 ## Commands
@@ -14,7 +14,7 @@ npm run build      # production build
 npm run lint       # ESLint (only lints .js/.jsx files)
 npx tsc --noEmit   # typecheck (no npm script exists)
 ```
-Baseline: `tsc` and `lint` already report errors on `main` (11 and 16 as of 2026-12-27). Don't add new ones. Compare the counts before and after a change.
+Baseline: `tsc` and `lint` already report errors on `main` (3 and 16 as of 2026-12-27). Don't add new ones. Compare the counts before and after a change.
 
 ## Folder map (src/)
 ```

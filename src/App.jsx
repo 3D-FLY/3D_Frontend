@@ -1,7 +1,8 @@
 import "./App.css";
 import { lazy, Suspense } from "react";
 import {
-  BrowserRouter as Router,
+  createBrowserRouter,
+  RouterProvider,
   Routes,
   Route,
   Outlet,
@@ -83,10 +84,9 @@ function MainLayout() {
   );
 }
 
-function App() {
+function AppRoutes() {
   return (
-    <PartnerLocationsProvider>
-    <Router>
+    <>
       <ScrollToTop />
       <Routes>
         {/* Dashboard routes — no landing Navbar/Footer */}
@@ -423,7 +423,17 @@ function App() {
           />
         </Route>
       </Routes>
-    </Router>
+    </>
+  );
+}
+
+// A data router, because useBlocker (the unsaved-changes question) works only with one. All routes stay in AppRoutes.
+const router = createBrowserRouter([{ path: "*", element: <AppRoutes /> }]);
+
+function App() {
+  return (
+    <PartnerLocationsProvider>
+      <RouterProvider router={router} />
     </PartnerLocationsProvider>
   );
 }
