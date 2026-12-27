@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface ModalBehaviorOptions {
   open: boolean;
@@ -14,7 +14,7 @@ interface ModalBehaviorOptions {
 }
 
 // Shared modal behavior: scroll lock, Escape, Tab focus trap, initial focus and
-// focus return. Used by ConfirmDialog and BottomSheet.
+// focus return. Used by ConfirmDialog, BottomSheet and the dashboard dialogs.
 export default function useModalBehavior({
   open,
   panelRef,
@@ -53,7 +53,7 @@ export default function useModalBehavior({
       if (!items || items.length === 0) return;
       const first = items[0] as HTMLElement;
       const last = items[items.length - 1] as HTMLElement;
-      if (e.shiftKey && document.activeElement === first) {
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {

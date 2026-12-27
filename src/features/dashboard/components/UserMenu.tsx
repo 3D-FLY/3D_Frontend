@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { useMotionPresets } from "../motion.js";
+import { MENU_ITEM_FOCUS, useMenu } from "../useMenu.js";
 import type { SidebarRole } from "./Sidebar.js";
 
 export interface UserMenuItem {
@@ -27,6 +28,9 @@ interface UserMenuProps {
 export default function UserMenu({ role, items }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useMenu({ open, onClose: () => setOpen(false), triggerRef, menuRef });
   const navigate = useNavigate();
   const presets = useMotionPresets();
   const user = DROPDOWN_USER[role];
@@ -45,10 +49,13 @@ export default function UserMenu({ role, items }: UserMenuProps) {
   return (
     <div ref={ref} className="relative not-italic">
       <button
+        ref={triggerRef}
         type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-green-500/30 bg-green-500/20 text-sm font-bold text-green-500 transition-colors hover:bg-green-500/30"
-        aria-label="Profile"
+        className="relative flex h-9 w-9 max-md:after:absolute max-md:after:-inset-1.5 items-center justify-center rounded-full border border-green-500/30 bg-green-500/20 text-sm font-bold text-green-500 transition-colors hover:bg-green-500/30"
+        aria-label={`Profile menu, ${user.initials}`}
       >
         {user.initials}
       </button>
@@ -56,6 +63,7 @@ export default function UserMenu({ role, items }: UserMenuProps) {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
             {...presets.menu}
             className="absolute right-0 top-11 z-50 w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-[rgba(10,18,12,0.97)] shadow-2xl backdrop-blur-md"
           >
@@ -74,24 +82,26 @@ export default function UserMenu({ role, items }: UserMenuProps) {
             </div>
 
             {/* Menu items */}
-            <div className="py-1.5">
+            <div role="menu" aria-label="Profile" className="py-1.5">
               {items.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
                     key={item.label}
                     type="button"
+                    role="menuitem"
+                    tabIndex={-1}
                     onClick={() => {
                       setOpen(false);
                       navigate(item.to);
                     }}
                     className={
                       item.danger
-                        ? "flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-400 transition-colors hover:bg-red-400/5 hover:text-red-300"
-                        : "flex w-full items-center gap-3 px-4 py-2.5 text-sm text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+                        ? `${MENU_ITEM_FOCUS} max-md:min-h-12 flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-400 transition-colors hover:bg-red-400/5 hover:text-red-300`
+                        : `${MENU_ITEM_FOCUS} max-md:min-h-12 flex w-full items-center gap-3 px-4 py-2.5 text-sm text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white`
                     }
                   >
-                    <Icon size={15} />
+                    <Icon size={15} aria-hidden />
                     {item.label}
                   </button>
                 );

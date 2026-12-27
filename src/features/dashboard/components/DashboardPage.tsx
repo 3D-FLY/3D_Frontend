@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 
 const PAGE_CLASS = "w-full space-y-6 box-border";
 export const DASHBOARD_PAGE_TITLE_CLASS =
-  "text-[clamp(22px,2.5vw,32px)] font-semibold text-white";
+  "text-[clamp(22px,2.5vw,32px)] font-semibold text-white outline-none";
 
 interface DashboardPageTitleProps {
   children: ReactNode;

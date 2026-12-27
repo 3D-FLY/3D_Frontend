@@ -10,6 +10,7 @@ import { FieldError } from "../../../features/dashboard/components/FormField.js"
 import { useDashboardForm, type FormErrors } from "../../../features/dashboard/useDashboardForm.js";
 import { createRecord } from "../../../data/mockSettings.js";
 import { mockCapabilities } from "./mockSupplier.js";
+import { MENU_ITEM_FOCUS, useMenu } from "../../../features/dashboard/useMenu.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -113,6 +114,8 @@ function PrinterBrandSelect({
   const menuRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ top: 0, left: 0, width: 0 });
 
+  useMenu({ open, onClose: () => setOpen(false), triggerRef, menuRef });
+
   const placeMenu = () => {
     const el = triggerRef.current;
     if (!el) return;
@@ -128,16 +131,11 @@ function PrinterBrandSelect({
       if (triggerRef.current?.contains(t) || menuRef.current?.contains(t)) return;
       setOpen(false);
     }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
     document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", placeMenu, true);
     window.addEventListener("resize", placeMenu);
     return () => {
       document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", placeMenu, true);
       window.removeEventListener("resize", placeMenu);
     };
@@ -156,7 +154,7 @@ function PrinterBrandSelect({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={value ? undefined : "Printer brand"}
+        aria-label={value ? `Printer brand, ${value}` : undefined}
         aria-invalid={Boolean(error)}
         onClick={() => setOpen((o) => !o)}
         className={`absolute inset-0 flex h-full w-full items-center rounded-md border bg-dark px-3 py-2 pr-10 text-left text-sm max-md:text-base outline-none transition-colors ${
@@ -188,6 +186,7 @@ function PrinterBrandSelect({
             <motion.div
               ref={menuRef}
               role="listbox"
+              aria-label="Printer brand"
               {...presets.menu}
               style={{ top: pos.top, left: pos.left, minWidth: pos.width }}
               className="fixed z-[200] origin-top overflow-hidden rounded-xl border border-white/10 bg-[rgba(10,18,12,0.97)] py-1.5 shadow-xl backdrop-blur-md"
@@ -200,17 +199,17 @@ function PrinterBrandSelect({
                     type="button"
                     role="option"
                     aria-selected={selected}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
+                    tabIndex={-1}
+                    onClick={() => {
                       onChange(b);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center px-3.5 py-2 max-md:min-h-11 text-left text-sm transition-colors hover:bg-white/[0.06] ${
+                    className={`${MENU_ITEM_FOCUS} flex w-full items-center px-3.5 py-2 max-md:min-h-11 text-left text-sm transition-colors hover:bg-white/[0.06] ${
                       selected ? "text-green-500" : "text-white/80 hover:text-white"
                     }`}
                   >
                     {b}
-                    {selected && <span className="ml-auto text-[11px]">✓</span>}
+                    {selected && <span aria-hidden className="ml-auto text-[11px]">✓</span>}
                   </button>
                 );
               })}
@@ -324,7 +323,7 @@ export default function SupplierCapabilities() {
                   aria-checked={isActive}
                   aria-label="Available"
                   onClick={() => form.set("isActive")(!isActive)}
-                  className={`relative inline-flex h-6 w-11 max-md:after:absolute max-md:after:-inset-2.5 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus:outline-none ${
+                  className={`relative inline-flex h-6 w-11 max-md:after:absolute max-md:after:-inset-3 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     isActive ? "border-green-500 bg-green-500" : "border-zinc-500 bg-zinc-700/60"
                   }`}
                 >

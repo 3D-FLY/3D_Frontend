@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes } from "react";
+import { useRef, type ButtonHTMLAttributes } from "react";
+import { useKeepFocus } from "../useKeepFocus.js";
 
 type Variant = "primary" | "secondary" | "danger" | "dangerFilled";
 type Size = "sm" | "md";
@@ -34,8 +35,11 @@ export default function ActionButton({
   className = "",
   ...rest
 }: ActionButtonProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useKeepFocus(ref, Boolean(rest.disabled));
   return (
     <button
+      ref={ref}
       type={type}
       className={`${actionButtonClass(variant, size)} ${className}`}
       {...rest}

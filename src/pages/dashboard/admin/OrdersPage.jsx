@@ -139,7 +139,8 @@ export default function OrdersPage() {
                             openOrder(order);
                           }}
                           className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
-                          title="View details"
+                          title="View Details"
+                          aria-label={`View Order ${order.id}`}
                         >
                           →
                         </button>
@@ -214,7 +215,8 @@ export default function OrdersPage() {
                             openOrder(order);
                           }}
                           className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
-                          title="View details"
+                          title="View Details"
+                          aria-label={`View Order ${order.id}`}
                         >
                           →
                         </button>

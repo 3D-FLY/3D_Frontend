@@ -30,6 +30,10 @@ export interface DashboardTableProps<TRow> {
   hoverable?: boolean;
 }
 
+/** A column without a visible title still has a name for screen readers. */
+const headerContent = ({ header, key }: DashboardTableColumn) =>
+  header === "" ? <span className="sr-only">{key === "image" || key === "avatar" ? "Picture" : "Actions"}</span> : header;
+
 const alignClass = (align: DashboardTableColumn["align"] = "left") => {
   if (align === "center") return "text-center";
   if (align === "right") return "text-right";
@@ -73,7 +77,7 @@ function ListTable<TRow>({
     >
       {columns.map((col) => (
         <span key={col.key} role="columnheader" className={listHeaderCellClass(col.align)}>
-          {col.header}
+          {headerContent(col)}
         </span>
       ))}
     </div>
@@ -94,7 +98,8 @@ function ListTable<TRow>({
             onKeyDown={
               interactive
                 ? (e) => {
-                    if (e.key === "Enter") onRowClick!(row);
+                    // Not from a button or menu inside the row.
+                    if (e.key === "Enter" && e.target === e.currentTarget) onRowClick!(row);
                   }
                 : undefined
             }
@@ -187,7 +192,7 @@ function DataTable<TRow>({
               key={col.key}
               className={dataThClass(subtle, col.align, col.headerClassName)}
             >
-              {col.header}
+              {headerContent(col)}
             </th>
           ))}
         </tr>

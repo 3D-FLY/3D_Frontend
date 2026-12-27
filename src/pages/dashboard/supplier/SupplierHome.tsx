@@ -9,6 +9,7 @@ import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import AllClearLine from "../../../features/dashboard/components/AllClearLine.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
 import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
+import NotificationListItem from "../../../features/dashboard/components/NotificationListItem.js";
 import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
 import { isSameMonth, monthTrend, previousMonth } from "../../../features/dashboard/monthStats.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
@@ -18,10 +19,12 @@ import { getSupplierEarningsByMonth, getSupplierOrders, type SupplierOrder } fro
 import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { reportSupplierIssue, updateOrderStatus } from "../../../data/mockOrders.js";
-import { getNotificationsByRole, getNotificationCardClasses } from "../../../data/mockNotifications.js";
+import { getNotificationsByRole } from "../../../data/mockNotifications.js";
 import ScrollableContent from "../../../features/dashboard/components/ScrollableContent.js";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import ChartText from "../../../features/dashboard/components/ChartText.js";
+import { money } from "../../../features/dashboard/money.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 import { statusFailedText, useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
 import { useHomeLoading } from "../../../features/dashboard/pageLoading.js";
@@ -142,7 +145,7 @@ export default function SupplierHome() {
     <DashboardLayout role="supplier">
       <DashboardPage>
         {/* ── MOBILE: title, summary, status tiles, new orders ───────────── */}
-        <DashboardPageTitle className="italic md:hidden">Welcome, David</DashboardPageTitle>
+        <DashboardPageTitle className="italic md:sr-only">Welcome, David</DashboardPageTitle>
         <SummaryCard
           className="md:hidden"
           loading={loading}
@@ -254,7 +257,8 @@ export default function SupplierHome() {
                         navigate(`/dashboard/supplier/orders/${o.id.replace("#", "")}`);
                       }}
                       className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
-                      title="View order"
+                      title="View Order"
+                      aria-label={`View Order ${o.id}`}
                     >
                       →
                     </button>
@@ -311,7 +315,8 @@ export default function SupplierHome() {
                         navigate(`/dashboard/supplier/orders/${o.id.replace("#", "")}`);
                       }}
                       className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-green-500/10 hover:text-green-500"
-                      title="View order"
+                      title="View Order"
+                      aria-label={`View Order ${o.id}`}
                     >
                       →
                     </button>
@@ -337,19 +342,14 @@ export default function SupplierHome() {
                   <EmptyLine>No notifications yet.</EmptyLine>
                 ) : (
                   supplierNotifications.map((notification) => (
-                    <div
+                    <NotificationListItem
                       key={notification.id}
+                      orderId={notification.orderId}
+                      title={notification.title}
+                      description={notification.description}
+                      status={notification.status}
                       onClick={() => navigate(`/dashboard/supplier/notifications/${notification.id}`)}
-                      className={getNotificationCardClasses(notification.status)}
-                    >
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="text-[clamp(13px,1vw,14.5px)] font-semibold uppercase tracking-wide text-zinc-100">
-                          {notification.orderId} — {notification.title}
-                        </span>
-                        <span className="truncate text-[11px] text-zinc-300">{notification.description}</span>
-                      </div>
-                      <span className="shrink-0 text-sm text-zinc-300">→</span>
-                    </div>
+                    />
                   ))
                 )}
               </ScrollableContent>
@@ -361,8 +361,9 @@ export default function SupplierHome() {
             {revenueChartData.every((m) => m.earnings === 0) ? (
               <EmptyLine>No revenues yet.</EmptyLine>
             ) : (
+            <ChartText text={`Revenues by month: ${revenueChartData.map((m) => `${m.month} ${money(m.earnings)}`).join(", ")}`}>
             <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={revenueChartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <LineChart accessibilityLayer={false} data={revenueChartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis
                   dataKey="month"
@@ -391,6 +392,7 @@ export default function SupplierHome() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            </ChartText>
             )}
           </DashboardCard>
 

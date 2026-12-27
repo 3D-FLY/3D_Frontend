@@ -81,6 +81,14 @@ export default function SupplierExample() {
 - Demo values that a page saves live in `src/data/mockSettings.ts` (`createRecord`).
 - The router in `src/App.jsx` is a data router, because the leaving question uses `useBlocker`. Only one blocker can be active, so only one `FormActions` per page.
 
+## Focus, keyboard and spoken labels
+- Dialogs: `Modal` with `label` (same as its title). It traps focus, closes on Escape and returns focus. A dialog with its own markup uses `useModalBehavior` with `initialDialogFocus`.
+- Dropdowns: `useMenu({ open, onClose, triggerRef, menuRef })` (`src/features/dashboard/useMenu.ts`). The button has `aria-haspopup` and `aria-expanded`, the list `role="menu"` with a name, the items a `menuitem` or `menuitemradio` role, `tabIndex={-1}`, `MENU_ITEM_FOCUS` and a plain `onClick` (not `onMouseDown`, the keyboard never sends it).
+- Page changes move focus to the page's `h1` (`usePageFocus`), so every page has one `h1`, also when it is not visible (`sr-only`).
+- A button that is disabled while its action runs gets focus back through `useKeepFocus`; `ActionButton` already does this.
+- Icon-only buttons have an `aria-label` that names the item ("View Order #0041"). `title` is not enough.
+- On phones every control can be tapped in 44px. Keep a small look with `relative max-md:after:absolute max-md:after:-inset-*`, and check that the areas of neighbours don't overlap.
+
 ## Actions, empty and failed states
 - An action that changes data: `const { run, isBusy, notice } = useDashboardAction()` (`src/features/dashboard/useDashboardAction.ts`), with `<ActionBar notice={notice} />`. `apply` changes the data and returns the undo; `failed` names what failed: "Couldn't accept #0041. Try again." Disable the buttons while `isBusy(key)`.
 - From a dialog with text: `runFromDialog` in the page, `useDialogSubmit` and `FailedLine` in the dialog. The text stays after a failure.

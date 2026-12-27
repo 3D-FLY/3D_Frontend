@@ -25,6 +25,7 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon from "../../../assets/icons/shops/etsy-icon.svg?url";
+import { MENU_ITEM_FOCUS, useMenu } from "../../../features/dashboard/useMenu.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 import { useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
@@ -178,6 +179,9 @@ function RowMenu({
   const [open, setOpen] = useState(false);
   const presets = useMotionPresets();
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useMenu({ open, onClose: () => setOpen(false), triggerRef, menuRef });
 
   useEffect(() => {
     if (!open) return;
@@ -193,7 +197,10 @@ function RowMenu({
   return (
     <div ref={ref} data-open={open} className="relative" onClick={(e) => e.stopPropagation()}>
       <button
+        ref={triggerRef}
         type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="flex h-7 w-7 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white max-md:h-11 max-md:w-11"
         aria-label={`Order ${order.id} actions`}
@@ -204,25 +211,31 @@ function RowMenu({
 
       <AnimatePresence>
       {open && (
-        <motion.div {...presets.menu} className="absolute right-0 top-8 z-50 min-w-[160px] rounded-xl border border-white/10 bg-[rgba(5,10,7,0.95)] py-1.5 shadow-xl">
-          <div
+        <motion.div ref={menuRef} role="menu" aria-label={`Order ${order.id} actions`} {...presets.menu} className="absolute right-0 top-8 z-50 min-w-[160px] rounded-xl border border-white/10 bg-[rgba(5,10,7,0.95)] py-1.5 shadow-xl">
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
             onClick={() => {
               setOpen(false);
               onViewOrder();
             }}
-            className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
+            className={`${MENU_ITEM_FOCUS} max-md:min-h-11 flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white`}
           >
-            View Order <span>→</span>
-          </div>
-          <div
+            View Order <span aria-hidden>→</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
             onClick={() => {
               setOpen(false);
               onOpenDispute();
             }}
-            className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 transition-colors hover:bg-white/[0.06] hover:text-red-300"
+            className={`${MENU_ITEM_FOCUS} max-md:min-h-11 flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 transition-colors hover:bg-white/[0.06] hover:text-red-300`}
           >
-            Open Dispute <span>⚑</span>
-          </div>
+            Open Dispute <span aria-hidden>⚑</span>
+          </button>
         </motion.div>
       )}
       </AnimatePresence>

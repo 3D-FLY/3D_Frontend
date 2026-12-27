@@ -137,12 +137,16 @@ export default function ScrollableContent({
 }: ScrollableContentProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showFade, setShowFade] = useState(false);
+  // Plain text that scrolls: the arrow keys can only reach it when the area itself takes focus.
+  const [needsFocus, setNeedsFocus] = useState(false);
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const check = () =>
+    const check = () => {
       setShowFade(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
+      setNeedsFocus(el.scrollHeight > el.clientHeight + 1 && !el.querySelector("a[href], button, input, [tabindex]"));
+    };
     check();
     el.addEventListener("scroll", check, { passive: true });
     const ro = new ResizeObserver(check);
@@ -185,6 +189,7 @@ export default function ScrollableContent({
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             ref={scrollRef}
+            {...(needsFocus && { tabIndex: 0, role: "group", "aria-label": "Scrollable list" })}
             className={`scrollbar-native-hidden min-h-0 flex-1 overflow-y-auto ${className}`}
             style={{
               WebkitMaskImage: showFade ? textBottomFade : "none",

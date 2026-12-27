@@ -44,7 +44,7 @@ Dashboards use one style ("soft"). All values live in `src/features/dashboard/mo
 - `DashboardCard bareOnMobile`: below `md` the card loses its glass surface and divider so its children (glass cards) sit directly on the page background. Desktop is unchanged.
 
 ## Charts (Recharts)
-Follow `src/pages/dashboard/supplier/SupplierPayments.tsx`: wrap in `ResponsiveContainer width="100%"` inside a `DashboardCard autoHeight`; grid `stroke="rgba(255,255,255,0.06)"`; axis ticks `{ fill: "#71717a", fontSize: 12 }`, `axisLine={false} tickLine={false}`; tooltip `contentStyle={{ background: "#0d1a10", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px" }}`; series stroke `#5ac422`, `strokeWidth={2}`, `dot={false}`.
+Follow `src/pages/dashboard/supplier/SupplierPayments.tsx`: wrap in `ResponsiveContainer width="100%"` inside a `DashboardCard autoHeight`; grid `stroke="rgba(255,255,255,0.06)"`; axis ticks `{ fill: "#a1a1aa", fontSize: 12 }`, `axisLine={false} tickLine={false}`; tooltip `contentStyle={{ background: "#0d1a10", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px" }}`; series stroke `#5ac422`, `strokeWidth={2}`, `dot={false}`. Wrap the `ResponsiveContainer` in `<ChartText text="…">` with the numbers as one sentence, and set `accessibilityLayer={false}` on the chart.
 
 ## Fonts
 Montserrat (`font-sans`) everywhere. `font-staatliches` and `font-inter` are for specific landing elements only.

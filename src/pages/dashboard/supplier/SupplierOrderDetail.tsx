@@ -22,6 +22,8 @@ import {
 } from "../../../constants/orderStatusConfig.js";
 import RejectModal from "./RejectModal.js";
 import { reportSupplierIssue, updateOrderStatus } from "../../../data/mockOrders.js";
+import { MENU_ITEM_FOCUS, useMenu } from "../../../features/dashboard/useMenu.js";
+import { useKeepFocus } from "../../../features/dashboard/useKeepFocus.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 import NotFound from "../../../features/dashboard/components/NotFound.js";
 import { statusFailedText, useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
@@ -47,6 +49,14 @@ export default function SupplierOrderDetail() {
   const [rejectModalOpen, setRejectModalOpen]       = useState(false);
   const statusDropdownRef = useRef<HTMLDivElement>(null);
   const statusMenuRef = useRef<HTMLDivElement>(null);
+  const statusButtonRef = useRef<HTMLButtonElement>(null);
+  useMenu({
+    open: statusDropdownOpen,
+    onClose: () => setStatusDropdownOpen(false),
+    triggerRef: statusButtonRef,
+    menuRef: statusMenuRef,
+  });
+  useKeepFocus(statusButtonRef, id !== undefined && isBusy(`#${id}`), statusMenuRef);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 0 });
 
   useEffect(() => {
@@ -217,7 +227,10 @@ export default function SupplierOrderDetail() {
                 {/* Current status + dropdown */}
                 <div ref={statusDropdownRef} className="relative">
                   <button
+                    ref={statusButtonRef}
                     type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={statusDropdownOpen}
                     disabled={busy}
                     onClick={() => setStatusDropdownOpen((o) => !o)}
                     className="disabled:opacity-40 flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3 transition-colors hover:bg-white/[0.08]"
@@ -228,7 +241,7 @@ export default function SupplierOrderDetail() {
                         {statusCfg.label}
                       </span>
                     </div>
-                    <span className="text-[11px] text-zinc-300">Change ▾</span>
+                    <span className="text-[11px] text-zinc-300">Change <span aria-hidden>▾</span></span>
                   </button>
 
                   {createPortal(
@@ -236,6 +249,8 @@ export default function SupplierOrderDetail() {
                     {statusDropdownOpen && (
                     <motion.div
                       ref={statusMenuRef}
+                      role="menu"
+                      aria-label="Status"
                       {...presets.menu}
                       style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
                       className="fixed z-[200] origin-top rounded-xl border border-white/10 bg-[rgba(10,18,12,0.97)] py-1.5 shadow-xl"
@@ -248,19 +263,20 @@ export default function SupplierOrderDetail() {
                           <button
                             key={s}
                             type="button"
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
+                            role="menuitemradio"
+                            aria-checked={isActive}
+                            tabIndex={-1}
+                            onClick={() => {
                               // An issue needs a reason first.
                               if (s === "issue" && !isActive) setRejectModalOpen(true);
                               else updateStatus(s);
                               setStatusDropdownOpen(false);
                             }}
-                            className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
+                            className={`${MENU_ITEM_FOCUS} flex w-full items-center gap-2.5 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
                           >
                             <span className={`h-2 w-2 shrink-0 rounded-full ${optionCfg.dot}`} />
                             {optionCfg.label}
-                            {isActive && <span className="ml-auto text-[11px]">✓</span>}
+                            {isActive && <span aria-hidden className="ml-auto text-[11px]">✓</span>}
                           </button>
                         );
                       })}

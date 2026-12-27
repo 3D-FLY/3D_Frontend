@@ -145,7 +145,7 @@ function ConnectDialog({
   });
 
   return (
-    <Modal onClose={onClose} size="md">
+    <Modal label={`Connect ${label}`} onClose={onClose} size="md">
       <div className="flex items-center gap-3">
         <img src={PLATFORM_ICONS[platform]} alt="" className="h-8 w-8 object-contain" />
         <h2 className="text-base font-bold uppercase tracking-widest text-white">Connect {label}</h2>

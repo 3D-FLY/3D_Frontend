@@ -16,7 +16,7 @@ export default function NotFound({ role, item, backTo, backLabel }: NotFoundProp
   return (
     <DashboardLayout role={role}>
       <div className="flex flex-col items-center justify-center gap-4 py-24">
-        <p className="text-sm text-zinc-400">{item} not found.</p>
+        <h1 className="text-sm font-normal not-italic text-zinc-400 outline-none">{item} not found.</h1>
         <Link to={backTo} className="flex items-center gap-2 text-sm text-green-500 hover:underline max-md:min-h-11">
           <ArrowLeft size={15} aria-hidden /> {backLabel}
         </Link>

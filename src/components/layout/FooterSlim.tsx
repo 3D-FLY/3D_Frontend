@@ -44,7 +44,7 @@ export default function FooterSlim() {
         </div>
 
         {/* לינקים מהקונפיג */}
-        <nav className="flex items-center gap-4 flex-wrap">
+        <nav aria-label="Footer" className="flex items-center gap-4 flex-wrap">
           {menuItems.map((item) => (
             <SmartLink
               key={item.label}

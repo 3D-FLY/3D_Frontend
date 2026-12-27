@@ -17,6 +17,8 @@ import { getSupplierEarningsByMonth, type SupplierPayment } from "./mockSupplier
 import { mockOrders } from "../../../data/mockOrders.js";
 import { CURRENT_SUPPLIER_ID } from "../../../data/currentUser.js";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import ChartText from "../../../features/dashboard/components/ChartText.js";
+import { money } from "../../../features/dashboard/money.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 const supplierOrders = mockOrders.filter((o) => o.supplierId === CURRENT_SUPPLIER_ID);
@@ -86,9 +88,9 @@ export default function SupplierPayments() {
           {earningsByMonth.every((m) => m.earnings === 0) ? (
             <EmptyLine>No revenues yet.</EmptyLine>
           ) : (
-          <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+          <ChartText text={`Earnings by month: ${earningsByMonth.map((m) => `${m.month} ${money(m.earnings)}`).join(", ")}`} className="h-[180px] max-md:-ml-5 md:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={earningsByMonth} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <LineChart accessibilityLayer={false} data={earningsByMonth} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
               <XAxis dataKey="month" tick={{ fill: "#a1a1aa", fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis
@@ -112,7 +114,7 @@ export default function SupplierPayments() {
               <Line {...chartDraw} type="monotone" dataKey="earnings" stroke="#5ac422" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
             </LineChart>
           </ResponsiveContainer>
-          </div>
+          </ChartText>
           )}
         </DashboardCard>
 

@@ -6,6 +6,7 @@ import { useOpenedInPlace } from "./inPlaceNavigation.js";
 import { onAnnouncedNotice, takeNextPageNotice, useNotice } from "./useNotice.js";
 import ActionBar from "./components/ActionBar.js";
 import { usePageEntrance } from "./usePageEntrance.js";
+import { useBarScrollPadding, usePageFocus } from "./usePageFocus.js";
 import DashboardNavbar from "./components/DashboardNavbar.js";
 import Sidebar, { roleLabels } from "./components/Sidebar.js";
 import type { SidebarRole } from "./components/Sidebar.js";
@@ -53,6 +54,8 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
   const desktopOnly = mobileNav ? "hidden md:block" : "";
   const { pathname } = useLocation();
   const contentRef = usePageEntrance();
+  usePageFocus(contentRef);
+  useBarScrollPadding();
   // The Stores / Suppliers switch: the page stays still, only the list inside changes.
   const inPlace = useOpenedInPlace();
   const [collapsed, setCollapsed] = useState(false);
@@ -93,7 +96,7 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
       )}
 
       {/* BANNER — fixed, expands/collapses on scroll */}
-      <div className={desktopOnly}>
+      <div role="region" aria-label={`${label} dashboard`} className={desktopOnly}>
       <motion.div
         className="flex items-center bg-green overflow-hidden"
         initial={false}

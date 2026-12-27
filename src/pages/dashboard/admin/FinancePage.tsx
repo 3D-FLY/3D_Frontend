@@ -27,6 +27,7 @@ import { mockSellers } from "../../../data/mockSellers.js";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
 import type { OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import ChartText from "../../../features/dashboard/components/ChartText.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 import { useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
 
@@ -167,7 +168,7 @@ export default function FinancePage() {
 
   const payoutAction = (p: Payout) =>
     p.status === "pending" ? (
-      <ActionButton size="sm" aria-label={`Mark ${p.supplier} as paid`} onClick={() => markPaid(p)}>
+      <ActionButton size="sm" aria-label={`Mark Paid, ${p.supplier}`} onClick={() => markPaid(p)}>
         Mark Paid
       </ActionButton>
     ) : (
@@ -216,9 +217,15 @@ export default function FinancePage() {
           {monthlyData.length === 0 ? (
             <EmptyLine>No payments yet.</EmptyLine>
           ) : (
-          <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+          <ChartText
+            text={`By month: ${monthlyData
+              .slice(-FILTER_MONTHS[activeFilter])
+              .map((m) => `${m.month} revenue ${money(m.revenue)}, commissions ${money(m.commissions)}, payouts ${money(m.payouts)}`)
+              .join("; ")}`}
+            className="h-[180px] max-md:-ml-5 md:h-[260px]"
+          >
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+            <LineChart accessibilityLayer={false}
               data={monthlyData.slice(-FILTER_MONTHS[activeFilter])}
               margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
             >
@@ -280,7 +287,7 @@ export default function FinancePage() {
               />
             </LineChart>
           </ResponsiveContainer>
-          </div>
+          </ChartText>
           )}
         </DashboardCard>
 

@@ -188,6 +188,7 @@ function CitySelector({ onAdd }) {
             Search city
           </label>
           <Select
+          aria-label="City"
           options={visibleOptions}
           value={selectedCity}
           inputValue={inputValue}

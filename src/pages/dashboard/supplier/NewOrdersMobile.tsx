@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -27,16 +28,41 @@ export default function NewOrdersMobile({ orders, onStatusChange, onReject, isBu
     ...orders.filter((o) => o.status === "accepted"),
   ];
 
+  // A tapped button disappears with its status. Focus then goes to the same order, or to the next one when the row left.
+  const listRef = useRef<HTMLUListElement>(null);
+  const shown = sorted.map((o) => `${o.id} ${o.status}`).join();
+  const lastShown = useRef(shown);
+  useEffect(() => {
+    if (lastShown.current === shown) return;
+    const before = lastShown.current.split(",");
+    lastShown.current = shown;
+    const now = shown.split(",");
+    const changed = Math.max(before.findIndex((entry) => !now.includes(entry)), 0);
+    const id = before[changed]?.split(" ")[0];
+    const target = sorted.find((o) => o.id === id) ?? sorted[Math.min(changed, sorted.length - 1)];
+    const moveFocus = () => {
+      const list = listRef.current;
+      const active = document.activeElement;
+      const inLeavingRow = list?.contains(active) && !sorted.some((o) => o.id === active?.closest("li")?.dataset.order);
+      if (!list || !list.getClientRects().length || !(active === document.body || inLeavingRow)) return;
+      list.querySelector<HTMLElement>(target ? `[data-order="${target.id}"] a` : "[data-empty]")?.focus({ preventScroll: true });
+    };
+    moveFocus();
+    // Once more after the row has left: a closing dialog gives focus back to the row's button first.
+    const timer = window.setTimeout(moveFocus, 400);
+    return () => window.clearTimeout(timer);
+  }, [shown]);
+
   return (
-    <ul className="-my-4 list-none divide-y divide-white/10 p-0">
+    <ul ref={listRef} className="-my-4 list-none divide-y divide-white/10 p-0">
       <AnimatePresence initial={false}>
       {sorted.length === 0 && (
-        <motion.li key="empty" {...presets.row}>
+        <motion.li key="empty" data-empty tabIndex={-1} className="outline-none" {...presets.row}>
           <EmptyLine>No new orders.</EmptyLine>
         </motion.li>
       )}
       {sorted.map((o) => (
-        <motion.li key={o.id} {...presets.row}>
+        <motion.li key={o.id} data-order={o.id} {...presets.row}>
           <div className="flex flex-col gap-3 py-4">
           <div className="flex items-center justify-between gap-3">
             <Link

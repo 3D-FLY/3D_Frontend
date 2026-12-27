@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, type ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { MoreHorizontal, Package } from "lucide-react";
@@ -17,6 +17,7 @@ import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?ur
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
+import { MENU_ITEM_FOCUS, useMenu } from "../../../features/dashboard/useMenu.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 
 // ─── Platform constants ───────────────────────────────────────────────────────
@@ -64,7 +65,7 @@ export function EditProductModal({ product, onSave, onClose }: EditProductModalP
     }));
 
   return (
-    <Modal onClose={onClose}>
+    <Modal label={product ? `Edit: ${product.name}` : "Add Product"} onClose={onClose}>
       <h2 className="text-base font-bold uppercase tracking-widest text-white">
         {product ? `Edit: ${product.name}` : "Add Product"}
       </h2>
@@ -174,15 +175,17 @@ function PlatformIconsRow({ stores }: { stores: string[] }) {
 }
 
 interface DropdownMenuProps {
+  label: string;
+  menuRef: RefObject<HTMLDivElement | null>;
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-function DropdownMenu({ onView, onEdit, onDelete }: DropdownMenuProps) {
+function DropdownMenu({ label: menuLabel, menuRef, onView, onEdit, onDelete }: DropdownMenuProps) {
   const presets = useMotionPresets();
   return (
-    <motion.div {...presets.menu} className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-white/10 bg-[rgba(5,10,7,0.97)] shadow-2xl">
+    <motion.div ref={menuRef} role="menu" aria-label={menuLabel} {...presets.menu} className="absolute right-0 top-full z-50 mt-1 w-36 overflow-hidden rounded-xl border border-white/10 bg-[rgba(5,10,7,0.97)] shadow-2xl">
       {([
         { label: "View",   handler: onView,   cls: "text-zinc-200 hover:bg-white/[0.05]"          },
         // The product form is desktop only
@@ -192,8 +195,10 @@ function DropdownMenu({ onView, onEdit, onDelete }: DropdownMenuProps) {
         <button
           key={label}
           type="button"
+          role="menuitem"
+          tabIndex={-1}
           onClick={handler}
-          className={`flex w-full items-center px-4 py-2.5 text-sm transition-colors ${cls}`}
+          className={`${MENU_ITEM_FOCUS} max-md:min-h-11 flex w-full items-center px-4 py-2.5 text-sm transition-colors ${cls}`}
         >
           {label}
         </button>
@@ -213,6 +218,9 @@ interface ProductRowProps {
 
 function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete }: ProductRowProps) {
   const [imgError, setImgError] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useMenu({ open: menuOpen, onClose: onMenuToggle, triggerRef, menuRef });
 
   return (
     <div
@@ -237,7 +245,16 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
       {/* Name + SKU */}
       <div className="flex min-w-0 flex-[2] flex-col gap-1">
-        <span className="truncate text-[15px] font-semibold text-white">{product.name}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onView();
+          }}
+          className="max-w-full self-start truncate text-left text-[15px] font-semibold text-white"
+        >
+          {product.name}
+        </button>
         <span className="text-xs uppercase tracking-wider text-zinc-300">{product.sku}</span>
         {/* Mobile: price and cost under the name; the rest is on the product page */}
         <span className="flex items-baseline gap-2 md:hidden">
@@ -279,7 +296,10 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          ref={triggerRef}
           type="button"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
           onClick={onMenuToggle}
           aria-label={`${product.name} actions`}
           className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-zinc-200"
@@ -290,6 +310,8 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
         <AnimatePresence>
         {menuOpen && (
           <DropdownMenu
+            label={`${product.name} actions`}
+            menuRef={menuRef}
             onView={onView}
             onEdit={onEdit}
             onDelete={onDelete}

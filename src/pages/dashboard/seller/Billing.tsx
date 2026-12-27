@@ -23,6 +23,7 @@ import { mockOrders } from "../../../data/mockOrders.js";
 import { mockProducts } from "../../../data/mockProducts.js";
 import { CURRENT_SELLER_ID } from "../../../data/currentUser.js";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import ChartText from "../../../features/dashboard/components/ChartText.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 // ─── Derived data ─────────────────────────────────────────────────────────────
@@ -63,6 +64,14 @@ const revenueData = (() => {
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([, row]) => row);
 })();
+
+/** The revenue chart as a sentence. Platforms with no sales that month are left out. */
+const revenueText = `Revenue by month: ${revenueData
+  .map((row) => {
+    const sold = CHART_PLATFORMS.filter((p) => Number(row[p.key]) > 0);
+    return `${row.month} ${sold.map((p) => `${p.name} ${money(Number(row[p.key]))}`).join(", ") || "none"}`;
+  })
+  .join("; ")}`;
 
 const PRODUCT_CHART_COLORS = ["#5ac422", "#3b82f6", "#a855f7", "#f97316", "#22a8c4", "#f87171"];
 
@@ -187,9 +196,9 @@ export default function BillingPage() {
             <EmptyLine>No revenues yet.</EmptyLine>
           ) : (
           <>
-          <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+          <ChartText text={revenueText} className="h-[180px] max-md:-ml-5 md:h-[260px]">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+            <LineChart accessibilityLayer={false}
               data={revenueData}
               margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
             >
@@ -224,7 +233,7 @@ export default function BillingPage() {
               ))}
             </LineChart>
           </ResponsiveContainer>
-          </div>
+          </ChartText>
 
           {/* Custom legend with platform icons */}
           <div className="mt-4 flex flex-wrap items-end justify-center gap-5 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-3">
@@ -247,9 +256,12 @@ export default function BillingPage() {
           ) : (
           <>
           <ProductBarsMobile />
-          <div className="hidden md:block">
+          <ChartText
+            text={`Orders by product: ${productOrdersData.map((p) => `${p.name} ${p.orders}`).join(", ")}`}
+            className="hidden md:block"
+          >
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart
+            <BarChart accessibilityLayer={false}
               data={productOrdersData}
               barSize={36}
               barCategoryGap="20%"
@@ -285,7 +297,7 @@ export default function BillingPage() {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          </div>
+          </ChartText>
           </>
           )}
         </DashboardCard>

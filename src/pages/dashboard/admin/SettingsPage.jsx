@@ -329,7 +329,7 @@ function Toggle({ label, checked, onChange }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 max-md:after:absolute max-md:after:-inset-3 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus:outline-none ${
+      className={`relative inline-flex h-5 w-9 max-md:after:absolute max-md:after:-inset-3.5 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
         checked
           ? "border-[#5ac422] bg-[#5ac422]"
           : "border-white/10 bg-white/10"

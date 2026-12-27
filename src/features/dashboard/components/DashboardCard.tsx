@@ -60,7 +60,8 @@ export default function DashboardCard({
         {viewAllTo ? (
           <Link
             to={viewAllTo}
-            className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-zinc-200 hover:text-white transition-colors"
+            aria-label={`View All ${title}`}
+            className="relative shrink-0 max-md:after:absolute max-md:after:-inset-x-2 max-md:after:-inset-y-3.5 text-[11px] font-bold uppercase tracking-wide text-zinc-200 hover:text-white transition-colors"
           >
             View All →
           </Link>

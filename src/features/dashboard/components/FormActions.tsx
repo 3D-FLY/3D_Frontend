@@ -63,7 +63,7 @@ export default function FormActions({ form, alwaysShowSave = false, notice }: Fo
       />
       <AnimatePresence>
         {blocker.state === "blocked" && (
-          <Modal onClose={stay} size="sm">
+          <Modal label="Discard changes?" onClose={stay} size="sm">
             <h2 className="pr-8 text-lg font-semibold text-white">Discard changes?</h2>
             <p className="text-sm text-zinc-300">Your changes on this page are not saved.</p>
             <div className="flex gap-3 pt-1">

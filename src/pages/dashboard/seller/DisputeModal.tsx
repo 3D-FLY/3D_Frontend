@@ -19,7 +19,7 @@ export default function DisputeModal({ order, onClose, onSubmit }: DisputeModalP
   const { sending, failed, submit, close } = useDialogSubmit(onSubmit, onClose);
 
   return (
-    <Modal onClose={close} size="sm">
+    <Modal label="Open Dispute" onClose={close} size="sm">
       <h2 className="text-lg font-extrabold uppercase italic tracking-wide text-white">
         Open Dispute
       </h2>

@@ -19,6 +19,8 @@ import OrderCardsMobile from "../../../features/dashboard/components/OrderCardsM
 import StatusFilterChips, { parseStatusFilter, type StatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { updateOrderStatus } from "../../../data/mockOrders.js";
+import { MENU_ITEM_FOCUS, useMenu } from "../../../features/dashboard/useMenu.js";
+import { useKeepFocus } from "../../../features/dashboard/useKeepFocus.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 import { statusFailedText, useDashboardAction } from "../../../features/dashboard/useDashboardAction.js";
@@ -50,7 +52,10 @@ function StatusDropdown({
   const presets = useMotionPresets();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  useMenu({ open, onClose: () => setOpen(false), triggerRef: buttonRef, menuRef });
+  useKeepFocus(buttonRef, disabled, menuRef);
   const [pos, setPos] = useState({ top: 0, left: 0 });
 
   const placeMenu = () => {
@@ -91,13 +96,17 @@ function StatusDropdown({
       onMouseDown={(e) => e.stopPropagation()}
     >
       <button
+        ref={buttonRef}
         type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Change status, ${getStatusConfig(status).label}`}
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
         disabled={disabled}
         className="flex items-center gap-1 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <OrderStatusPill status={status} />
-        <span className="text-[11px] opacity-70">▾</span>
+        <span aria-hidden className="text-[11px] opacity-70">▾</span>
       </button>
 
       {createPortal(
@@ -105,6 +114,8 @@ function StatusDropdown({
         {open && (
         <motion.div
           ref={menuRef}
+          role="menu"
+          aria-label="Status"
           {...presets.menu}
           style={{ top: pos.top, left: pos.left }}
           className="fixed z-[200] min-w-[160px] rounded-xl border border-white/10 bg-[rgba(10,18,12,0.97)] py-1.5 shadow-xl"
@@ -118,16 +129,15 @@ function StatusDropdown({
               <button
                 key={s}
                 type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  select(s);
-                }}
-                className={`flex w-full items-center gap-2.5 px-4 py-2 text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
+                role="menuitemradio"
+                aria-checked={isActive}
+                tabIndex={-1}
+                onClick={() => select(s)}
+                className={`${MENU_ITEM_FOCUS} flex w-full items-center gap-2.5 px-4 py-2 text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
               >
                 <span className={`h-2 w-2 shrink-0 rounded-full ${optionCfg.dot}`} />
                 {optionCfg.label}
-                {isActive && <span className="ml-auto text-[11px]">✓</span>}
+                {isActive && <span aria-hidden className="ml-auto text-[11px]">✓</span>}
               </button>
             );
           })}

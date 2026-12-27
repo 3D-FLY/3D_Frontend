@@ -26,7 +26,7 @@ export default function ChangePasswordDialog({ onClose, onSaved }: ChangePasswor
   });
 
   return (
-    <Modal onClose={onClose} size="sm">
+    <Modal label="Change Password" onClose={onClose} size="sm">
       <h2 className="text-base font-bold uppercase tracking-widest text-white">Change Password</h2>
 
       <div ref={form.rootRef} className="contents">

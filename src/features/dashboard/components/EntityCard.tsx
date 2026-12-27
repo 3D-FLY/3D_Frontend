@@ -42,7 +42,11 @@ export default function EntityCard({
         role="button"
         tabIndex={0}
         onClick={onClick}
-        onKeyDown={(e) => e.key === "Enter" && onClick?.()}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          onClick?.();
+        }}
         className="flex flex-1 flex-col gap-1.5 p-3 cursor-pointer md:flex-none md:gap-2 md:px-5 md:pt-5 md:pb-4"
       >
         <div className="[&_svg]:h-6 [&_svg]:w-6 md:[&_svg]:h-8 md:[&_svg]:w-8">{icon}</div>
@@ -113,6 +117,7 @@ export default function EntityCard({
               type="button"
               onClick={(e) => { e.stopPropagation(); onNavigate(); }}
               title={navigateLabel}
+              aria-label={`${navigateLabel} ${name}`}
               onMouseEnter={() => setNavHovered(true)}
               onMouseLeave={() => setNavHovered(false)}
               style={navHovered ? { color: accentColor, backgroundColor: `${accentColor}1a` } : undefined}

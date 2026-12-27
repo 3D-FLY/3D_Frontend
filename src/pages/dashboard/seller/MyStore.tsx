@@ -32,6 +32,7 @@ import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?ur
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
 import { useChartDraw } from "../../../features/dashboard/motion.js";
+import ChartText from "../../../features/dashboard/components/ChartText.js";
 import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 import { LOADING_VALUE_CLASS, useHomeLoading } from "../../../features/dashboard/pageLoading.js";
 
@@ -418,9 +419,12 @@ export default function MyStore() {
               <PlatformBarsMobile />
             </div>
             <div className="hidden min-h-0 w-full flex-1 items-center justify-center md:flex">
-              <div className="h-[180px] w-full">
+              <ChartText
+                text={`Orders by platform: ${platformChartData.map((p) => `${p.name} ${p.orders}`).join(", ")}`}
+                className="h-[180px] w-full"
+              >
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={platformChartData} barSize={40} barCategoryGap="15%">
+                  <BarChart accessibilityLayer={false} data={platformChartData} barSize={40} barCategoryGap="15%">
                     <Bar {...chartDraw} dataKey="orders" radius={[6, 6, 0, 0]} barSize={40}>
                       {platformChartData.map((entry) => (
                         <Cell key={entry.name} fill={PLATFORM_COLORS[entry.name] ?? "#5ac422"} />
@@ -446,7 +450,7 @@ export default function MyStore() {
                     />
                   </BarChart>
                 </ResponsiveContainer>
-              </div>
+              </ChartText>
             </div>
             </>
             )}
