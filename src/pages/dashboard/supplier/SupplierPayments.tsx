@@ -5,6 +5,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import PaymentStatusPill from "../../../features/dashboard/components/PaymentStatusPill.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
@@ -38,7 +39,7 @@ const pendingPayout = supplierOrders
 const statCards = [
   { value: `$${totalEarned.toLocaleString()}`, label: "Total Earned", color: "#5ac422" },
   { value: `$${earnedThisMonth.toLocaleString()}`, label: "This Month", color: "#ffffff" },
-  { value: `$${pendingPayout.toLocaleString()}`, label: "Pending Payout", color: "#facc15" },
+  { value: `$${pendingPayout.toLocaleString()}`, label: "Pending Payout", color: "#fb923c" },
 ];
 
 const mockSupplierPayments: SupplierPayment[] = [...supplierOrders]
@@ -51,23 +52,6 @@ const mockSupplierPayments: SupplierPayment[] = [...supplierOrders]
   }));
 
 const earningsByMonth = getSupplierEarningsByMonth(8);
-
-function PaymentStatusBadge({ status }: { status: SupplierPayment["status"] }) {
-  if (status === "paid") {
-    return (
-      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-green-500">
-        <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-        Paid
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-yellow-400">
-      <span className="h-1.5 w-1.5 rounded-full bg-yellow-400" />
-      Pending
-    </span>
-  );
-}
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-GB", {
@@ -91,7 +75,7 @@ export default function SupplierPayments() {
         <DashboardPage header={<DashboardPageTitle>REVENUES</DashboardPageTitle>}>
           {/* ── Stat cards ────────────────────────────────────────────────── */}
           <SummaryCard className="md:hidden" figures={statCards.map(({ label, value }) => ({ label, value }))} />
-          <div className="hidden min-h-[150px] w-full grid-cols-3 gap-6 md:grid">
+          <div className="hidden min-h-[180px] w-full grid-cols-3 gap-6 md:grid">
             {statCards.map((card) => (
               <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
             ))}
@@ -173,7 +157,7 @@ export default function SupplierPayments() {
                 if (key === "orderId") return <span className="font-mono text-[12px] text-white/60">{p.orderId}</span>;
                 if (key === "date") return formatDate(p.date);
                 if (key === "amount") return <span className="font-semibold text-white">{p.amount}</span>;
-                if (key === "status") return <PaymentStatusBadge status={p.status} />;
+                if (key === "status") return <PaymentStatusPill status={p.status} />;
                 return null;
               }}
             />

@@ -140,7 +140,7 @@ export default function SupplierHome() {
           </DashboardCard>
 
           {/* ── 1. STATUS CARDS ───────────────────────────────────────────── */}
-          <div className="hidden min-h-[150px] grid-cols-3 gap-6 md:grid">
+          <div className="hidden min-h-[180px] grid-cols-3 gap-6 md:grid">
             {statusTile("pending", 0)}
             {statusTile("in_production", 1)}
             <StatusBadge

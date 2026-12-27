@@ -1,17 +1,17 @@
 # Delivery Status
 
-State of the code on branch `feat/dashboard-ux`, 2026-12-23. "Built" means present and checked in a desktop browser at phone size. Nothing has been reviewed by the team, merged, or tested on a real phone. Item numbers refer to EXPERIENCE.md, Changes From Today's Code.
+State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means present and checked in a desktop browser at phone size. Nothing has been reviewed by the team, merged, or tested on a real phone. Item numbers refer to EXPERIENCE.md, Changes From Today's Code.
 
 | Capability | State | Missing |
 |---|---|---|
-| CAP-1 | Built | Badge above 99, spoken badge text and current-page mark; Users and Suppliers as one item; avatar is 36px, needs 44px |
+| CAP-1 | Built | Badge above 99, spoken badge text and current-page mark; avatar is 36px, needs 44px |
 | CAP-2 | Built | "All clear" line; label "Commissions Collected" |
-| CAP-3 | Built | (nothing known) |
+| CAP-3 | Built, checked in story 1 | (nothing known) |
 | CAP-4 | Built | Reject on Home and the order page already sets Issue |
-| CAP-5 | Built, not committed | Reject on the notification page; a way for Admin to resolve; Contact and Save Note only show a message |
-| CAP-6 | Built, filter not committed | Add Product and Edit buttons still show on a phone; Clear Filter link; scroll position after Back (the page returns to the top) |
+| CAP-5 | Built | Reject on the notification page; a way for Admin to resolve; Contact and Save Note only show a message |
+| CAP-6 | Built | Add Product and Edit buttons still show on a phone; Clear Filter link; scroll position after Back (the page returns to the top) |
 | CAP-7 | Built | (nothing known) |
-| CAP-8 | Built | Cancelled accent is still red, should be grey |
+| CAP-8 | Built, checked in story 1 | (nothing known) |
 | CAP-9 | Mostly built | Revenues payment history is still a scrolling table |
 | CAP-10 | Partly built | Saving state, unsaved-changes check and field errors on all forms |
 | CAP-11 | Not built | Failure states and Try Again; empty and not-found texts exist only in part |
@@ -20,6 +20,8 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-23. "Built" means prese
 | CAP-14 | Built | (nothing known) |
 | CAP-15 | Not built | Everything; open question in SPEC.md |
 
-Commits: `18861c0` (shell, homes, colors, detail pages, buttons), `4c4ba6c` (Admin Payments), `5d9d9c6` (current demo data). The filter select and notification actions are in the working tree only.
+Commits: `18861c0` (shell, homes, colors, detail pages, buttons), `4c4ba6c` (Admin Payments), `5d9d9c6` (current demo data). `5d000ac` (filter select, notification actions). Story 1 is done and committed after these; story 12 (one Users item for Admin) was built with it.
+
+**Next:** story 2 in `stories.yaml`. Stories 3 to 11, 13 and 14 follow in order.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.

@@ -209,7 +209,7 @@ function RowMenu({
               setOpen(false);
               onOpenDispute();
             }}
-            className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm text-yellow-400 transition-colors hover:bg-white/[0.06] hover:text-yellow-300"
+            className="flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 transition-colors hover:bg-white/[0.06] hover:text-red-300"
           >
             Open Dispute <span>⚑</span>
           </div>

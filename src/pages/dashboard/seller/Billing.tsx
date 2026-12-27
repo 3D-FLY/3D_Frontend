@@ -11,6 +11,7 @@ import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?ur
 import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
 import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import PaymentStatusPill from "../../../features/dashboard/components/PaymentStatusPill.js";
 import { money, roundMoney } from "../../../features/dashboard/money.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
@@ -135,23 +136,6 @@ function ProductTick({ x, y, payload }: { x?: number; y?: number; payload?: { va
   );
 }
 
-function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
-  if (status === "paid") {
-    return (
-      <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-green-500">
-        <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-        Paid
-      </span>
-    );
-  }
-  return (
-    <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-yellow-400">
-      <span className="h-1.5 w-1.5 rounded-full bg-yellow-400" />
-      Pending
-    </span>
-  );
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function BillingPage() {
@@ -167,7 +151,7 @@ export default function BillingPage() {
 
           {/* ── Section 1a — Primary stats ──────────────────────────────── */}
           <SummaryCard className="md:hidden" figures={summaryFigures} />
-          <div className="hidden min-h-[150px] w-full grid-cols-3 gap-6 md:grid">
+          <div className="hidden min-h-[180px] w-full grid-cols-3 gap-6 md:grid">
             {primaryStatCards.map((card) => (
               <StatusBadge key={card.label} count={card.value} label={card.label} color={card.color} />
             ))}
@@ -321,7 +305,7 @@ export default function BillingPage() {
                     <span className="text-[13px] font-semibold text-zinc-100">{inv.id}</span>
                     <span className="text-[12px] text-zinc-400">{inv.date}</span>
                   </div>
-                  <InvoiceStatusBadge status={inv.status} />
+                  <PaymentStatusPill status={inv.status} />
                   <span className="text-[13px] font-semibold text-white">{inv.amount}</span>
                   <button
                     type="button"
@@ -352,7 +336,7 @@ export default function BillingPage() {
                 if (key === "id")     return <span className="font-mono text-[12px] text-white/60">{inv.id}</span>;
                 if (key === "date")   return inv.date;
                 if (key === "amount") return <span className="font-semibold text-white">{inv.amount}</span>;
-                if (key === "status") return <InvoiceStatusBadge status={inv.status} />;
+                if (key === "status") return <PaymentStatusPill status={inv.status} />;
                 if (key === "download") {
                   return (
                     <button

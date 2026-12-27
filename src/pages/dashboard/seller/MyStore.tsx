@@ -325,7 +325,7 @@ export default function MyStore() {
     
 
           {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
-          <StatusBadgeGrid>
+          <StatusBadgeGrid className="[--tile-min-h:240px]">
             {SELLER_STATUS.map(({ status, count }, i) => {
               const cfg = getStatusConfig(status);
               return (

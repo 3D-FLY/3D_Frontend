@@ -3,18 +3,11 @@ import { Store } from "lucide-react";
 import ActiveBadge from "../../../features/dashboard/components/ActiveBadge.js";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
-import ActionButton from "../../../features/dashboard/components/ActionButton.js";
-import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
+import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
-import { getAdminStores, removeAdminStore, type StorePlan } from "./adminStores.js";
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-const PLAN_BADGE: Record<StorePlan, string> = {
-  basic:      "bg-zinc-700/60 text-zinc-400 border border-zinc-600/40",
-  pro:        "bg-[#22a8c4]/15 text-[#22a8c4] border border-[#22a8c4]/30",
-  enterprise: "bg-[#a855f7]/15 text-[#a855f7] border border-[#a855f7]/30",
-};
+import AdminUsersHeader from "./AdminUsersHeader.js";
+import { getAdminStores, removeAdminStore } from "./adminStores.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function UsersPage() {
@@ -41,21 +34,7 @@ export default function UsersPage() {
   return (
     <DashboardLayout role="admin">
       <DashboardPage
-        header={
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <DashboardPageTitle>Stores</DashboardPageTitle>
-              <span className="rounded-full bg-[#22a8c4]/15 border border-[#22a8c4]/30 px-2.5 py-0.5 text-[13px] font-bold text-[#22a8c4]">
-                {stores.length}
-              </span>
-            </div>
-            <ActionButton
-              onClick={() => navigate("/dashboard/admin/users/new")} variant="primary"
-            >
-              Add Store
-            </ActionButton>
-          </div>
-        }
+        header={<AdminUsersHeader active="stores" />}
       >
         {/* Search */}
         <input
@@ -63,7 +42,7 @@ export default function UsersPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, city, or email…"
-          className="w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#22a8c4] transition-colors"
+          className="w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-green-500 transition-colors"
         />
 
         {/* Cards grid */}
@@ -74,16 +53,16 @@ export default function UsersPage() {
             {filtered.map((store, i) => (
               <StaggerItem key={store.id} index={i}>
               <EntityCard
-                icon={<Store size={32} color="#22a8c4" strokeWidth={1.5} />}
-                accentColor="#22a8c4"
+                icon={<Store size={32} color="#5ac422" strokeWidth={1.5} />}
+                accentColor="#5ac422"
                 name={store.name}
                 subtitle={store.city}
                 badges={
                   <>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${PLAN_BADGE[store.plan]}`}>
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-zinc-400">
                       {store.plan}
                     </span>
-                    <ActiveBadge active={store.active} color="#22a8c4" />
+                    <ActiveBadge active={store.active} color="#5ac422" />
                   </>
                 }
                 onClick={() => navigate(`/dashboard/admin/users/${store.id}`)}

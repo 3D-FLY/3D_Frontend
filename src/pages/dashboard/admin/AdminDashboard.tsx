@@ -14,15 +14,15 @@ import OrderAttentionList from "../../../features/dashboard/components/OrderAtte
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
-import { getNotificationsByRole } from "../../../data/mockNotifications.js";
+import { getNotificationsByRole, type Notification } from "../../../data/mockNotifications.js";
 import { mockOrders } from "../../../data/mockOrders.js";
 import { mockSellers } from "../../../data/mockSellers.js";
 
 // Everything not resolved yet, seen or not: opening the Notifications page must not empty Home.
-const openNotifications = getNotificationsByRole("admin").filter((n) => n.status !== "resolved");
+const getOpenNotifications = () => getNotificationsByRole("admin").filter((n) => n.status !== "resolved");
 
-const attentionOrders: OrderAttention[] = openNotifications
-  .map((a) => ({
+const toAttentionOrders = (notifications: Notification[]): OrderAttention[] =>
+  notifications.map((a) => ({
     id: a.id,
     orderId: a.orderId.replace("#", ""),
     reason: a.reason as OrderAttention["reason"],
@@ -34,16 +34,9 @@ const attentionOrders: OrderAttention[] = openNotifications
 const ordersPath = (status?: OrderStatusKey) =>
   `/dashboard/admin/orders${status ? `?status=${status}` : ""}`;
 
-const getStatusCards = () => [
-  { count: mockOrders.length, label: "Total Orders", accentColor: "green" as const, to: ordersPath() },
-  { count: mockOrders.filter((o) => o.status === "pending").length, label: ORDER_STATUS_CONFIG.pending.label, accentColor: ORDER_STATUS_CONFIG.pending.accentColor, to: ordersPath("pending") },
-  { count: mockOrders.filter((o) => o.status === "in_production").length, label: ORDER_STATUS_CONFIG.in_production.label, accentColor: ORDER_STATUS_CONFIG.in_production.accentColor, to: ordersPath("in_production") },
-  { count: mockOrders.filter((o) => o.status === "issue").length, label: ORDER_STATUS_CONFIG.issue.label, accentColor: ORDER_STATUS_CONFIG.issue.accentColor, to: ordersPath("issue") },
-];
+// ── Home: this month vs last month, and the four waiting statuses ─────
 
-// ── Mobile home: this month vs last month, and the four waiting statuses ─────
-
-const MOBILE_TILE_STATUSES = ["pending", "in_production", "ready", "issue"] as const satisfies readonly OrderStatusKey[];
+const TILE_STATUSES = ["pending", "in_production", "ready", "issue"] as const satisfies readonly OrderStatusKey[];
 
 function monthStats(ref: Date) {
   const orders = mockOrders.filter((o) => isSameMonth(o.createdAt, ref));
@@ -89,7 +82,7 @@ const searchInputClass =
   "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
 
 export default function AdminDashboard() {
-  const [statusCards] = useState(getStatusCards);
+  const [openNotifications] = useState(getOpenNotifications);
   const [recentOrders] = useState(getRecentOrders);
   const navigate = useNavigate();
 
@@ -116,10 +109,19 @@ export default function AdminDashboard() {
             },
           ]}
         />
-        <StatusBadgeGrid className="md:hidden">
-          {MOBILE_TILE_STATUSES.map((status, i) => (
+        <StatusBadgeGrid>
+          {/* Desktop starts with Total Orders; mobile shows Ready instead */}
+          <StatusBadge
+            className="max-md:hidden"
+            count={mockOrders.length}
+            label="Total Orders"
+            accentColor="green"
+            onClick={() => navigate(ordersPath())}
+          />
+          {TILE_STATUSES.map((status, i) => (
             <StatusBadge
               key={status}
+              className={status === "ready" ? "md:hidden" : ""}
               index={i}
               count={mockOrders.filter((o) => o.status === status).length}
               label={ORDER_STATUS_CONFIG[status].label}
@@ -132,22 +134,9 @@ export default function AdminDashboard() {
           <NotificationRowsMobile role="admin" notifications={openNotifications} />
         </DashboardCard>
 
-        <StatusBadgeGrid className="max-md:hidden">
-          {statusCards.map((card, i) => (
-            <StatusBadge
-              key={card.label}
-              index={i}
-              count={card.count}
-              label={card.label}
-              accentColor={card.accentColor}
-              onClick={() => navigate(card.to)}
-            />
-          ))}
-        </StatusBadgeGrid>
-
         <div className="hidden items-stretch gap-6 md:grid lg:grid-cols-2">
           <DashboardCard index={0} title="Notifications" autoHeight className="h-full" viewAllTo="/dashboard/admin/notifications">
-            <OrderAttentionList items={attentionOrders} />
+            <OrderAttentionList items={toAttentionOrders(openNotifications)} />
           </DashboardCard>
 
           <div className="flex h-full min-h-0 flex-col gap-6">

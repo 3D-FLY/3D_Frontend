@@ -1,7 +1,8 @@
 import { type CSSProperties, type ReactNode, useState, useEffect, useCallback } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { motion } from "framer-motion";
-import { EASE_SOFT } from "./motion.js";
+import { EASE_SOFT, SLIDE_TRANSITION } from "./motion.js";
+import { useOpenedInPlace } from "./inPlaceNavigation.js";
 import DashboardNavbar from "./components/DashboardNavbar.js";
 import Sidebar, { roleLabels } from "./components/Sidebar.js";
 import type { SidebarRole } from "./components/Sidebar.js";
@@ -48,6 +49,8 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
   const { pathname } = useLocation();
   // Back/forward (POP) enters from the left, new navigation enters from the right.
   const enterX = useNavigationType() === "POP" ? -14 : 14;
+  // The Stores / Suppliers switch: the page stays still, only the list inside changes.
+  const inPlace = useOpenedInPlace();
   const [collapsed, setCollapsed] = useState(false);
 
   const handleScroll = useCallback(() => {
@@ -154,17 +157,20 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
             height: 500, 
             background: "radial-gradient(circle, #6B7280 0%, transparent 90%)", 
             filter: "blur(150px)", opacity: 0.4, transform: "translate(-20%, -5%)" }} />
-          <div style={{ position: "absolute", top: "50%", right: 0, width: 300, height: 300, background: "radial-gradient(circle, #6B7280 0%, transparent 80%)", filter: "blur(110px)", opacity: 0.4, transform: "translate(40%, -50%)" }} />
-          <div style={{ position: "absolute", bottom: 0, left: 0, width: 300, height: 300, background: "radial-gradient(circle, #6B7280 0%, transparent 80%)", filter: "blur(140px)", opacity: 0.4, transform: "translate(-20%, 30%)" }} />
-          {mobileNav ? (
-            <>
-              {/* Mobile: horizontally centered so the whole top of the turtle shows */}
-              <Turtle left="50%" bottom="0" width="100vw" translateX="-50%" translateY="25%" opacity={0.15} zIndex={0} className="md:hidden" />
-              <Turtle right="0" bottom="0" width="100vw" translateX="50%" translateY="25%" opacity={0.15} zIndex={0} className="hidden md:block" />
-            </>
-          ) : (
-            <Turtle right="0" bottom="0" width="100vw" translateX="50%" translateY="25%" opacity={0.15} zIndex={0} />
-          )}
+          {/* Placed by page height, so after an in-place switch they fade in at their new spot instead of jumping */}
+          <motion.div initial={inPlace ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={SLIDE_TRANSITION}>
+            <div style={{ position: "absolute", top: "50%", right: 0, width: 300, height: 300, background: "radial-gradient(circle, #6B7280 0%, transparent 80%)", filter: "blur(110px)", opacity: 0.4, transform: "translate(40%, -50%)" }} />
+            <div style={{ position: "absolute", bottom: 0, left: 0, width: 300, height: 300, background: "radial-gradient(circle, #6B7280 0%, transparent 80%)", filter: "blur(140px)", opacity: 0.4, transform: "translate(-20%, 30%)" }} />
+            {mobileNav ? (
+              <>
+                {/* Mobile: horizontally centered so the whole top of the turtle shows */}
+                <Turtle left="50%" bottom="0" width="100vw" translateX="-50%" translateY="25%" opacity={0.15} zIndex={0} className="md:hidden" />
+                <Turtle right="0" bottom="0" width="100vw" translateX="50%" translateY="25%" opacity={0.15} zIndex={0} className="hidden md:block" />
+              </>
+            ) : (
+              <Turtle right="0" bottom="0" width="100vw" translateX="50%" translateY="25%" opacity={0.15} zIndex={0} />
+            )}
+          </motion.div>
         </div>
 
         <div
@@ -178,7 +184,7 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
         >
           <motion.div
             key={pathname}
-            initial={{ opacity: 0, x: enterX, y: 12 }}
+            initial={inPlace ? false : { opacity: 0, x: enterX, y: 12 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
             transition={{ duration: 0.4, ease: EASE_SOFT }}
           >

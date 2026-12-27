@@ -144,17 +144,17 @@ Applies to every kind of status in every role. This is the **target**; the code 
 
 | Token | Meaning | Order statuses | Notification statuses | Other |
 |---|---|---|---|---|
-| `{colors.status-action}` | Waiting for someone to act | Pending | Open | |
+| `{colors.status-action}` | Waiting for someone to act | Pending | Open | Payment Pending |
 | `{colors.status-queued}` | Confirmed, waiting its turn | Accepted, Ready | | Draft |
 | `{colors.status-progress}` | Moving | Printing, Shipped | In Progress | |
 | `{colors.status-done}` | Finished or healthy | DONE | Resolved | Active, Published, Paid |
-| `{colors.status-problem}` | Something is wrong | Issue | | |
-| `{colors.status-inactive}` | Ended or off | Cancelled | | Inactive |
+| `{colors.status-problem}` | Something is wrong | Issue | | Payment Failed, connection Error |
+| `{colors.status-inactive}` | Ended or off | Cancelled | | Inactive, Unavailable |
 
 - **Ready** is yellow, not green: it is printed but still has to be shipped, so it is waiting its turn like Accepted.
 - **Notifications** carry a colored strip on the left that shows their status (Open, In Progress, Resolved), never their type. The title names the type.
 - Plan tiers (Basic, Pro, Enterprise) are a type, not a status. They use a neutral pill: `{colors.ink-secondary}` on glass.
-- The teal `#22a8c4` used across Admin user and store pages has no meaning in this system. Replace it with brand green for actions and white for figures.
+- Teal `#22a8c4` has no meaning in this system. Use brand green for actions and white for figures.
 - Chart series may use platform colors, always with a text label beside them.
 
 ### Contrast
@@ -205,7 +205,7 @@ Names match `EXPERIENCE.md`. The code component is in parentheses.
 - **Bottom Bar** (`MobileBottomNav`): icon above label. The active item is brand green *and* has a second cue: a short bar on its top edge.
 - **Profile Menu** (`UserMenu`): dark panel under the avatar, `{spacing.row-min}` rows, Sign out in red at the end.
 - **Summary Card**: two equal figures with a thin divider. Each has a label, a white number, and a trend line. Trend is green when up and `{colors.ink-secondary}` when flat or down. About 105px high.
-- **Status Tile** (`StatusBadge` in `StatusBadgeGrid`): two per row. Centered number in the status color, with the label inside the tile below it. A small chevron next to the label marks a tile that opens something. No colored strip. Same look on mobile and desktop.
+- **Status Tile** (`StatusBadge` in `StatusBadgeGrid`): two per row. Centered number in the status color, with the label inside the tile below it. A small chevron next to the label marks a tile that opens something. No colored strip. This look is **mobile only**. Desktop keeps its original tile: the number in a box, the label under the box, no chevron.
 - **Card** (`DashboardCard`): title left, "View All" right, hairline, then rows.
 - **List Row**: title, one quiet line, chevron. No fill or border of its own.
 - **Notification Row** (`NotificationListItem`): a List Row with a 4px status-colored strip on the left. The status label is also available to screen readers.
@@ -215,7 +215,7 @@ Names match `EXPERIENCE.md`. The code component is in parentheses.
 - **Status Pill** (`OrderStatusPill`, `ActiveBadge`): text on a 10% tint of its own color, always with the label.
 - **Filter Select** (`FilterSelect`, mobile): a full-width field, `{spacing.tap-target-min}` high, styled like the search field. Quiet label ("Status:"), then the current choice with its status dot, and a chevron. Options open in a popup from the bottom edge, with a check mark on the current one.
 - **Filter Chips** (desktop only): selected is green text on a green tint with a visible border.
-- **Segmented Control** (new, Admin only if Users and Suppliers merge): two halves in a rounded track, selected half filled.
+- **Segmented Control** (Admin Users page, mobile only): two halves in a rounded track, selected half filled with brand green, a count beside each label.
 - **Best Seller Card** (Seller): own card, 120px product image (96px today), name, orders and revenue.
 - **Chart Card**: Recharts defaults from `.claude/rules/styling.md`, about 150px plot height, axis text in `{colors.ink-secondary}`.
 - **Empty Line**: the card stays and shows one line in `{colors.ink-secondary}`.
@@ -236,6 +236,7 @@ Style: **soft**. A short slide that shows where you went, then stillness. Motion
 | Message with Undo | Rises 16px and fades in, `{motion.duration-enter}` | Fades out, `{motion.duration-exit}` |
 | Row that leaves a list | (none) | Fades, then closes its height with `{motion.ease-resize}`, `{motion.duration-enter}`, so the rows below move up |
 
+- **Active mark** (bottom bar line, Stores / Suppliers switch): slides from the previous item to the new one while the text colors fade, `{motion.duration-enter}` with `{motion.ease-enter}`. The bar itself never moves or disappears. With the switch, the title, switch and search stay still and only the list fades in, all cards together.
 - **Button press:** shrinks to `{motion.press-scale}` and back, 160ms in all.
 - **Status change in place:** the pill cross-fades, `{motion.duration-exit}`. The row does not move.
 - **Filter change:** the list cross-fades, `{motion.duration-exit}`, without a stagger.

@@ -32,7 +32,7 @@ export default function EntityCard({
 
   return (
     <div
-      className="flex aspect-square flex-col overflow-hidden rounded-2xl border bg-[rgba(149,149,149,0.1)] backdrop-blur-[12px] hover:brightness-110 transition-all md:aspect-auto md:overflow-visible"
+      className="flex h-full flex-col rounded-2xl border bg-[rgba(149,149,149,0.1)] backdrop-blur-[12px] hover:brightness-110 transition-all md:h-auto"
       style={{ borderColor: cardHovered ? `${accentColor}80` : "rgba(255,255,255,0.1)" }}
       onMouseEnter={() => setCardHovered(true)}
       onMouseLeave={() => setCardHovered(false)}
@@ -43,7 +43,7 @@ export default function EntityCard({
         tabIndex={0}
         onClick={onClick}
         onKeyDown={(e) => e.key === "Enter" && onClick?.()}
-        className="flex min-h-0 flex-1 flex-col gap-1.5 p-3 cursor-pointer md:flex-none md:gap-2 md:px-5 md:pt-5 md:pb-4"
+        className="flex flex-1 flex-col gap-1.5 p-3 cursor-pointer md:flex-none md:gap-2 md:px-5 md:pt-5 md:pb-4"
       >
         <div className="[&_svg]:h-6 [&_svg]:w-6 md:[&_svg]:h-8 md:[&_svg]:w-8">{icon}</div>
 

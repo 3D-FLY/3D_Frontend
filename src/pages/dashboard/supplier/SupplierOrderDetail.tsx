@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Copy, Check, Box } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import PaymentStatusPill from "../../../features/dashboard/components/PaymentStatusPill.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
@@ -305,9 +306,7 @@ export default function SupplierOrderDetail() {
                     <span className="text-[14px] font-bold text-green-500">${order.payment.toFixed(2)}</span>
                   </DetailRow>
                   <DetailRow label="Status">
-                    <span className={order.status === "shipped" || order.status === "ready" || order.status === "delivered" ? "text-[13px] font-semibold text-green-500" : "text-[13px] font-semibold text-yellow-400"}>
-                      {order.status === "shipped" || order.status === "ready" || order.status === "delivered" ? "Paid" : "Pending"}
-                    </span>
+                    <PaymentStatusPill status={["ready", "shipped", "delivered"].includes(order.status) ? "paid" : "pending"} />
                   </DetailRow>
                   <DetailRow label="Date">
                     <span className="text-[13px] text-zinc-200">{formatDate(order.date)}</span>

@@ -11,7 +11,7 @@ export const ORDER_STATUS_KEYS = [
 
 export type OrderStatusKey = (typeof ORDER_STATUS_KEYS)[number];
 
-export type StatusAccentColor = "green" | "yellow" | "orange" | "blue" | "red";
+export type StatusAccentColor = "green" | "yellow" | "orange" | "blue" | "red" | "grey";
 
 export interface StatusConfig {
   label: string;
@@ -32,7 +32,7 @@ export const ORDER_STATUS_CONFIG: Record<OrderStatusKey, StatusConfig> = {
   shipped:       { label: "Shipped",       dot: "bg-sky-400",    text: "text-sky-400",    border: "border-sky-400/30",    bg: "bg-sky-400/10",    accentColor: "blue"   },
   delivered:     { label: "DONE",          dot: "bg-green-400",  text: "text-green-400",  border: "border-green-400/30",  bg: "bg-green-400/10",  accentColor: "green"  },
   issue:         { label: "Issue",         dot: "bg-red-400",    text: "text-red-400",    border: "border-red-400/30",    bg: "bg-red-400/10",    accentColor: "red"    },
-  cancelled:     { label: "Cancelled",     dot: "bg-zinc-500",   text: "text-zinc-400",   border: "border-zinc-600/30",   bg: "bg-zinc-700/20",   accentColor: "red"    },
+  cancelled:     { label: "Cancelled",     dot: "bg-zinc-500",   text: "text-zinc-400",   border: "border-zinc-600/30",   bg: "bg-zinc-700/20",   accentColor: "grey"   },
 };
 
 export const getStatusConfig = (status: OrderStatusKey) => ORDER_STATUS_CONFIG[status];

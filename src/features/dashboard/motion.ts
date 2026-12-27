@@ -8,3 +8,6 @@ export const EASE_SOFT = [0.22, 1, 0.36, 1] as const;
 export function staggerDelay(index: number, step = 0.06, cap = 10): number {
   return Math.min(index, cap) * step;
 }
+
+/** Active mark that moves between items: the mobile bottom bar and the Stores / Suppliers switch. */
+export const SLIDE_TRANSITION = { duration: 0.28, ease: EASE_SOFT };

@@ -292,7 +292,7 @@ export default function SupplierCapabilities() {
                     aria-checked={isActive}
                     onClick={() => setIsActive((v) => !v)}
                     className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus:outline-none ${
-                      isActive ? "border-green-500 bg-green-500" : "border-red-400/50 bg-red-400/20"
+                      isActive ? "border-green-500 bg-green-500" : "border-zinc-500 bg-zinc-700/60"
                     }`}
                   >
                     <span
@@ -301,7 +301,7 @@ export default function SupplierCapabilities() {
                       }`}
                     />
                   </button>
-                  <span className={`text-[13px] font-semibold transition-colors ${isActive ? "text-green-500" : "text-red-400"}`}>
+                  <span className={`text-[13px] font-semibold transition-colors ${isActive ? "text-green-500" : "text-zinc-400"}`}>
                     {isActive ? "Available" : "Unavailable"}
                   </span>
                 </div>

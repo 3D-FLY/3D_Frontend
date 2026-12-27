@@ -75,7 +75,7 @@ A pain to solve. Store owners, print-farm suppliers and the platform admin check
 
 ## Non-goals
 
-- A new desktop layout. Desktop shares only colors, tiles, buttons, detail pages and motion.
+- A new desktop layout. Desktop shares only colors, buttons, detail pages and motion; its status tiles keep their original design.
 - A server, real payments, real messages to sellers or suppliers.
 - Maps and the Admin Stores page on phones.
 - Tablet and landscape layouts, and offline use.

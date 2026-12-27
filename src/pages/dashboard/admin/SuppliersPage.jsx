@@ -5,8 +5,8 @@ import ActiveBadge from "../../../features/dashboard/components/ActiveBadge.js";
 import EntityCard from "../../../features/dashboard/components/EntityCard.js";
 import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
-import ActionButton from "../../../features/dashboard/components/ActionButton.js";
-import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
+import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
+import AdminUsersHeader from "./AdminUsersHeader.js";
 import { getAdminSuppliers, removeAdminSupplier } from "./adminSuppliers.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -35,21 +35,7 @@ export default function SuppliersPage() {
   return (
     <DashboardLayout role="admin">
       <DashboardPage
-        header={
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <DashboardPageTitle>Suppliers</DashboardPageTitle>
-              <span className="rounded-full bg-[#5ac422]/15 border border-[#5ac422]/30 px-2.5 py-0.5 text-[13px] font-bold text-[#5ac422]">
-                {suppliers.length}
-              </span>
-            </div>
-            <ActionButton
-              onClick={() => navigate("/dashboard/admin/suppliers/new")} variant="primary"
-            >
-              Add Supplier
-            </ActionButton>
-          </div>
-        }
+        header={<AdminUsersHeader active="suppliers" />}
       >
         {/* Search */}
         <input

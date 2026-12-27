@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import PaymentStatusPill from "../../../features/dashboard/components/PaymentStatusPill.js";
 import { money, roundMoney } from "../../../features/dashboard/money.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
@@ -126,23 +127,6 @@ const statCards = [
   { label: "Net Balance",       value: money(totalCommissions), color: "#a855f7" },
 ];
 
-// Same color meanings as order statuses: green done, orange waiting, red problem.
-const TX_STATUS: Record<Transaction["status"], { label: string; text: string; dot: string }> = {
-  paid:    { label: "Paid",    text: "text-green-400",  dot: "bg-green-400" },
-  pending: { label: "Pending", text: "text-orange-400", dot: "bg-orange-400" },
-  failed:  { label: "Failed",  text: "text-red-400",    dot: "bg-red-400" },
-};
-
-function TxStatus({ status }: { status: Transaction["status"] }) {
-  const cfg = TX_STATUS[status];
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide ${cfg.text}`}>
-      <span className={`h-2 w-2 shrink-0 rounded-full ${cfg.dot}`} />
-      {cfg.label}
-    </span>
-  );
-}
-
 type Filter = "6M" | "1Y" | "All";
 
 /** Months shown per filter, counted back from the latest month with data. */
@@ -179,7 +163,7 @@ export default function FinancePage() {
         Mark Paid
       </ActionButton>
     ) : (
-      <TxStatus status="paid" />
+      <PaymentStatusPill status="paid" />
     );
 
   return (
@@ -295,7 +279,7 @@ export default function FinancePage() {
               orders={transactions.map((tx) => ({
                 id: tx.id,
                 detail: `${tx.store} · ${tx.date}`,
-                badge: <TxStatus status={tx.status} />,
+                badge: <PaymentStatusPill status={tx.status} />,
                 amount: money(tx.amount),
               }))}
               onSelect={(id) => navigate(`/dashboard/admin/orders/${id.replace("#", "")}`)}
@@ -318,7 +302,7 @@ export default function FinancePage() {
                 if (key === "date") return tx.date;
                 if (key === "store") return tx.store;
                 if (key === "amount") return money(tx.amount);
-                if (key === "status") return <TxStatus status={tx.status} />;
+                if (key === "status") return <PaymentStatusPill status={tx.status} />;
                 return null;
               }}
             />

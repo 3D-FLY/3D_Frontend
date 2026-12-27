@@ -186,7 +186,9 @@ function App() {
             </Suspense>
           }
         />
-        <Route path="/dashboard/seller/*" element={<MyStore />} />
+        {/* Dashboard homes have a Suspense wrapper although they are not lazy: the shared boundary keeps
+            the current page and its bars on screen while the next page loads. */}
+        <Route path="/dashboard/seller/*" element={<Suspense fallback={null}><MyStore /></Suspense>} />
         <Route path="/dashboard/store" element={<MyStore />} />
         <Route
           path="/dashboard/admin/suppliers/new"
@@ -316,7 +318,7 @@ function App() {
             </Suspense>
           }
         />
-        <Route path="/dashboard/admin/payments" element={<PaymentsPage />} />
+        <Route path="/dashboard/admin/payments" element={<Suspense fallback={null}><PaymentsPage /></Suspense>} />
         <Route
           path="/dashboard/admin/map"
           element={
@@ -325,7 +327,7 @@ function App() {
             </Suspense>
           }
         />
-        <Route path="/dashboard/admin/*" element={<AdminDashboard />} />
+        <Route path="/dashboard/admin/*" element={<Suspense fallback={null}><AdminDashboard /></Suspense>} />
 
         {/* Supplier dashboard routes */}
         <Route
@@ -393,7 +395,7 @@ function App() {
             </Suspense>
           }
         />
-        <Route path="/dashboard/supplier/*" element={<SupplierHomePage />} />
+        <Route path="/dashboard/supplier/*" element={<Suspense fallback={null}><SupplierHomePage /></Suspense>} />
 
         <Route path="/loading-preview" element={<LoadingPage />} />
 
