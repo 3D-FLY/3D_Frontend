@@ -30,7 +30,7 @@ function InitialsAvatar({ name, size = 32 }) {
   return (
     <div
       style={{ width: size, height: size, minWidth: size, fontSize: size * 0.35 }}
-      className="rounded-full bg-[#5ac422]/20 border border-[#5ac422]/30 flex items-center justify-center select-none font-bold text-[#5ac422] leading-none"
+      className="rounded-full bg-[#5ac422]/10 border border-[#5ac422]/30 flex items-center justify-center select-none font-bold text-[#5ac422] leading-none"
     >
       {initialsOf(name)}
     </div>
@@ -69,7 +69,7 @@ function ProfileHeader({ form }) {
             className="w-full h-full rounded-full object-cover"
           />
         ) : (
-          <div className="w-full h-full rounded-full bg-[#5ac422]/20 border-2 border-[#5ac422]/40 flex items-center justify-center select-none">
+          <div className="w-full h-full rounded-full bg-[#5ac422]/10 border-2 border-[#5ac422]/40 flex items-center justify-center select-none">
             <span className="text-[#5ac422] font-bold text-4xl max-md:text-2xl">{initialsOf(form.saved.name)}</span>
           </div>
         )}
@@ -131,7 +131,7 @@ function ProfileSection({ form, onPasswordSaved }) {
             type="button"
             onClick={() => setPwVisible((v) => !v)}
             aria-label={pwVisible ? "Hide password" : "Show password"}
-            className="text-zinc-500 transition-colors hover:text-zinc-300 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
+            className="text-zinc-400 transition-colors hover:text-zinc-200 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
           >
             {pwVisible ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -186,7 +186,7 @@ function RemoveAdminButton({ admin, onRemove, className = "" }) {
       disabled={isFixed}
       aria-label={`Remove ${admin.name}`}
       title={isFixed ? "Cannot remove Super Admin" : "Remove"}
-      className={`rounded-md p-1.5 text-zinc-600 max-md:text-zinc-400 transition-colors hover:bg-red-400/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-600 ${className}`}
+      className={`rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-red-400/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-400 ${className}`}
     >
       <Trash2 size={15} />
     </button>

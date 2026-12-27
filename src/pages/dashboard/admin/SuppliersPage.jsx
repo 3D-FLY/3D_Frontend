@@ -45,7 +45,7 @@ export default function SuppliersPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, city, or email…"
-          className="w-full max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors"
+          className="w-full max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-400 outline-none focus:border-[#5ac422] transition-colors"
         />
 
         {/* Cards grid */}

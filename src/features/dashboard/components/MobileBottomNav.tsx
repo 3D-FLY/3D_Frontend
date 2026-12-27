@@ -75,7 +75,7 @@ export default function MobileBottomNav({ role, items, className = "" }: MobileB
                   <span className="relative">
                     <Icon size={20} />
                     {showBadge && (
-                      <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-500 px-1 text-[10px] font-bold text-black">
+                      <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-500 px-1 text-[11px] font-bold text-black">
                         {unreadCount}
                       </span>
                     )}

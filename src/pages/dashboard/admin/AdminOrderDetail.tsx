@@ -112,7 +112,7 @@ export default function AdminOrderDetail() {
               {order.supplier ? (
                 <span className="text-sm font-semibold text-white">{order.supplier}</span>
               ) : (
-                <span className="text-sm italic text-zinc-500">Not assigned yet</span>
+                <span className="text-sm italic text-zinc-400">Not assigned yet</span>
               )}
             </DashboardCard>
 
@@ -120,7 +120,7 @@ export default function AdminOrderDetail() {
               {order.tracking ? (
                 <span className="font-mono text-sm font-semibold text-green-500">{order.tracking}</span>
               ) : (
-                <span className="text-sm italic text-zinc-500">No tracking yet</span>
+                <span className="text-sm italic text-zinc-400">No tracking yet</span>
               )}
             </DashboardCard>
 

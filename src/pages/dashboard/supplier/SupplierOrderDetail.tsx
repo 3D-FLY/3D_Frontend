@@ -174,7 +174,7 @@ export default function SupplierOrderDetail() {
             <DashboardCard title="Supplier Instructions" autoHeight withBackground={false} className="max-lg:order-7">
               <div className="flex flex-col gap-3">
                 <div>
-                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/40">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                     For supplier use only — not visible to customers
                   </p>
                   <ul className="flex flex-col gap-1.5 text-[12px] text-white/50">
@@ -193,7 +193,7 @@ export default function SupplierOrderDetail() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[12px] italic text-white/30">No special instructions for this order.</p>
+                  <p className="text-[12px] italic text-zinc-400">No special instructions for this order.</p>
                 )}
               </div>
             </DashboardCard>
@@ -228,7 +228,7 @@ export default function SupplierOrderDetail() {
                         {statusCfg.label}
                       </span>
                     </div>
-                    <span className="text-[11px] text-white/30">Change ▾</span>
+                    <span className="text-[11px] text-zinc-300">Change ▾</span>
                   </button>
 
                   {createPortal(
@@ -256,11 +256,11 @@ export default function SupplierOrderDetail() {
                               else updateStatus(s);
                               setStatusDropdownOpen(false);
                             }}
-                            className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-60 hover:opacity-100"}`}
+                            className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
                           >
                             <span className={`h-2 w-2 shrink-0 rounded-full ${optionCfg.dot}`} />
                             {optionCfg.label}
-                            {isActive && <span className="ml-auto text-[10px]">✓</span>}
+                            {isActive && <span className="ml-auto text-[11px]">✓</span>}
                           </button>
                         );
                       })}
@@ -284,7 +284,7 @@ export default function SupplierOrderDetail() {
                 )}
 
                 {order.status === "cancelled" && (
-                  <p className="text-center text-[12px] text-zinc-500">This order was cancelled.</p>
+                  <p className="text-center text-[12px] text-zinc-400">This order was cancelled.</p>
                 )}
               </div>
             </DashboardCard>
@@ -316,7 +316,7 @@ export default function SupplierOrderDetail() {
                   </ActionButton>
                 </div>
               ) : (
-                <p className="text-[12px] italic text-white/30">No 3D file attached to this product.</p>
+                <p className="text-[12px] italic text-zinc-400">No 3D file attached to this product.</p>
               )}
             </DashboardCard>
           </div>

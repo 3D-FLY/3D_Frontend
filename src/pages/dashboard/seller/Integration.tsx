@@ -99,14 +99,14 @@ const initialConnected: ConnectedStore[] = isDemoEmpty ? [] : [
 function ConnectionStatus({ status }: { status: ConnectedStore["status"] }) {
   if (status === "connected") {
     return (
-      <span className="flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-green-500">
-        <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+      <span className="flex items-center gap-1.5 rounded-full border border-green-400/30 bg-green-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-green-400">
+        <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
         Connected
       </span>
     );
   }
   return (
-    <span className="flex items-center gap-1.5 rounded-full border border-red-400/30 bg-red-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-red-400">
+    <span className="flex items-center gap-1.5 rounded-full border border-red-400/30 bg-red-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-red-300">
       <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
       Error
     </span>
@@ -166,7 +166,7 @@ function ConnectDialog({
         ))}
       </div>
 
-      <p className="text-[12px] leading-relaxed text-white/40">{PLATFORM_INSTRUCTIONS[platform]}</p>
+      <p className="text-[12px] leading-relaxed text-zinc-400">{PLATFORM_INSTRUCTIONS[platform]}</p>
 
       {form.failed && <FailedLine>{`Couldn't connect ${label}. Try again.`}</FailedLine>}
       <div className="flex gap-3 pt-1">
@@ -228,14 +228,14 @@ export default function IntegrationPage() {
                       <span className="text-[14px] font-semibold text-white">
                         {PLATFORM_LABELS[store.platform]}
                       </span>
-                      <span className="truncate text-[12px] text-white/40">
+                      <span className="truncate text-[12px] text-zinc-300">
                         {store.storeName} · {store.url}
                       </span>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 max-md:w-full max-md:justify-between">
                       <ConnectionStatus status={store.status} />
                       <ActionButton
-                        onClick={() => handleDisconnect(store)} variant="danger" size="sm"
+                        onClick={() => handleDisconnect(store)} variant="danger" size="sm" className="text-red-300!"
                       >
                         Disconnect
                       </ActionButton>
@@ -263,22 +263,22 @@ export default function IntegrationPage() {
                 <div
                   key={platform}
                   className={[
-                    "flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-white/[0.07] p-6 max-md:px-2 max-md:py-4 transition-colors",
+                    "flex flex-col items-center gap-4 rounded-xl border border-white/10 p-6 max-md:px-2 max-md:py-4 transition-colors",
                     comingSoon
-                      ? "cursor-not-allowed opacity-45"
-                      : "hover:border-white/20",
+                      ? "cursor-not-allowed bg-white/[0.02]"
+                      : "bg-white/[0.07] hover:border-white/20",
                   ].join(" ")}
                 >
                   <img
                     src={PLATFORM_ICONS[platform]}
                     alt={PLATFORM_LABELS[platform]}
-                    className="h-12 w-12 object-contain"
+                    className={`h-12 w-12 object-contain ${comingSoon ? "opacity-45" : ""}`}
                   />
-                  <span className="text-base font-semibold text-white">
+                  <span className={`text-base font-semibold ${comingSoon ? "text-zinc-300" : "text-white"}`}>
                     {PLATFORM_LABELS[platform]}
                   </span>
                   {comingSoon ? (
-                    <span className="rounded-md border border-white/15 bg-white/[0.06] px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white/60">
+                    <span className="rounded-md border border-white/15 bg-white/[0.06] px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-zinc-300">
                       Coming Soon
                     </span>
                   ) : (

@@ -63,7 +63,7 @@ function ColorDot({ color }: { color: string }) {
     );
   }
   return (
-    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
       {color}
     </span>
   );
@@ -73,10 +73,10 @@ function OptionBadge({ active, children }: { active: boolean; children: ReactNod
   return (
     <span
       className={[
-        "rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+        "rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
         active
           ? "border-green-500/40 bg-green-500/15 text-green-500"
-          : "border-white/10 bg-white/[0.03] text-zinc-500",
+          : "border-white/10 bg-white/[0.03] text-zinc-400",
       ].join(" ")}
     >
       {children}

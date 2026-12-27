@@ -132,7 +132,7 @@ export default function EntityFormPage({
                 />
               </button>
               <span
-                className={`w-14 text-sm font-semibold ${active ? "" : "text-zinc-500"}`}
+                className={`w-14 text-sm font-semibold ${active ? "" : "text-zinc-400"}`}
                 style={active ? { color: accentColor } : undefined}
               >
                 {active ? "Active" : "Inactive"}

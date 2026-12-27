@@ -8,10 +8,10 @@ export default function StoreDetailPage() {
       <DashboardPage title="Store Detail">
         <DashboardCard title="Store Detail" autoHeight>
           <div className="flex flex-col items-center justify-center py-20 gap-3">
-            <span className="text-[32px] font-extrabold uppercase italic tracking-widest text-white/10 select-none">
+            <span className="text-[32px] font-extrabold uppercase italic tracking-widest text-zinc-400 select-none">
               Coming Soon
             </span>
-            <span className="text-sm text-zinc-500">This section is under construction.</span>
+            <span className="text-sm text-zinc-400">This section is under construction.</span>
           </div>
         </DashboardCard>
       </DashboardPage>

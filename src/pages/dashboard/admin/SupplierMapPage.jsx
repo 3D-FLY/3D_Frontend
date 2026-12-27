@@ -65,11 +65,11 @@ const selectStyles = {
   }),
   singleValue:        (base) => ({ ...base, color: "#e8f5e8", fontSize: 13 }),
   input:              (base) => ({ ...base, color: "#e8f5e8" }),
-  placeholder:        (base) => ({ ...base, color: "#6b7280", fontSize: 13 }),
+  placeholder:        (base) => ({ ...base, color: "#a1a1aa", fontSize: 13 }),
   indicatorSeparator: (base) => ({ ...base, background: "rgba(255,255,255,0.1)" }),
   dropdownIndicator:  (base) => ({ ...base, color: "#5ac422", "&:hover": { color: "#5ac422" } }),
   clearIndicator:     (base) => ({ ...base, color: "#5ac422", "&:hover": { color: "#ff6b6b" } }),
-  noOptionsMessage:   (base) => ({ ...base, color: "#6b7280", fontSize: 12 }),
+  noOptionsMessage:   (base) => ({ ...base, color: "#a1a1aa", fontSize: 12 }),
 };
 
 // ─── Mock supplier data ───────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ function getSupplierName(partner, suppliers) {
 }
 
 const inputClassName =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors h-10";
+  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-400 outline-none focus:border-[#5ac422] transition-colors h-10";
 
 // ─── City selector ────────────────────────────────────────────────────────────
 function CitySelector({ onAdd }) {
@@ -256,7 +256,7 @@ function LocationsTable({ partners, suppliers, onShowOnMap, onReset, onRemove })
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Filter locations…"
-        className="w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors"
+        className="w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-400 outline-none focus:border-[#5ac422] transition-colors"
       />
 
       {/* Header */}
@@ -305,7 +305,7 @@ function LocationsTable({ partners, suppliers, onShowOnMap, onReset, onRemove })
                       type="button"
                       onClick={() => onRemove(p.id)}
                       aria-label={`Remove ${p.name}`}
-                      className="w-6 h-6 flex items-center justify-center rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-400/10 transition-colors text-base leading-none"
+                      className="w-6 h-6 flex items-center justify-center rounded text-zinc-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors text-base leading-none"
                     >
                       ×
                     </button>

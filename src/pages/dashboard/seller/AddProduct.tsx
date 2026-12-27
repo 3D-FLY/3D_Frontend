@@ -75,7 +75,7 @@ function ColorSwatch({ color, onRemove }: { color: string; onRemove: () => void 
       <button
         type="button"
         onClick={onRemove}
-        className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-dark text-[9px] text-white group-hover:flex"
+        className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full border border-white/20 bg-dark text-[11px] text-white group-hover:flex"
       >
         ×
       </button>
@@ -126,7 +126,7 @@ function NumberStepper({
 
       <div className="flex min-w-0 flex-1 items-center justify-center">
         <div className="inline-flex items-center gap-0.5">
-          {prefix && <span className="shrink-0 text-sm text-green-500/70">{prefix}</span>}
+          {prefix && <span className="shrink-0 text-sm text-green-500">{prefix}</span>}
           <input
             type="text"
             inputMode="decimal"
@@ -140,7 +140,7 @@ function NumberStepper({
             style={{ width: `${Math.max(1, displayValue.length)}ch` }}
             className="min-w-[1ch] max-w-[10ch] bg-transparent text-center text-sm font-medium tabular-nums text-green-500 outline-none"
           />
-          {suffix && <span className="shrink-0 text-sm text-green-500/70">{suffix}</span>}
+          {suffix && <span className="shrink-0 text-sm text-green-500">{suffix}</span>}
         </div>
       </div>
 
@@ -170,15 +170,15 @@ function Stepper({ step }: { step: Step }) {
                   "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors",
                   state === "active" && "bg-green-500 text-black",
                   state === "done" && "border border-green-500/40 bg-green-500/20 text-green-500",
-                  state === "future" && "bg-white/10 text-white/30",
+                  state === "future" && "bg-white/10 text-zinc-300",
                 ].filter(Boolean).join(" ")}
               >
                 {state === "done" ? <Check size={16} /> : n}
               </div>
               <span
                 className={[
-                  "whitespace-nowrap text-[10px] font-bold uppercase tracking-wider",
-                  state === "active" ? "text-white" : "text-white/30",
+                  "whitespace-nowrap text-[11px] font-bold uppercase tracking-wider",
+                  state === "active" ? "text-white" : "text-zinc-400",
                 ].join(" ")}
               >
                 {label}
@@ -361,7 +361,7 @@ export default function AddProductPage() {
   const activeTgl =
     "rounded-md border border-green-500/40 bg-green-500/15 px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide text-green-500 transition-colors";
   const inactiveTgl =
-    "rounded-md border border-white/10 bg-white/[0.03] px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide text-white/40 transition-colors hover:border-white/20 hover:text-white/60";
+    "rounded-md border border-white/10 bg-white/[0.03] px-4 py-1.5 text-[12px] font-bold uppercase tracking-wide text-zinc-400 transition-colors hover:border-white/20 hover:text-white/85";
 
   return (
     <DashboardLayout role="seller">
@@ -400,7 +400,7 @@ export default function AddProductPage() {
                         />
                       </div>
                       {isEdit && !modelFile && existing && (
-                        <p className="mt-3 shrink-0 truncate text-center text-[12px] font-medium text-white/40">
+                        <p className="mt-3 shrink-0 truncate text-center text-[12px] font-medium text-zinc-400">
                           Current file: {existing.name}.stl
                         </p>
                       )}
@@ -415,13 +415,13 @@ export default function AddProductPage() {
                           {/* File info */}
                           <div className="flex min-w-0 flex-col gap-0.5">
                             <span className="truncate text-sm font-medium text-white">{modelFile.name}</span>
-                            <span className="text-[11px] text-white/40">
+                            <span className="text-[11px] text-zinc-400">
                               {(modelFile.size / 1024 / 1024).toFixed(2)} MB
                             </span>
                           </div>
                           {/* 3MF badge */}
                           {is3mf && (
-                            <span className="ml-auto shrink-0 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-green-500">
+                            <span className="ml-auto shrink-0 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-green-500">
                               ✓ Settings loaded
                             </span>
                           )}
@@ -588,7 +588,7 @@ export default function AddProductPage() {
                     </div>
 
                     <div className="mt-6 flex flex-col gap-3">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                         My Price
                       </span>
 
@@ -610,7 +610,7 @@ export default function AddProductPage() {
                           </span>
                           <span
                             className={`text-[12px] font-medium uppercase tracking-wide transition-colors ${
-                              priceMode === "margin" ? "text-white" : "text-white/40"
+                              priceMode === "margin" ? "text-white" : "text-zinc-400"
                             }`}
                           >
                             Profit Margin %
@@ -633,7 +633,7 @@ export default function AddProductPage() {
                           </span>
                           <span
                             className={`text-[12px] font-medium uppercase tracking-wide transition-colors ${
-                              priceMode === "manual" ? "text-white" : "text-white/40"
+                              priceMode === "manual" ? "text-white" : "text-zinc-400"
                             }`}
                           >
                             Manual Price
@@ -654,7 +654,7 @@ export default function AddProductPage() {
                                 transition={{ duration: 0.15, ease: "easeOut" }}
                                 className="flex flex-col gap-1.5"
                               >
-                                <span className="text-[10px] uppercase tracking-wider text-white/40">Profit Margin</span>
+                                <span className="text-[11px] uppercase tracking-wider text-zinc-400">Profit Margin</span>
                                 <NumberStepper
                                   value={margin}
                                   onChange={setMargin}
@@ -673,7 +673,7 @@ export default function AddProductPage() {
                                 transition={{ duration: 0.15, ease: "easeOut" }}
                                 className="flex flex-col gap-1.5"
                               >
-                                <span className="text-[10px] uppercase tracking-wider text-white/40">Manual Price</span>
+                                <span className="text-[11px] uppercase tracking-wider text-zinc-400">Manual Price</span>
                                 <NumberStepper
                                   value={manualPrice !== "" ? parseFloat(manualPrice) : pricing.customerPrice}
                                   onChange={(v) => setManualPrice(String(v))}
@@ -688,7 +688,7 @@ export default function AddProductPage() {
                         </div>
 
                         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                          <span className="text-[10px] uppercase tracking-wider text-white/40">Customer Price</span>
+                          <span className="text-[11px] uppercase tracking-wider text-zinc-400">Customer Price</span>
                           <div className="flex h-10 items-center justify-end rounded-md border border-white/10 bg-white/[0.04] px-4">
                             <span className="text-sm font-bold text-green-500">${finalPrice.toFixed(2)}</span>
                           </div>
@@ -727,7 +727,7 @@ export default function AddProductPage() {
                       autoHeight
                       withBackground={false}
                       headerAction={
-                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                           For Customer
                         </span>
                       }
@@ -751,8 +751,8 @@ export default function AddProductPage() {
                               </div>
                             ) : (
                               <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-white/15 bg-dark transition-colors hover:border-green-500/30">
-                                <Camera size={18} className="text-white/25" />
-                                <span className="text-lg leading-none text-white/30">+</span>
+                                <Camera size={18} className="text-zinc-400" />
+                                <span className="text-lg leading-none text-zinc-400">+</span>
                               </div>
                             )}
                           </div>
@@ -765,7 +765,7 @@ export default function AddProductPage() {
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Describe your product..."
-                        className="min-h-[120px] w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-white/25 transition-colors focus:border-green-500/40"
+                        className="min-h-[120px] w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-zinc-400 transition-colors focus:border-green-500/40"
                       />
                     </DashboardCard>
                   </div>
@@ -797,7 +797,7 @@ export default function AddProductPage() {
                             <button
                               type="button"
                               onClick={() => setShowColorConfirm(true)}
-                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-white/40 transition-colors hover:border-green-500/40 hover:text-green-500"
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-zinc-400 transition-colors hover:border-green-500/40 hover:text-green-500"
                               title="Add color"
                             >
                               +
@@ -842,7 +842,7 @@ export default function AddProductPage() {
                                   <button
                                     type="button"
                                     onClick={() => setShowColorConfirm(false)}
-                                    className="rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-bold text-white/40 transition-colors hover:text-white"
+                                    className="rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-bold text-zinc-400 transition-colors hover:text-white"
                                   >
                                     Cancel
                                   </button>
@@ -888,14 +888,14 @@ export default function AddProductPage() {
                       autoHeight
                       withBackground={false}
                       headerAction={
-                        <span className="rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-green-500">
+                        <span className="rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-green-500">
                           For Supplier
                         </span>
                       }
                     >
                       {/* Guidance text */}
                       <div className="mb-4 rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
-                        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/40">
+                        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                           For supplier use only — not visible to customers
                         </p>
                         <ul className="flex flex-col gap-1.5 text-[12px] text-white/50">
@@ -927,8 +927,8 @@ export default function AddProductPage() {
                               </div>
                             ) : (
                               <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-white/15 bg-dark transition-colors hover:border-green-500/30">
-                                <Camera size={16} className="text-white/25" />
-                                <span className="text-lg leading-none text-white/30">+</span>
+                                <Camera size={16} className="text-zinc-400" />
+                                <span className="text-lg leading-none text-zinc-400">+</span>
                               </div>
                             )}
                           </div>
@@ -941,7 +941,7 @@ export default function AddProductPage() {
                         onChange={(e) => setSupplierInstructions(e.target.value)}
                         placeholder="Write any special instructions for the supplier..."
                         rows={5}
-                        className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-white/25 transition-colors focus:border-green-500/40"
+                        className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-zinc-400 transition-colors focus:border-green-500/40"
                       />
 
                       {/* PDF upload */}
@@ -955,14 +955,14 @@ export default function AddProductPage() {
                         />
                         {supplierPdf ? (
                           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.07] text-[10px] font-bold uppercase text-white/60">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.07] text-[11px] font-bold uppercase text-white/60">
                               PDF
                             </span>
                             <span className="min-w-0 flex-1 truncate text-[12px] text-white/70">{supplierPdf.name}</span>
                             <button
                               type="button"
                               onClick={() => setSupplierPdf(null)}
-                              className="text-[11px] text-white/30 transition-colors hover:text-white/60"
+                              className="text-[11px] text-zinc-400 transition-colors hover:text-white/85"
                             >
                               Remove
                             </button>
@@ -971,7 +971,7 @@ export default function AddProductPage() {
                           <button
                             type="button"
                             onClick={() => supplierPdfRef.current?.click()}
-                            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-transparent px-4 py-2.5 text-[12px] text-white/40 transition-colors hover:border-white/25 hover:text-white/60"
+                            className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-transparent px-4 py-2.5 text-[12px] text-zinc-400 transition-colors hover:border-white/25 hover:text-white/85"
                           >
                             + Attach PDF (optional)
                           </button>
@@ -986,8 +986,8 @@ export default function AddProductPage() {
                     ← Back
                   </ActionButton>
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-white/40">Cost: ${pricing.totalCost}</span>
-                    <span className="text-white/30">→</span>
+                    <span className="text-zinc-300">Cost: ${pricing.totalCost}</span>
+                    <span className="text-zinc-300">→</span>
                     <span className="font-semibold text-green-500">Price: ${finalPrice}</span>
                   </div>
                   <ActionButton

@@ -97,7 +97,7 @@ function StatusDropdown({
         className="flex items-center gap-1 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <OrderStatusPill status={status} />
-        <span className="text-[10px] opacity-50">▾</span>
+        <span className="text-[11px] opacity-70">▾</span>
       </button>
 
       {createPortal(
@@ -123,11 +123,11 @@ function StatusDropdown({
                   e.stopPropagation();
                   select(s);
                 }}
-                className={`flex w-full items-center gap-2.5 px-4 py-2 text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-60 hover:opacity-100"}`}
+                className={`flex w-full items-center gap-2.5 px-4 py-2 text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-wide transition-colors hover:bg-white/[0.06] ${optionCfg.text} ${isActive ? "opacity-100" : "opacity-80 hover:opacity-100"}`}
               >
                 <span className={`h-2 w-2 shrink-0 rounded-full ${optionCfg.dot}`} />
                 {optionCfg.label}
-                {isActive && <span className="ml-auto text-[10px]">✓</span>}
+                {isActive && <span className="ml-auto text-[11px]">✓</span>}
               </button>
             );
           })}
@@ -231,7 +231,7 @@ export default function SupplierOrders() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product name or order number…"
-            className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
+            className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-400 transition-colors focus:border-green-500"
           />
         </div>
 
@@ -272,7 +272,7 @@ export default function SupplierOrders() {
                           {o.productImage ? (
                             <img src={o.productImage} alt={o.productName} className="h-full w-full object-cover" />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-zinc-600 text-[10px] font-bold">3D</div>
+                            <div className="flex h-full w-full items-center justify-center text-zinc-400 text-[11px] font-bold">3D</div>
                           )}
                         </div>
                       );
@@ -376,7 +376,7 @@ export default function SupplierOrders() {
                           {o.productImage ? (
                             <img src={o.productImage} alt={o.productName} className="h-full w-full object-cover" />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center text-zinc-600 text-[10px] font-bold">3D</div>
+                            <div className="flex h-full w-full items-center justify-center text-zinc-400 text-[11px] font-bold">3D</div>
                           )}
                         </div>
                       );

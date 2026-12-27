@@ -140,7 +140,7 @@ function StoreDetailsSection({ form, onPasswordSaved }: { form: SettingsForm; on
             type="button"
             onClick={() => setPwVisible((v) => !v)}
             aria-label={pwVisible ? "Hide password" : "Show password"}
-            className="text-zinc-500 transition-colors hover:text-zinc-300 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
+            className="text-zinc-400 transition-colors hover:text-zinc-200 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
           >
             {pwVisible ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>

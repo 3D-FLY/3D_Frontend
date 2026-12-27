@@ -57,7 +57,7 @@ export default function EntityCard({
         </div>
 
         {badges && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] md:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] md:gap-2">
             {badges}
           </div>
         )}

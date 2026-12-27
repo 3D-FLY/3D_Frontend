@@ -90,9 +90,9 @@ export default function SupplierPayments() {
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={earningsByMonth} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-              <XAxis dataKey="month" tick={{ fill: "#71717a", fontSize: 12 }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="month" tick={{ fill: "#a1a1aa", fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis
-                tick={{ fill: "#71717a", fontSize: 12 }}
+                tick={{ fill: "#a1a1aa", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v: number) => `$${v}`}
@@ -120,14 +120,14 @@ export default function SupplierPayments() {
         <DashboardCard title="PAYOUT METHOD" autoHeight withBackground={false}>
           <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 max-md:flex-col max-md:items-stretch max-md:border-0 max-md:bg-transparent max-md:p-0">
             <div className="flex items-center gap-4">
-              <Building2 size={24} className="shrink-0 text-white/40" />
+              <Building2 size={24} className="shrink-0 text-zinc-400" />
               <div className="flex flex-col gap-1">
                 <span className="text-[14px] font-semibold text-white">
                   DE89 3704 0044 0532 0130 00
                 </span>
                 <div className="flex items-center gap-3 max-md:flex-col max-md:items-start max-md:gap-1.5">
-                  <span className="text-[12px] text-white/40 max-md:text-zinc-400">IBAN · Commerzbank Berlin</span>
-                  <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/40 max-md:text-[11px] max-md:text-zinc-400">
+                  <span className="text-[12px] text-zinc-300">IBAN · Commerzbank Berlin</span>
+                  <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-zinc-300">
                     SWIFT: COBADEFFXXX
                   </span>
                 </div>

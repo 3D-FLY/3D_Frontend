@@ -81,7 +81,7 @@ function ListTable<TRow>({
 
   const bodyRows =
     visibleRows.length === 0 && emptyMessage ? (
-      <p className="py-6 text-center text-sm text-zinc-500">{emptyMessage}</p>
+      <p className="py-6 text-center text-sm text-zinc-400">{emptyMessage}</p>
     ) : (
       visibleRows.map((row, index) => {
         const interactive = Boolean(onRowClick);
@@ -195,7 +195,7 @@ function DataTable<TRow>({
       <tbody>
         {visibleRows.length === 0 && emptyMessage ? (
           <tr>
-            <td colSpan={columns.length} className="py-6 text-center text-sm text-zinc-500">
+            <td colSpan={columns.length} className="py-6 text-center text-sm text-zinc-400">
               {emptyMessage}
             </td>
           </tr>

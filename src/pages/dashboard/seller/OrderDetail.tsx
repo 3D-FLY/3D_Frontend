@@ -42,10 +42,10 @@ function OptionBadge({ active, children }: { active: boolean; children: ReactNod
   return (
     <span
       className={[
-        "rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+        "rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
         active
           ? "border-green-500/40 bg-green-500/15 text-green-500"
-          : "border-white/10 bg-white/[0.03] text-zinc-500",
+          : "border-white/10 bg-white/[0.03] text-zinc-400",
       ].join(" ")}
     >
       {children}
@@ -61,7 +61,7 @@ function PlatformIcon({ platform }: { platform: string }) {
     return <img src={icon} alt={label} title={label} className="h-5 w-5 object-contain" />;
   }
   return (
-    <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-400">
+    <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-zinc-400">
       {label}
     </span>
   );
@@ -249,8 +249,8 @@ export default function SellerOrderDetailPage() {
                   const labelClass = step.active
                     ? "text-white font-semibold"
                     : step.done
-                      ? "text-zinc-400"
-                      : "text-zinc-600";
+                      ? "text-zinc-200"
+                      : "text-zinc-400";
                   const dateLabel = step.date
                     ? step.date
                     : step.active
@@ -264,7 +264,7 @@ export default function SellerOrderDetailPage() {
                       </div>
                       <div className="pb-4">
                         <p className={`text-[13px] ${labelClass}`}>{step.step}</p>
-                        <p className="text-[11px] text-zinc-600">{dateLabel}</p>
+                        <p className="text-[11px] text-zinc-400">{dateLabel}</p>
                       </div>
                     </div>
                   );

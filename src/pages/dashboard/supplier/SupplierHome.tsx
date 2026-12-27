@@ -366,12 +366,12 @@ export default function SupplierHome() {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis
                   dataKey="month"
-                  tick={{ fill: "#71717a", fontSize: 12 }}
+                  tick={{ fill: "#a1a1aa", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "#71717a", fontSize: 12 }}
+                  tick={{ fill: "#a1a1aa", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v: number) => `$${v}`}

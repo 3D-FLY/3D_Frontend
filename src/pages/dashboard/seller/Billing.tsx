@@ -130,7 +130,7 @@ function ProductTick({ x, y, payload }: { x?: number; y?: number; payload?: { va
       x={x}
       y={(y ?? 0) + 16}
       textAnchor="middle"
-      fill="rgba(255,255,255,0.4)"
+      fill="#a1a1aa"
       fontSize={11}
     >
       {payload?.value}
@@ -196,12 +196,12 @@ export default function BillingPage() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
               <XAxis
                 dataKey="month"
-                tick={{ fill: "#71717a", fontSize: 12 }}
+                tick={{ fill: "#a1a1aa", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: "#71717a", fontSize: 12 }}
+                tick={{ fill: "#a1a1aa", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v: number) => `$${v}`}
@@ -232,7 +232,7 @@ export default function BillingPage() {
               <div key={p.key} className="flex flex-col items-center gap-1.5 max-md:flex-row max-md:gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
                 <img src={p.icon} alt={p.name} className="h-5 w-5 object-contain" />
-                <span className="text-[10px] text-zinc-500 max-md:text-[12px] max-md:text-zinc-400">{p.name}</span>
+                <span className="text-[11px] text-zinc-400 max-md:text-[12px]">{p.name}</span>
               </div>
             ))}
           </div>
@@ -264,7 +264,7 @@ export default function BillingPage() {
                 height={32}
               />
               <YAxis
-                tick={{ fill: "#71717a", fontSize: 12 }}
+                tick={{ fill: "#a1a1aa", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -321,12 +321,12 @@ export default function BillingPage() {
           <DashboardCard title="PAYMENT METHOD" autoHeight withBackground={false}>
             <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 max-md:flex-col max-md:items-stretch max-md:border-0 max-md:bg-transparent max-md:p-0">
               <div className="flex items-center gap-4">
-                <CreditCard size={24} className="shrink-0 text-white/40" />
+                <CreditCard size={24} className="shrink-0 text-zinc-400" />
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[14px] font-semibold tracking-widest text-white">
                     •••• •••• •••• 4242
                   </span>
-                  <span className="text-[12px] text-white/40">Visa · Expires 12/26</span>
+                  <span className="text-[12px] text-zinc-300">Visa · Expires 12/26</span>
                 </div>
               </div>
               <ActionButton size="sm"

@@ -67,8 +67,8 @@ export default function UserMenu({ role, items }: UserMenuProps) {
                 </div>
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-semibold text-white">{user.name}</span>
-                  <span className="truncate text-[11px] text-white/40">{user.email}</span>
-                  <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-green-500">{user.plan}</span>
+                  <span className="truncate text-[11px] text-zinc-400">{user.email}</span>
+                  <span className="mt-1 text-[11px] font-bold uppercase tracking-wider text-green-500">{user.plan}</span>
                 </div>
               </div>
             </div>

@@ -161,13 +161,13 @@ function PrinterBrandSelect({
         onClick={() => setOpen((o) => !o)}
         className={`absolute inset-0 flex h-full w-full items-center rounded-md border bg-dark px-3 py-2 pr-10 text-left text-sm max-md:text-base outline-none transition-colors ${
           open ? "border-green-500" : error ? "border-red-400/60" : "border-white/10 hover:border-white/20"
-        } ${value ? "text-white" : "text-white/25 uppercase"}`}
+        } ${value ? "text-white" : "text-zinc-400 uppercase"}`}
       >
         {value || "Select printer brand"}
       </button>
       <span
         aria-hidden
-        className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-white/40 transition-transform duration-200 ${
+        className={`pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-zinc-400 transition-transform duration-200 ${
           open ? "rotate-180" : ""
         }`}
       >
@@ -210,7 +210,7 @@ function PrinterBrandSelect({
                     }`}
                   >
                     {b}
-                    {selected && <span className="ml-auto text-[10px]">✓</span>}
+                    {selected && <span className="ml-auto text-[11px]">✓</span>}
                   </button>
                 );
               })}
@@ -235,7 +235,7 @@ function ColorSwatch({ color, onRemove }: { color: string; onRemove: () => void 
         type="button"
         onClick={onRemove}
         aria-label={`Remove color ${color}`}
-        className="absolute -right-1 -top-1 hidden h-4 w-4 max-md:-right-2 max-md:-top-2 max-md:flex max-md:h-5 max-md:w-5 max-md:text-[11px] max-md:after:absolute max-md:after:-inset-3 items-center justify-center rounded-full border border-white/20 bg-dark text-[9px] text-white group-hover:flex"
+        className="absolute -right-1 -top-1 hidden h-4 w-4 max-md:-right-2 max-md:-top-2 max-md:flex max-md:h-5 max-md:w-5 max-md:text-[11px] max-md:after:absolute max-md:after:-inset-3 items-center justify-center rounded-full border border-white/20 bg-dark text-[11px] text-white group-hover:flex"
       >
         ×
       </button>
@@ -314,7 +314,7 @@ export default function SupplierCapabilities() {
 
             {/* Left: Status toggle — 1/3 */}
             <div className="flex flex-col gap-3 md:border-r md:border-white/10 md:pr-12">
-              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                 Current Status
               </span>
               <div className="flex items-center gap-3">
@@ -343,7 +343,7 @@ export default function SupplierCapabilities() {
             {/* Right: Working days + hours — 2/3 */}
             <div className="flex flex-col gap-6 md:col-span-3 md:pl-12">
               <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                   Working Days
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -359,7 +359,7 @@ export default function SupplierCapabilities() {
                           "rounded-md border px-4 py-1.5 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors",
                           active
                             ? "border-green-500/40 bg-green-500/15 text-green-500"
-                            : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/20 hover:text-white/60",
+                            : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white/85",
                         ].join(" ")}
                       >
                         {day}
@@ -370,12 +370,12 @@ export default function SupplierCapabilities() {
               </div>
 
               <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+                <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                   Working Hours
                 </span>
                 <div className="flex max-w-xs items-center gap-3">
                   <div className="flex flex-1 flex-col gap-1">
-                    <span className="text-[10px] uppercase tracking-wider text-white/40">From</span>
+                    <span className="text-[11px] uppercase tracking-wider text-zinc-400">From</span>
                     <input
                       type="time"
                       value={workingFrom}
@@ -386,9 +386,9 @@ export default function SupplierCapabilities() {
                     />
                     <FieldError message={errors.workingFrom} />
                   </div>
-                  <span className="mt-5 text-white/30">—</span>
+                  <span className="mt-5 text-zinc-400">—</span>
                   <div className="flex flex-1 flex-col gap-1">
-                    <span className="text-[10px] uppercase tracking-wider text-white/40">To</span>
+                    <span className="text-[11px] uppercase tracking-wider text-zinc-400">To</span>
                     <input
                       type="time"
                       value={workingTo}
@@ -411,7 +411,7 @@ export default function SupplierCapabilities() {
 
             {/* Technology multi-select */}
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+              <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                 Technologies
               </span>
               <div className="flex flex-wrap gap-2">
@@ -434,7 +434,7 @@ export default function SupplierCapabilities() {
                         "rounded-md border px-4 py-1.5 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors",
                         active
                           ? "border-green-500/40 bg-green-500/15 text-green-500"
-                          : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/20 hover:text-white/60",
+                          : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white/85",
                       ].join(" ")}
                     >
                       {tech}
@@ -458,7 +458,7 @@ export default function SupplierCapabilities() {
                         "px-4 py-2 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors border-b-2 -mb-px",
                         activeTechTab === tech
                           ? "border-green-500 text-green-500"
-                          : "border-transparent text-white/40 hover:text-white/70",
+                          : "border-transparent text-zinc-400 hover:text-white/85",
                       ].join(" ")}
                     >
                       {tech}
@@ -468,7 +468,7 @@ export default function SupplierCapabilities() {
 
                 {/* Tab content */}
                 <div className="flex flex-col gap-4">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                     Materials for {activeTechTab}
                   </span>
 
@@ -486,7 +486,7 @@ export default function SupplierCapabilities() {
                             "rounded-md border px-4 py-1.5 max-md:min-h-11 text-[12px] font-bold uppercase tracking-wide transition-colors",
                             active
                               ? "border-green-500/40 bg-green-500/15 text-green-500"
-                              : "border-white/10 bg-white/[0.03] text-white/40 hover:border-white/20 hover:text-white/60",
+                              : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white/85",
                           ].join(" ")}
                         >
                           {mat}
@@ -498,7 +498,7 @@ export default function SupplierCapabilities() {
                   {/* Colors per selected material */}
                   {(materialsByTech[activeTechTab] ?? []).length > 0 && (
                     <div className="flex flex-col gap-3 mt-2">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-green-500">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-green-500">
                         Colors in Stock
                       </span>
                       {(materialsByTech[activeTechTab] ?? []).map((mat) => {
@@ -519,7 +519,7 @@ export default function SupplierCapabilities() {
                                 type="button"
                                 onClick={() => setShowColorPicker((prev) => ({ ...prev, [pickerKey]: true }))}
                                 aria-label={`Add a color to ${mat}`}
-                                className="flex h-7 w-7 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-white/20 text-white/40 max-md:text-zinc-300 transition-colors hover:border-green-500/40 hover:text-green-500"
+                                className="flex h-7 w-7 max-md:h-11 max-md:w-11 items-center justify-center rounded-full border border-white/20 text-zinc-400 max-md:text-zinc-300 transition-colors hover:border-green-500/40 hover:text-green-500"
                               >
                                 +
                               </button>
@@ -552,7 +552,7 @@ export default function SupplierCapabilities() {
                                     <button
                                       type="button"
                                       onClick={() => setShowColorPicker((prev) => ({ ...prev, [pickerKey]: false }))}
-                                      className="rounded-md border border-white/10 px-3 py-1.5 max-md:min-h-11 max-md:px-4 text-[12px] font-bold text-white/40 transition-colors hover:text-white"
+                                      className="rounded-md border border-white/10 px-3 py-1.5 max-md:min-h-11 max-md:px-4 text-[12px] font-bold text-zinc-400 transition-colors hover:text-white"
                                     >
                                       Cancel
                                     </button>
@@ -607,7 +607,7 @@ export default function SupplierCapabilities() {
                         placeholder="Brand name..."
                         aria-label="Brand name"
                         aria-invalid={Boolean(errors[`${printer.id}-custom`])}
-                        className={`rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-white/25 min-w-[140px] max-md:min-h-11 max-md:text-base max-md:w-full ${errors[`${printer.id}-custom`] ? "border-red-400/60" : "border-white/10"}`}
+                        className={`rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-zinc-400 min-w-[140px] max-md:min-h-11 max-md:text-base max-md:w-full ${errors[`${printer.id}-custom`] ? "border-red-400/60" : "border-white/10"}`}
                       />
                       <FieldError message={errors[`${printer.id}-custom`]} />
                     </motion.div>
@@ -623,7 +623,7 @@ export default function SupplierCapabilities() {
                   placeholder="printer model"
                   aria-label="Printer model"
                   aria-invalid={Boolean(errors[`${printer.id}-model`])}
-                  className={`w-full rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-white/25 placeholder:uppercase max-md:min-h-11 max-md:text-base ${errors[`${printer.id}-model`] ? "border-red-400/60" : "border-white/10"}`}
+                  className={`w-full rounded-md border bg-dark px-3 py-2 text-sm text-white outline-none transition-colors focus:border-green-500 placeholder:text-zinc-400 placeholder:uppercase max-md:min-h-11 max-md:text-base ${errors[`${printer.id}-model`] ? "border-red-400/60" : "border-white/10"}`}
                 />
                 <FieldError message={errors[`${printer.id}-model`]} />
                 </div>
@@ -655,7 +655,7 @@ export default function SupplierCapabilities() {
                 <button
                   type="button"
                   onClick={() => removePrinter(printer.id)}
-                  className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-md text-white/20 hover:bg-red-400/10 hover:text-red-400 transition-colors"
+                  className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-md text-zinc-400 hover:bg-red-400/10 hover:text-red-400 transition-colors"
                   title="Remove printer"
                   aria-label="Remove printer"
                 >

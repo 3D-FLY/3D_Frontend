@@ -228,12 +228,12 @@ export default function FinancePage() {
               />
               <XAxis
                 dataKey="month"
-                tick={{ fill: "#71717a", fontSize: 12 }}
+                tick={{ fill: "#a1a1aa", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: "#71717a", fontSize: 12 }}
+                tick={{ fill: "#a1a1aa", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={axisMoney}

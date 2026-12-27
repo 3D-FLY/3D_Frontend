@@ -117,7 +117,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
                     "relative rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-wide transition-colors",
                     isActive
                       ? "text-white"
-                      : "border border-white/10 bg-transparent text-zinc-500 hover:border-white/20 hover:text-zinc-300",
+                      : "border border-white/10 bg-transparent text-zinc-400 hover:border-white/20 hover:text-zinc-200",
                   ].join(" ")}
                 >
                   {isActive && (
@@ -138,7 +138,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by order # or notification title…"
-            className="w-full rounded-md max-md:min-h-11 md:max-w-[420px] border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
+            className="w-full rounded-md max-md:min-h-11 md:max-w-[420px] border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-400 transition-colors focus:border-green-500"
           />
         </div>
 

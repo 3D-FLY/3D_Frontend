@@ -38,7 +38,7 @@ export default function FooterSlim() {
 
         {/* copyright */}
         <div className="flex items-center gap-4">
-          <span className="text-[11px] uppercase tracking-widest text-white/45 whitespace-nowrap">
+          <span className="text-[11px] uppercase tracking-widest text-white/55 whitespace-nowrap">
             © 2025 3D-FLY
           </span>
         </div>

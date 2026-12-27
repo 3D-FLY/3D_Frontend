@@ -138,12 +138,12 @@ function ColorDot({ color }: { color: string }) {
           style={{ backgroundColor: css }}
         />
       ) : (
-        <span className="cursor-default rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-medium text-zinc-300">
+        <span className="cursor-default rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] font-medium text-zinc-300">
           {color}
         </span>
       )}
       <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 group-hover:block">
-        <div className="rounded-md border border-white/10 bg-[rgba(5,10,7,0.95)] px-2 py-1 text-[10px] font-medium whitespace-nowrap text-zinc-200 shadow-lg">
+        <div className="rounded-md border border-white/10 bg-[rgba(5,10,7,0.95)] px-2 py-1 text-[11px] font-medium whitespace-nowrap text-zinc-200 shadow-lg">
           {color}
         </div>
         <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-[rgba(5,10,7,0.95)]" />
@@ -164,7 +164,7 @@ function PlatformIconsRow({ stores }: { stores: string[] }) {
           return <img key={s} src={icon} alt={label} title={label} className="h-8 w-8 object-contain" />;
         }
         return (
-          <span key={s} className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] uppercase text-zinc-400">
+          <span key={s} className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] uppercase text-zinc-400">
             {label}
           </span>
         );
@@ -216,7 +216,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
   return (
     <div
-      className="flex cursor-pointer items-center gap-5 max-md:gap-3 max-md:rounded-2xl max-md:bg-[rgba(149,149,149,0.1)] max-md:py-3 rounded-xl border border-white/10 bg-white/11 px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]"
+      className="flex cursor-pointer items-center gap-5 max-md:gap-3 max-md:rounded-2xl max-md:bg-[rgba(149,149,149,0.1)] max-md:py-3 rounded-xl border border-white/10 bg-white/[0.07] px-4 py-4 transition-colors hover:border-white/20 hover:bg-white/[0.11]"
       onClick={onView}
     >
       {/* Thumbnail */}
@@ -238,7 +238,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
       {/* Name + SKU */}
       <div className="flex min-w-0 flex-[2] flex-col gap-1">
         <span className="truncate text-[15px] font-semibold text-white">{product.name}</span>
-        <span className="text-xs uppercase tracking-wider text-white/35 max-md:text-zinc-400">{product.sku}</span>
+        <span className="text-xs uppercase tracking-wider text-zinc-300">{product.sku}</span>
         {/* Mobile: price and cost under the name; the rest is on the product page */}
         <span className="flex items-baseline gap-2 md:hidden">
           <span className="text-sm font-bold text-green-500">${product.price.toFixed(2)}</span>
@@ -248,13 +248,13 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
       {/* Cost */}
       <div className="hidden md:flex w-20 shrink-0 flex-col gap-0.5">
-        <span className="text-[11px] uppercase tracking-wider text-white/40">Cost</span>
+        <span className="text-[11px] uppercase tracking-wider text-zinc-300">Cost</span>
         <span className="text-sm font-medium text-white/85">${product.cost.toFixed(2)}</span>
       </div>
 
       {/* Price */}
       <div className="hidden md:flex w-20 shrink-0 flex-col gap-0.5">
-        <span className="text-[11px] uppercase tracking-wider text-white/40">Price</span>
+        <span className="text-[11px] uppercase tracking-wider text-zinc-300">Price</span>
         <span className="text-base font-bold text-green-500">${product.price.toFixed(2)}</span>
       </div>
 
@@ -265,7 +265,7 @@ function ProductRow({ product, menuOpen, onMenuToggle, onView, onEdit, onDelete 
 
       {/* Details */}
       <div className="hidden md:flex w-36 shrink-0 flex-col gap-1.5">
-        <span className="text-[11px] uppercase tracking-wider text-white/40">Details</span>
+        <span className="text-[11px] uppercase tracking-wider text-zinc-300">Details</span>
         <span className="text-sm font-medium text-white/85">{product.details.printTime}</span>
         <span className="text-sm font-medium text-white/85">{product.details.weight}</span>
         <div className="flex items-center gap-1.5 pt-0.5">
@@ -358,7 +358,7 @@ export default function SellerProductsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by product name or SKU…"
-          className="min-h-11 w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500 md:hidden"
+          className="min-h-11 w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-400 transition-colors focus:border-green-500 md:hidden"
         />
 
         <DashboardCard
@@ -372,7 +372,7 @@ export default function SellerProductsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search…"
-              className="w-48 max-md:hidden rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+              className="w-48 max-md:hidden rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-1.5 text-sm text-white outline-none placeholder:text-zinc-400 transition-colors focus:border-[#5ac422]"
             />
           }
         >

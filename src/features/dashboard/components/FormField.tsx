@@ -2,7 +2,7 @@ import { useId, type CSSProperties, type HTMLInputTypeAttribute } from "react";
 
 /** Dashboard text field / select surface (same look as the Settings page, not the landing `Input`). On phones 44px high, with 16px text so iPhone does not zoom in. */
 export const DASHBOARD_INPUT_CLASS =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors max-md:min-h-11 max-md:text-base";
+  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-400 outline-none transition-colors max-md:min-h-11 max-md:text-base";
 export const DASHBOARD_LABEL_CLASS =
   "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
 

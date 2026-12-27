@@ -205,7 +205,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                   </ActionButton>
                 </div>
               ) : (
-                <p className="text-sm text-zinc-500">No linked order data available.</p>
+                <p className="text-sm text-zinc-400">No linked order data available.</p>
               )}
             </DashboardCard>
           </div>
@@ -234,7 +234,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="Write a note visible to admins only..."
                         rows={3}
-                        className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-500 focus:border-green-500/40"
+                        className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-zinc-400 focus:border-green-500/40"
                       />
                       <ActionButton
                         size="sm"
@@ -280,7 +280,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                         <p className="text-[13px] text-zinc-400">
                           ✓ {step.label}
                         </p>
-                        <p className="text-[11px] text-zinc-600">{step.date}</p>
+                        <p className="text-[11px] text-zinc-400">{step.date}</p>
                       </div>
                     </div>
                   );

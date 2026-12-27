@@ -28,7 +28,7 @@ export default function StatBlock({
         {label}
       </span>
       {subLabel && (
-        <span className="mt-0.5 text-xs text-zinc-500">{subLabel}</span>
+        <span className="mt-0.5 text-xs text-zinc-400">{subLabel}</span>
       )}
     </div>
   );

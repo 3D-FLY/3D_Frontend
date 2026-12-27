@@ -57,13 +57,13 @@ export default function RejectModal({
 
         {/* Order ref */}
         <div className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-3">
-          <span className="text-[11px] uppercase tracking-wider text-white/40">Order</span>
+          <span className="text-[11px] uppercase tracking-wider text-zinc-400">Order</span>
           <p className="mt-0.5 text-sm font-semibold text-white">{orderId}</p>
         </div>
 
         {/* Reason textarea */}
         <div className="flex flex-col gap-2">
-          <label htmlFor="reject-reason" className="text-[11px] font-bold uppercase tracking-wider text-white/40">
+          <label htmlFor="reject-reason" className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
             {rejecting ? "Reason" : "Describe the issue"}
           </label>
           <textarea
@@ -73,12 +73,12 @@ export default function RejectModal({
             placeholder="Explain why you cannot fulfill this order..."
             rows={4}
             readOnly={sending}
-            className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-white/25 transition-colors focus:border-red-400/40"
+            className="w-full resize-none rounded-xl border border-white/10 bg-dark px-4 py-3 text-sm text-white outline-none placeholder:text-[11px] placeholder:uppercase placeholder:tracking-wider placeholder:text-zinc-400 transition-colors focus:border-red-400/40"
           />
         </div>
 
         {/* Contact support note */}
-        <p className="text-[11px] text-white/30">
+        <p className="text-[11px] text-zinc-400">
           The platform team will see this and can send the order to another supplier.
         </p>
 

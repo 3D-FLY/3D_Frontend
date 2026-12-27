@@ -160,7 +160,7 @@ function PlatformIcon({ platform }: { platform: string }) {
   }
 
   return (
-    <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-400">
+    <span className="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold uppercase text-zinc-400">
       {label}
     </span>
   );
@@ -320,7 +320,7 @@ export default function SellerOrdersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by product name or order number…"
-            className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-[#5ac422]"
+            className="min-w-[200px] flex-1 max-md:min-h-11 rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-400 transition-colors focus:border-[#5ac422]"
           />
         </div>
 

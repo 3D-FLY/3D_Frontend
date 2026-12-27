@@ -188,7 +188,7 @@ function PlatformTick({ x, y, payload }: any) {
   return (
     <g>
       {icon && <image href={icon} x={cx - 16} y={cy + 4} width={32} height={32} />}
-      <text x={cx} y={cy + 54} textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize={12}>
+      <text x={cx} y={cy + 54} textAnchor="middle" fill="#a1a1aa" fontSize={12}>
         {payload?.value}
       </text>
     </g>

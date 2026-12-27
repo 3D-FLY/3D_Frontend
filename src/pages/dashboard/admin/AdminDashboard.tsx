@@ -81,7 +81,7 @@ const getRecentOrders = (): RecentOrder[] => [...mockOrders]
   }));
 
 const searchInputClass =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
+  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-400 outline-none focus:border-[#5ac422] transition-colors";
 
 export default function AdminDashboard() {
   const [openNotifications] = useState(getOpenNotifications);
