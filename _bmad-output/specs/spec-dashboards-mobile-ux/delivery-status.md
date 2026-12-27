@@ -7,8 +7,8 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means prese
 | CAP-1 | Built | (nothing known) |
 | CAP-2 | Built, finished in story 4 | A rejected order still counts as Issue for the supplier (open question) |
 | CAP-3 | Built, checked in story 1 | (nothing known) |
-| CAP-4 | Built, checked in story 2 | Reject on the notification page (story 11) |
-| CAP-5 | Built, checked in story 3 | Reject on the notification page; a way for Admin to resolve; Contact and Save Note only show a message |
+| CAP-4 | Built, checked in story 2 | (nothing known) |
+| CAP-5 | Built, checked in story 3 | Contact and Save Note only show a message |
 | CAP-6 | Built, finished in story 4 | Search text is not kept after Back |
 | CAP-7 | Built, checked in story 2 | (nothing known) |
 | CAP-8 | Built, checked in story 1 | (nothing known) |
@@ -38,6 +38,8 @@ Story 9 is done; the user approved it.
 
 Story 10 is done; the user approved it.
 
-**Next:** story 11 in `stories.yaml`. Stories 13 (plan first) and 14 follow in order.
+Story 11 is done; the user approved it.
+
+**Next:** story 13 in `stories.yaml`. Stories 13 (plan first) and 14 follow in order.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.

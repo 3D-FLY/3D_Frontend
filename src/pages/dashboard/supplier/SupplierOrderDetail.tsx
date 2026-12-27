@@ -20,9 +20,10 @@ import {
   getStatusConfig,
   type OrderStatusKey,
 } from "../../../constants/orderStatusConfig.js";
-import RejectModal from "./RejectModal.js";
+import RejectModal from "../../../features/dashboard/components/RejectModal.js";
 import { reportSupplierIssue, updateOrderStatus } from "../../../data/mockOrders.js";
 import { MENU_ITEM_FOCUS, useMenu } from "../../../features/dashboard/useMenu.js";
+import { useTitleFocusWhenLost } from "../../../features/dashboard/usePageFocus.js";
 import { useKeepFocus } from "../../../features/dashboard/useKeepFocus.js";
 import { useMotionPresets } from "../../../features/dashboard/motion.js";
 import NotFound from "../../../features/dashboard/components/NotFound.js";
@@ -44,6 +45,7 @@ export default function SupplierOrderDetail() {
   );
   const [copied, setCopied] = useState(false);
   const { run, runFromDialog, isBusy, notice } = useDashboardAction();
+  useTitleFocusWhenLost(order?.status);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState(false);
   const presets = useMotionPresets();
   const [rejectModalOpen, setRejectModalOpen]       = useState(false);

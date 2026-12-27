@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
 import { motion, useIsPresent } from "framer-motion";
-import { useMotionPresets } from "../../../features/dashboard/motion.js";
-import ActionButton from "../../../features/dashboard/components/ActionButton.js";
+import { useMotionPresets } from "../motion.js";
+import ActionButton from "./ActionButton.js";
 import useModalBehavior from "../../../components/ui/useModalBehavior.js";
-import { initialDialogFocus } from "../../../features/dashboard/dialogFocus.js";
-import FailedLine from "../../../features/dashboard/components/FailedLine.js";
-import { useDialogSubmit } from "../../../features/dashboard/useDashboardAction.js";
+import { initialDialogFocus } from "../dialogFocus.js";
+import FailedLine from "./FailedLine.js";
+import { useDialogSubmit } from "../useDashboardAction.js";
 
 /** Asks why the supplier rejects a new order, or what is wrong with an accepted one. Rendered in <body> so the fixed mobile bars don't cover it. */
 export default function RejectModal({

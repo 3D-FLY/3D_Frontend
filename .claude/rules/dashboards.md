@@ -91,6 +91,8 @@ export default function SupplierExample() {
 
 ## Actions, empty and failed states
 - An action that changes data: `const { run, isBusy, notice } = useDashboardAction()` (`src/features/dashboard/useDashboardAction.ts`), with `<ActionBar notice={notice} />`. `apply` changes the data and returns the undo; `failed` names what failed: "Couldn't accept #0041. Try again." Disable the buttons while `isBusy(key)`.
+- `RejectModal` (`src/features/dashboard/components/`) asks for the reason wherever a supplier rejects an order: Home, the order page and the notification.
+- A main button that disappears after its action: call `useTitleFocusWhenLost(status)` (`usePageFocus.ts`) in the page.
 - From a dialog with text: `runFromDialog` in the page, `useDialogSubmit` and `FailedLine` in the dialog. The text stays after a failure.
 - Nothing to show: `ListEmpty` in a list with a filter or search, `EmptyLine` in a card or instead of a chart, `emptyMessage` in `DashboardTable`.
 - Wrong address: `<NotFound role item backTo backLabel />`.

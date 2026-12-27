@@ -14,7 +14,7 @@ import NotificationRowsMobile from "../../../features/dashboard/components/Notif
 import { isSameMonth, monthTrend, previousMonth } from "../../../features/dashboard/monthStats.js";
 import ActionBar from "../../../features/dashboard/components/ActionBar.js";
 import NewOrdersMobile from "./NewOrdersMobile.js";
-import RejectModal from "./RejectModal.js";
+import RejectModal from "../../../features/dashboard/components/RejectModal.js";
 import { getSupplierEarningsByMonth, getSupplierOrders, type SupplierOrder } from "./mockSupplier.js";
 import { ORDER_STATUS_CONFIG, type OrderStatusKey } from "../../../constants/orderStatusConfig.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";

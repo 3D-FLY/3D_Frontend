@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { useParams, useNavigate } from "react-router-dom";
 import DashboardLayout from "../DashboardLayout.js";
 import DashboardCard from "./DashboardCard.js";
@@ -13,12 +14,13 @@ import OrderStatusPill from "./OrderStatusPill.js";
 import {
   DISPUTE_ELIGIBLE,
   mockNotifications,
+  resolveNotification,
   NOTIFICATION_STATUS_DOT,
   NOTIFICATION_STATUS_LABEL,
   NOTIFICATION_STATUS_TEXT,
   type Notification,
 } from "../../../data/mockNotifications.js";
-import { mockOrders, openOrderDispute, updateOrderStatus, type Order } from "../../../data/mockOrders.js";
+import { mockOrders, openOrderDispute, reportSupplierIssue, updateOrderStatus, type Order } from "../../../data/mockOrders.js";
 import { getProductById } from "../../../data/mockProducts.js";
 import { getSupplierById } from "../../../data/mockSuppliers.js";
 import { SUPPLIER_NEXT_ACTION, getStatusConfig } from "../../../constants/orderStatusConfig.js";
@@ -26,6 +28,8 @@ import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
 import { money } from "../money.js";
 import NotFound from "./NotFound.js";
+import RejectModal from "./RejectModal.js";
+import { useTitleFocusWhenLost } from "../usePageFocus.js";
 import { statusFailedText, useDashboardAction } from "../useDashboardAction.js";
 
 function formatDate(dateStr: string): string {
@@ -36,10 +40,15 @@ function formatDate(dateStr: string): string {
   });
 }
 
+const ASSIGN = "Assign to New Supplier";
+const RESOLVE = "Mark as Resolved";
+
 /** The one main action, if there is still something to do. A supplier's action is the next step of the order itself. */
 function getPrimaryAction({ role, reason, status }: Notification, order: Order | undefined): string | undefined {
-  if (!order || status === "resolved") return undefined;
-  if (role === "admin") return SUPPLIER_ASSIGNABLE.includes(reason) ? "Assign to New Supplier" : undefined;
+  if (status === "resolved") return undefined;
+  // Admin can always resolve by hand; it is the main action only when no other one fits.
+  if (role === "admin") return order && SUPPLIER_ASSIGNABLE.includes(reason) ? ASSIGN : RESOLVE;
+  if (!order) return undefined;
   if (role === "seller") return status === "open" && DISPUTE_ELIGIBLE.includes(reason) ? "Open Dispute" : undefined;
   return reason === "new_order" || reason === "deadline_soon" ? SUPPLIER_NEXT_ACTION[order.status]?.label : undefined;
 }
@@ -52,11 +61,13 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   // The data changes in place; every step of an action re-renders the page.
-  const { run, isBusy, notice } = useDashboardAction();
+  const { run, runFromDialog, isBusy, notice } = useDashboardAction();
   const [assignOpen, setAssignOpen] = useState(false);
+  const [rejectOpen, setRejectOpen] = useState(false);
   const [note, setNote] = useState("");
 
   const notification = mockNotifications.find((a) => a.id === id && a.role === role);
+  useTitleFocusWhenLost(notification?.status);
 
   if (!notification) {
     return <NotFound role={role} item="Notification" backTo={roleInboxPath(role)} backLabel="Back to Notifications" />;
@@ -97,7 +108,16 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
     });
   };
 
+  const resolve = () =>
+    run({
+      key: notification.id,
+      apply: () => resolveNotification(notification.id),
+      done: "Marked as Resolved",
+      failed: "Couldn't mark as resolved. Try again.",
+    });
+
   const runPrimaryAction = () => {
+    if (primaryAction === RESOLVE) return resolve();
     if (!order) return;
     if (role === "admin") {
       setAssignOpen(true);
@@ -222,6 +242,9 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                 )}
                 {role === "admin" ? (
                   <>
+                    {primaryAction === ASSIGN && (
+                      <ActionButton disabled={busy} onClick={resolve}>{RESOLVE}</ActionButton>
+                    )}
                     <ActionButton disabled={busy} onClick={fireMockAction}>Contact Seller</ActionButton>
                     <ActionButton disabled={busy} onClick={fireMockAction}>Contact Supplier</ActionButton>
                     <div className="mt-2 flex flex-col gap-2 border-t border-white/10 pt-4">
@@ -251,7 +274,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                 ) : (
                   <>
                     {notification.reason === "new_order" && order?.status === "pending" && (
-                      <ActionButton variant="danger" disabled={busy} onClick={fireMockAction}>Reject</ActionButton>
+                      <ActionButton variant="danger" disabled={busy} onClick={() => setRejectOpen(true)}>Reject Order</ActionButton>
                     )}
                     {notification.reason === "dispute_opened" && (
                       <ActionButton disabled={busy} onClick={fireMockAction}>Contact Support</ActionButton>
@@ -298,10 +321,31 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
         <ActionSheet
           open={assignOpen}
           onClose={() => setAssignOpen(false)}
-          label="Assign to New Supplier"
+          label={ASSIGN}
           groups={getSupplierGroups(order, assignTo)}
         />
       )}
+      <AnimatePresence>
+        {rejectOpen && order && (
+          <RejectModal
+            key="reject-modal"
+            orderId={order.id}
+            rejecting
+            onClose={() => setRejectOpen(false)}
+            onSubmit={(reason, isRetry) =>
+              runFromDialog(
+                {
+                  key: notification.id,
+                  apply: () => reportSupplierIssue(order.id, reason),
+                  done: `Order ${order.id} rejected`,
+                  failed: "",
+                },
+                isRetry,
+              )
+            }
+          />
+        )}
+      </AnimatePresence>
     </DashboardLayout>
   );
 }

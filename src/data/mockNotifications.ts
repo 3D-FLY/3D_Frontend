@@ -79,6 +79,15 @@ export function setNotificationStatus(id: string, status: NotificationStatus): v
   window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
 }
 
+/** Admin marks a notification as handled. The order stays as it is. Returns the undo. */
+export function resolveNotification(id: string): () => void {
+  const before = mockNotifications.find((n) => n.id === id)?.status;
+  setNotificationStatus(id, "resolved");
+  return () => {
+    if (before) setNotificationStatus(id, before);
+  };
+}
+
 /** Supplier notifications that ask for a step on the order: their status follows the order, wherever it was changed. */
 export function syncNotificationsWithOrder(orderId: string, orderStatus: OrderStatusKey): void {
   for (const n of mockNotifications) {

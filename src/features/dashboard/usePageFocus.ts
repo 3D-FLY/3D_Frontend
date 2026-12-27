@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { useOpenedInPlace } from "./inPlaceNavigation.js";
 
@@ -30,6 +30,24 @@ export function usePageFocus(contentRef: RefObject<HTMLElement | null>) {
     (current ?? title).focus({ preventScroll: true });
     // Only a new page moves focus, not a filter kept in the URL.
   }, [pathname]);
+}
+
+/** A button that did its job disappears with the status. Focus then goes to the page title, not to the start of the document. */
+export function useTitleFocusWhenLost(status: string | undefined) {
+  const last = useRef(status);
+  useEffect(() => {
+    if (last.current === status) return;
+    last.current = status;
+    // Waits for a dialog to close and a busy button to come back.
+    const timer = window.setTimeout(() => {
+      if (document.activeElement !== document.body) return;
+      const title = Array.from(document.querySelectorAll<HTMLElement>("main h1")).find(isVisible);
+      if (!title) return;
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 }
 
 const SCROLL_PADDING = ["scroll-pt-[72px]", "scroll-pb-[148px]", "md:scroll-pt-[88px]", "md:scroll-pb-6"];
