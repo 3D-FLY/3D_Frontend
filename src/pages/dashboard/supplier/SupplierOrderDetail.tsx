@@ -310,7 +310,8 @@ export default function SupplierOrderDetail() {
                     <span className="text-[14px] font-bold text-green-500">${order.payment.toFixed(2)}</span>
                   </DetailRow>
                   <DetailRow label="Status">
-                    <PaymentStatusPill status={["ready", "shipped", "delivered"].includes(order.status) ? "paid" : "pending"} />
+                    {/* Paid when the order is DONE, as on the Revenues page */}
+                    <PaymentStatusPill status={order.status === "delivered" ? "paid" : "pending"} />
                   </DetailRow>
                   <DetailRow label="Date">
                     <span className="text-[13px] text-zinc-200">{formatDate(order.date)}</span>

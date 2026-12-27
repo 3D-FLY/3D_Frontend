@@ -136,6 +136,10 @@ function axisMoney(v: number): string {
   return v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : `$${v}`;
 }
 
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 export default function FinancePage() {
   const [activeFilter, setActiveFilter] = useState<Filter>("6M");
   const [payouts, setPayouts] = useState<Payout[]>(initialPayouts);
@@ -177,7 +181,7 @@ export default function FinancePage() {
           ))}
         </StatusBadgeGrid>
 
-        {/* Below md: payouts to act on first, then transactions, then the chart */}
+        {/* Below md: payouts to act on first, then the chart, then transactions */}
         <div className="flex flex-col gap-6">
         {/* SECTION 2 — Revenue Chart */}
         <DashboardCard
@@ -205,7 +209,9 @@ export default function FinancePage() {
             </div>
           }
         >
-          <ResponsiveContainer width="100%" height={260}>
+          {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+          <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+          <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={monthlyData.slice(-FILTER_MONTHS[activeFilter])}
               margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
@@ -268,17 +274,18 @@ export default function FinancePage() {
               />
             </LineChart>
           </ResponsiveContainer>
+          </div>
         </DashboardCard>
 
         {/* SECTION 3 — Two Columns */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 max-md:contents lg:grid-cols-2">
           {/* LEFT — Recent Transactions */}
-          <DashboardCard index={1} title="Recent Transactions" autoHeight>
+          <DashboardCard index={1} title="Recent Transactions" autoHeight className="max-md:order-3">
             <OrderRows
               className="-mt-3 md:hidden"
               orders={transactions.map((tx) => ({
                 id: tx.id,
-                detail: `${tx.store} · ${tx.date}`,
+                detail: `${tx.store} · ${formatDate(tx.date)}`,
                 badge: <PaymentStatusPill status={tx.status} />,
                 amount: money(tx.amount),
               }))}
@@ -310,7 +317,7 @@ export default function FinancePage() {
           </DashboardCard>
 
           {/* RIGHT — Supplier Payouts */}
-          <DashboardCard index={2} title="Supplier Payouts" autoHeight className="max-lg:order-first">
+          <DashboardCard index={2} title="Supplier Payouts" autoHeight className="max-md:order-1 md:max-lg:order-first">
             <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
               {payouts.map((p) => (
                 <li key={p.id} className="flex min-h-16 items-center justify-between gap-3 py-2">

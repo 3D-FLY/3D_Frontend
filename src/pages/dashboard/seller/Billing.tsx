@@ -136,6 +136,32 @@ function ProductTick({ x, y, payload }: { x?: number; y?: number; payload?: { va
   );
 }
 
+/** Mobile version of the Orders by Product chart: every product keeps its name, even at 320px. */
+function ProductBarsMobile() {
+  const max = Math.max(...productOrdersData.map((p) => p.orders), 1);
+  return (
+    <ul className="m-0 flex list-none flex-col gap-3 p-0 md:hidden">
+      {productOrdersData.map((p) => (
+        <li key={p.name} className="flex flex-col gap-1.5">
+          <span className="flex justify-between gap-3 text-[13px]">
+            <span className="truncate text-zinc-200">{p.name}</span>
+            <span className="font-semibold text-zinc-100">{p.orders}</span>
+          </span>
+          <span
+            aria-hidden
+            className="h-2 rounded-full"
+            style={{ width: `${(p.orders / max) * 100}%`, backgroundColor: p.color }}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function BillingPage() {
@@ -159,7 +185,9 @@ export default function BillingPage() {
 
           {/* ── Section 2 — Revenue Chart ────────────────────────────────── */}
           <DashboardCard index={0} title="REVENUE BY PLATFORM" autoHeight>
-            <ResponsiveContainer width="100%" height={260}>
+            {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+            <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={revenueData}
                 margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
@@ -195,14 +223,15 @@ export default function BillingPage() {
                 ))}
               </LineChart>
             </ResponsiveContainer>
+            </div>
 
             {/* Custom legend with platform icons */}
-            <div className="mt-4 flex flex-wrap items-end justify-center gap-5">
+            <div className="mt-4 flex flex-wrap items-end justify-center gap-5 max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-3">
               {CHART_PLATFORMS.map((p) => (
-                <div key={p.key} className="flex flex-col items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.color }} />
+                <div key={p.key} className="flex flex-col items-center gap-1.5 max-md:flex-row max-md:gap-2">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
                   <img src={p.icon} alt={p.name} className="h-5 w-5 object-contain" />
-                  <span className="text-[10px] text-zinc-500">{p.name}</span>
+                  <span className="text-[10px] text-zinc-500 max-md:text-[12px] max-md:text-zinc-400">{p.name}</span>
                 </div>
               ))}
             </div>
@@ -210,6 +239,8 @@ export default function BillingPage() {
 
           {/* ── Section 2b — Product Orders Chart ──────────────────────────── */}
           <DashboardCard index={1} title="ORDERS BY PRODUCT" autoHeight>
+            <ProductBarsMobile />
+            <div className="hidden md:block">
             <ResponsiveContainer width="100%" height={220}>
               <BarChart
                 data={productOrdersData}
@@ -247,6 +278,7 @@ export default function BillingPage() {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            </div>
           </DashboardCard>
 
           {/* ── Section 3 + 4 — Plan + Payment Method (side by side) ─────── */}
@@ -303,7 +335,7 @@ export default function BillingPage() {
                 <li key={inv.id} className="flex items-center gap-3 py-3">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-[13px] font-semibold text-zinc-100">{inv.id}</span>
-                    <span className="text-[12px] text-zinc-400">{inv.date}</span>
+                    <span className="text-[12px] text-zinc-400">{formatDate(inv.date)}</span>
                   </div>
                   <PaymentStatusPill status={inv.status} />
                   <span className="text-[13px] font-semibold text-white">{inv.amount}</span>

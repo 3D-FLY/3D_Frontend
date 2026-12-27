@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { Building2 } from "lucide-react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -9,6 +10,7 @@ import PaymentStatusPill from "../../../features/dashboard/components/PaymentSta
 import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
+import OrderRows from "../../../features/dashboard/components/OrderRows.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
@@ -63,6 +65,7 @@ function formatDate(dateStr: string): string {
 
 export default function SupplierPayments() {
   const [changingAccount, setChangingAccount] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <DashboardLayout role="supplier">
@@ -83,7 +86,9 @@ export default function SupplierPayments() {
 
           {/* ── Revenue chart ─────────────────────────────────────────────── */}
           <DashboardCard index={0} title="EARNINGS OVER TIME" autoHeight>
-            <ResponsiveContainer width="100%" height={260}>
+            {/* Below md: shorter, and pulled into the space Recharts keeps left of the axis */}
+            <div className="h-[180px] max-md:-ml-5 md:h-[260px]">
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart data={earningsByMonth} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis dataKey="month" tick={{ fill: "#71717a", fontSize: 12 }} axisLine={false} tickLine={false} />
@@ -108,6 +113,7 @@ export default function SupplierPayments() {
                 <Line type="monotone" dataKey="earnings" stroke="#5ac422" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
+            </div>
           </DashboardCard>
 
           {/* ── Payout method ─────────────────────────────────────────────── */}
@@ -121,7 +127,7 @@ export default function SupplierPayments() {
                   </span>
                   <div className="flex items-center gap-3 max-md:flex-col max-md:items-start max-md:gap-1.5">
                     <span className="text-[12px] text-white/40 max-md:text-zinc-400">IBAN · Commerzbank Berlin</span>
-                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/40">
+                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/40 max-md:text-[11px] max-md:text-zinc-400">
                       SWIFT: COBADEFFXXX
                     </span>
                   </div>
@@ -140,6 +146,17 @@ export default function SupplierPayments() {
 
           {/* ── Payment history ───────────────────────────────────────────── */}
           <DashboardCard index={2} title="PAYMENT HISTORY" autoHeight withBackground={false}>
+            <OrderRows
+              className="-mt-3 md:hidden"
+              orders={mockSupplierPayments.map((p) => ({
+                id: p.orderId,
+                detail: formatDate(p.date),
+                badge: <PaymentStatusPill status={p.status} />,
+                amount: p.amount,
+              }))}
+              onSelect={(id) => navigate(`/dashboard/supplier/orders/${id.replace("#", "")}`)}
+            />
+            <div className="hidden md:block">
             <DashboardTable
               variant="data"
               scrollable
@@ -161,6 +178,7 @@ export default function SupplierPayments() {
                 return null;
               }}
             />
+            </div>
           </DashboardCard>
         </DashboardPage>
       </motion.div>

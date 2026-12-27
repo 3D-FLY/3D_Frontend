@@ -12,7 +12,7 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means prese
 | CAP-6 | Built, finished in story 4 | Search text is not kept after Back |
 | CAP-7 | Built, checked in story 2 | (nothing known) |
 | CAP-8 | Built, checked in story 1 | (nothing known) |
-| CAP-9 | Mostly built | Revenues payment history is still a scrolling table |
+| CAP-9 | Built, finished in story 5 | (nothing known) |
 | CAP-10 | Partly built | Saving state, unsaved-changes check and field errors on all forms |
 | CAP-11 | Not built | Failure states and Try Again; empty and not-found texts exist only in part |
 | CAP-12 | Not built | All of DESIGN.md, Motion (item 17). Some entrances exist with older values |
@@ -28,6 +28,8 @@ Story 3 is done and committed.
 
 Story 4 is done and committed.
 
-**Next:** story 5 in `stories.yaml`. Stories 6 to 11, 13 and 14 follow in order.
+Story 5 is done and committed.
+
+**Next:** story 6 in `stories.yaml` (plan first). Stories 7 to 11, 13 and 14 follow in order.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.
