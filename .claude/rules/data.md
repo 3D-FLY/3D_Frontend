@@ -13,7 +13,7 @@ paths:
 | `mockSellers.ts` | `Seller`, `mockSellers`, `getSellerById` | `SEL-001` |
 | `mockSuppliers.ts` | `Supplier`, `mockSuppliers`, `getSupplierById` | `SUP-001`. `coordinates` are **`[lng, lat]`** |
 | `mockProducts.ts` | `Product`, `ProductVariant`, `PrintSettings`, `mockProducts`, `getProductById`, `getProductsBySellerId` | `${sellerId}-PRD-001`, generated per seller by `makeProductsForSeller` |
-| `mockOrders.ts` | `Order`, `TimelineStep`, `mockOrders`, `getOrdersByProductId`, `updateOrderStatus` | `"#0041"` (with `#`, 4 digits) |
+| `mockOrders.ts` | `Order`, `TimelineStep`, `mockOrders`, `getOrdersByProductId`, `updateOrderStatus`, `assignOrderSupplier` | `"#0041"` (with `#`, 4 digits) |
 | `mockNotifications.ts` | `Notification`, `NotificationReason`, `NotificationStatus`, `NotificationRole`, `mockNotifications`, `getNotificationsByRole`, `getNotificationCardClasses`, `NOTIFICATION_*` label/color maps, `markNotificationsSeen` | `a1…`, each with `role` and `orderId` |
 | `currentUser.ts` | `CURRENT_SELLER_ID = "SEL-001"`, `CURRENT_SUPPLIER_ID = "SUP-001"` | |
 
@@ -24,7 +24,7 @@ paths:
 - Dates: `createdAt` is ISO UTC (`"2025-05-12T09:14:00Z"`). Timeline dates are `"YYYY-MM-DD HH:mm"`. Notification `date` is `"YYYY-MM-DD"`. **All of these are literals around `DEMO_TODAY` (`src/data/demoDates.ts`, 2025-05-14) and are moved to the present on load by `demoDate()`**, so never write a date after `DEMO_TODAY` and never compare with a literal date in a page. Exported timeline dates are ISO UTC. `mockOrders` is sorted newest first. Display through `toLocaleDateString("en-GB", …)` (`formatDate` in `AdminDashboard.tsx`).
 - Order timelines are built with the helper factories in `mockOrders.ts` (`PRINTING_TIMELINE`, `SHIPPED_TIMELINE`, `DONE_TIMELINE`, …). Pick the one matching `status` and don't hand-write steps.
 - Use the getters (`getSellerById`, `getSupplierById`, `getProductById`, `getNotificationsByRole`) instead of re-writing `.find`/`.filter` where one exists. Notification status/reason labels and colors come from the `NOTIFICATION_*` maps in `mockNotifications.ts`.
-- Mutations are in-memory helpers on the shared array (`updateOrderStatus`). There's no persistence layer.
+- Mutations are in-memory helpers on the shared array (`updateOrderStatus`). There's no persistence layer. `updateOrderStatus` also updates the supplier notifications that ask for a step on that order (`syncNotificationsWithOrder`); other notifications change through `setNotificationStatus`.
 
 ## Role adapters (view models)
 When a role needs a different shape, write a **derive-only adapter** next to the pages. It maps from `src/data` and never holds its own copy of the records:

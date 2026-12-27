@@ -7,12 +7,13 @@ import DashboardTable from "../../../features/dashboard/components/DashboardTabl
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
 import StatusFilterChips, { parseStatusFilter } from "../../../features/dashboard/components/StatusFilterChips.js";
 import OrdersListMobile from "./OrdersListMobile.js";
-import { ADMIN_ORDERS as ORDERS, adminOrderPath, formatDate } from "./adminOrders.js";
+import { getAdminOrders, adminOrderPath, formatDate } from "./adminOrders.js";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function OrdersPage() {
   const navigate = useNavigate();
+  const [orders] = useState(getAdminOrders);
   const [search, setSearch]       = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const statusFilter = parseStatusFilter(searchParams.get("status"));
@@ -28,7 +29,7 @@ export default function OrdersPage() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return ORDERS.filter((o) => {
+    return orders.filter((o) => {
       const matchSearch =
         !q ||
         o.orderId.toLowerCase().includes(q) ||
@@ -37,11 +38,11 @@ export default function OrdersPage() {
       const matchStatus = statusFilter === "all" || o.status === statusFilter;
       return matchSearch && matchStatus && o.status !== "delivered";
     });
-  }, [search, statusFilter]);
+  }, [orders, search, statusFilter]);
 
   const pastOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return ORDERS.filter((o) => {
+    return orders.filter((o) => {
       const matchSearch =
         !q ||
         o.orderId.toLowerCase().includes(q) ||
@@ -49,7 +50,7 @@ export default function OrdersPage() {
         o.customer.toLowerCase().includes(q);
       return matchSearch && o.status === "delivered";
     });
-  }, [search]);
+  }, [orders, search]);
 
   return (
     <DashboardLayout role="admin">

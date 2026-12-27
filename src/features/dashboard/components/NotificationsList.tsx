@@ -9,6 +9,7 @@ import {
   markNotificationsSeen,
   type NotificationReason,
 } from "../../../data/mockNotifications.js";
+import FilterSelect from "./FilterSelect.js";
 import NotificationListItem from "./NotificationListItem.js";
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
@@ -90,7 +91,14 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
         >
           {/* ── Filters ─────────────────────────────────────────────────── */}
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-2">
+            <FilterSelect
+              className="md:hidden"
+              label="Type"
+              value={reasonFilter}
+              onChange={setReasonFilter}
+              options={reasonFilters.map(({ key, label }) => ({ value: key, label }))}
+            />
+            <div className="hidden flex-wrap gap-2 md:flex">
               {reasonFilters.map(({ key, label }) => {
                 const isActive = reasonFilter === key;
                 return (
@@ -123,7 +131,7 @@ export default function NotificationsList({ role, bareOnMobile = false }: Notifi
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by order # or notification title…"
-              className="w-full max-w-[420px] rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
+              className="w-full rounded-md max-md:min-h-11 md:max-w-[420px] border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2 text-sm text-white outline-none placeholder:text-zinc-500 transition-colors focus:border-green-500"
             />
           </div>
 

@@ -15,6 +15,7 @@ import OrderProduct from "../../../features/dashboard/components/OrderProduct.js
 import { getSupplierOrders, type SupplierOrder } from "./mockSupplier.js";
 import {
   SUPPLIER_EDITABLE_STATUS_KEYS,
+  SUPPLIER_NEXT_ACTION,
   getStatusConfig,
   type OrderStatusKey,
 } from "../../../constants/orderStatusConfig.js";
@@ -28,14 +29,6 @@ function formatDate(dateStr: string): string {
     year: "numeric",
   });
 }
-
-/** The next step of an order; the button is named after its result. */
-const NEXT_ACTION: Partial<Record<OrderStatusKey, { status: OrderStatusKey; label: string }>> = {
-  pending: { status: "accepted", label: "Accept Order" },
-  accepted: { status: "in_production", label: "Start Printing" },
-  in_production: { status: "ready", label: "Mark as Ready" },
-  ready: { status: "shipped", label: "Mark as Shipped" },
-};
 
 function NotFound() {
   const navigate = useNavigate();
@@ -117,7 +110,7 @@ export default function SupplierOrderDetail() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const nextAction = NEXT_ACTION[order.status];
+  const nextAction = SUPPLIER_NEXT_ACTION[order.status];
   const canReportIssue = !["ready", "shipped", "delivered", "cancelled"].includes(order.status);
 
   return (

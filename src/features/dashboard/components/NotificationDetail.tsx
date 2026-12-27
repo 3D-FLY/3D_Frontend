@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
@@ -9,16 +9,23 @@ import ActionBar from "./ActionBar.js";
 import ActionButton from "./ActionButton.js";
 import DetailHeader from "./DetailHeader.js";
 import DetailRow from "./DetailRow.js";
+import ActionSheet, { type ActionSheetGroup } from "./ActionSheet.js";
 import OrderStatusPill from "./OrderStatusPill.js";
 import {
   mockNotifications,
-  mockLinkedOrders,
   NOTIFICATION_STATUS_DOT,
   NOTIFICATION_STATUS_LABEL,
+  setNotificationStatus,
+  type Notification,
   type NotificationReason,
 } from "../../../data/mockNotifications.js";
+import { assignOrderSupplier, mockOrders, updateOrderStatus, type Order } from "../../../data/mockOrders.js";
+import { getProductById } from "../../../data/mockProducts.js";
+import { getSupplierById, mockSuppliers } from "../../../data/mockSuppliers.js";
+import { SUPPLIER_NEXT_ACTION, getStatusConfig } from "../../../constants/orderStatusConfig.js";
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
+import { money } from "../money.js";
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -30,14 +37,30 @@ function formatDate(dateStr: string): string {
 
 const DISPUTE_ELIGIBLE: NotificationReason[] = ["supplier_rejected", "shipping_issue"];
 const SUPPLIER_ASSIGNABLE: NotificationReason[] = ["supplier_rejected", "no_supplier"];
-const SUPPLIER_DISPLAY_ONLY: NotificationReason[] = ["payment_received", "order_cancelled"];
 
-/** The one main action, if this notification has one. */
-function getPrimaryAction(role: SidebarRole, reason: NotificationReason): string | undefined {
+/** The one main action, if there is still something to do. A supplier's action is the next step of the order itself. */
+function getPrimaryAction({ role, reason, status }: Notification, order: Order | undefined): string | undefined {
+  if (!order || status === "resolved") return undefined;
   if (role === "admin") return SUPPLIER_ASSIGNABLE.includes(reason) ? "Assign to New Supplier" : undefined;
-  if (role === "seller") return DISPUTE_ELIGIBLE.includes(reason) ? "Open Dispute" : undefined;
-  if (reason === "new_order") return "Accept Order";
-  return reason === "deadline_soon" ? "Mark as Shipped" : undefined;
+  if (role === "seller") return status === "open" && DISPUTE_ELIGIBLE.includes(reason) ? "Open Dispute" : undefined;
+  return reason === "new_order" || reason === "deadline_soon" ? SUPPLIER_NEXT_ACTION[order.status]?.label : undefined;
+}
+
+/** Other active suppliers, those that can print this order first. */
+function getSupplierGroups(order: Order, onSelect: (supplierId: string, name: string) => void): ActionSheetGroup[] {
+  const tech = getProductById(order.productId)?.printSettings.tech;
+  const others = mockSuppliers.filter((s) => s.isActive && s.id !== order.supplierId);
+  const fits = (s: (typeof others)[number]) => s.technologies.some((x) => x === tech) && s.materials.includes(order.material);
+  const items = (list: typeof others) =>
+    list.map((s) => ({
+      label: s.name,
+      detail: `${s.city} · ${s.technologies.join(", ")} · ${s.materials.join(", ")}`,
+      onSelect: () => onSelect(s.id, s.name),
+    }));
+  return [
+    { title: `Can Print ${tech ?? ""} ${order.material}`, items: items(others.filter(fits)) },
+    { title: "Other Suppliers", items: items(others.filter((s) => !fits(s))) },
+  ];
 }
 
 interface NotificationDetailProps {
@@ -65,8 +88,15 @@ function NotFound({ role }: { role: SidebarRole }) {
 export default function NotificationDetail({ role }: NotificationDetailProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; onUndo?: () => void } | null>(null);
+  const [assignOpen, setAssignOpen] = useState(false);
   const [note, setNote] = useState("");
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), notice.onUndo ? 8000 : 2000);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const notification = mockNotifications.find((a) => a.id === id && a.role === role);
 
@@ -74,11 +104,50 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
     return <NotFound role={role} />;
   }
 
-  const linkedOrder = mockLinkedOrders[notification.orderId];
+  const order = mockOrders.find((o) => o.id === notification.orderId);
 
-  const fireMockAction = () => {
-    setActionMsg("Action sent successfully.");
-    setTimeout(() => setActionMsg(null), 2000);
+  // The data changes in place; showing or closing the notice is what re-renders the page.
+  const fireMockAction = () => setNotice({ text: "Action sent successfully." });
+
+  /** Undo puts back the order and the notification as they were before the action. */
+  const showUndo = (text: string, undoOrder?: () => void) => {
+    const before = notification.status;
+    return () =>
+      setNotice({
+        text,
+        onUndo: () => {
+          undoOrder?.();
+          setNotificationStatus(notification.id, before);
+          setNotice(null);
+        },
+      });
+  };
+
+  const assignTo = (supplierId: string, name: string) => {
+    if (!order) return;
+    const { supplierId: oldSupplier, status: oldStatus } = order;
+    const notify = showUndo(`Sent to ${name}`, () => assignOrderSupplier(order.id, oldSupplier, oldStatus));
+    assignOrderSupplier(order.id, supplierId);
+    setNotificationStatus(notification.id, "resolved");
+    notify();
+  };
+
+  const runPrimaryAction = () => {
+    if (!order) return;
+    if (role === "admin") {
+      setAssignOpen(true);
+    } else if (role === "seller") {
+      const notify = showUndo("Dispute opened");
+      setNotificationStatus(notification.id, "in_progress");
+      notify();
+    } else {
+      const next = SUPPLIER_NEXT_ACTION[order.status];
+      if (!next) return;
+      const oldStatus = order.status;
+      const notify = showUndo(`Order is now ${getStatusConfig(next.status).label}`, () => updateOrderStatus(order.id, oldStatus));
+      updateOrderStatus(order.id, next.status);
+      notify();
+    }
   };
 
   const goToOrder = () => {
@@ -90,7 +159,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
     }
   };
 
-  const primaryAction = getPrimaryAction(role, notification.reason);
+  const primaryAction = getPrimaryAction(notification, order);
 
   const timelineSteps = [
     { label: "Notification Created", done: true, date: `${formatDate(notification.date)} 09:14` },
@@ -135,20 +204,21 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
               </DashboardCard>
 
               <DashboardCard index={1} title="Linked Order" autoHeight withBackground={false} className="max-lg:order-3">
-                {linkedOrder ? (
+                {order ? (
                   <div className="flex flex-col">
                     <DetailRow label="Product">
-                      <span className="text-[13px] text-zinc-200">{linkedOrder.product}</span>
+                      <span className="text-[13px] text-zinc-200">{getProductById(order.productId)?.name ?? "Unknown"}</span>
                     </DetailRow>
                     <DetailRow label="Supplier">
-                      <span className="text-[13px] text-zinc-200">{linkedOrder.supplier}</span>
+                      <span className="text-[13px] text-zinc-200">{getSupplierById(order.supplierId)?.name ?? "Unknown"}</span>
                     </DetailRow>
                     <DetailRow label="Status">
-                      <OrderStatusPill status={linkedOrder.status} />
+                      <OrderStatusPill status={order.status} />
                     </DetailRow>
-                    <DetailRow label="Total">
+                    {/* Suppliers see what they earn, never the store's price */}
+                    <DetailRow label={role === "supplier" ? "Revenue" : "Total"}>
                       <span className="text-[13px] font-semibold text-green-500">
-                        ${linkedOrder.total.toFixed(2)}
+                        {money((role === "supplier" ? order.supplierCost : order.sellerPrice) * order.quantity)}
                       </span>
                     </DetailRow>
                     <ActionButton
@@ -169,7 +239,7 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                 <div className="flex flex-col gap-3">
                   {/* Below md the primary action is the fixed button of ActionBar */}
                   {primaryAction && (
-                    <ActionButton variant="primary" className="max-md:hidden" onClick={fireMockAction}>
+                    <ActionButton variant="primary" className="max-md:hidden" onClick={runPrimaryAction}>
                       {primaryAction}
                     </ActionButton>
                   )}
@@ -206,19 +276,19 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
                     <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
                   ) : (
                     <>
-                      {notification.reason === "new_order" && (
+                      {notification.reason === "new_order" && order?.status === "pending" && (
                         <ActionButton variant="danger" onClick={fireMockAction}>Reject</ActionButton>
                       )}
                       {notification.reason === "dispute_opened" && (
                         <ActionButton onClick={fireMockAction}>Contact Support</ActionButton>
                       )}
-                      {SUPPLIER_DISPLAY_ONLY.includes(notification.reason) && (
+                      {!primaryAction && notification.reason !== "dispute_opened" && (
                         <p className="text-center text-[13px] text-zinc-400">No action needed for this notification.</p>
                       )}
                     </>
                   )}
                   {/* The Linked Order card has its own View Order */}
-                  {role !== "admin" && !linkedOrder && <ActionButton onClick={goToOrder}>View Order</ActionButton>}
+                  {role !== "admin" && !order && <ActionButton onClick={goToOrder}>View Order</ActionButton>}
                 </div>
               </DashboardCard>
 
@@ -248,9 +318,17 @@ export default function NotificationDetail({ role }: NotificationDetailProps) {
         </DashboardPage>
       </motion.div>
       <ActionBar
-        primary={primaryAction ? { label: primaryAction, onClick: fireMockAction } : undefined}
-        notice={actionMsg ? { text: actionMsg } : undefined}
+        primary={primaryAction ? { label: primaryAction, onClick: runPrimaryAction } : undefined}
+        notice={notice ?? undefined}
       />
+      {role === "admin" && order && (
+        <ActionSheet
+          open={assignOpen}
+          onClose={() => setAssignOpen(false)}
+          label="Assign to New Supplier"
+          groups={getSupplierGroups(order, assignTo)}
+        />
+      )}
     </DashboardLayout>
   );
 }

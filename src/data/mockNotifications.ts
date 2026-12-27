@@ -41,7 +41,7 @@ const rawNotifications: Notification[] = [
   { id: "a7", orderId: "#0038", reason: "shipping_issue",    title: "Shipping Delay",      description: "Your package has been delayed at the courier",         date: "2025-05-10", status: "open",        isNew: true,  role: "seller" },
   { id: "a8", orderId: "#0036", reason: "dispute_opened",    title: "Dispute Opened",      description: "A dispute has been opened on order #0036",             date: "2025-05-08", status: "in_progress", isNew: false, role: "seller" },
   { id: "a9", orderId: "#0035", reason: "order_delivered",   title: "Order Delivered",     description: "Order #0035 has been delivered successfully",          date: "2025-05-07", status: "resolved",    isNew: false, role: "seller" },
-  { id: "s1", orderId: "#0041", reason: "new_order",         title: "New Order Proposed",  description: "A new print order has been assigned to you",           date: "2025-05-13", status: "open",        isNew: true,  role: "supplier" },
+  { id: "s1", orderId: "#0042", reason: "new_order",         title: "New Order Proposed",  description: "A new print order has been assigned to you",           date: "2025-05-14", status: "open",        isNew: true,  role: "supplier" },
   { id: "s2", orderId: "#0043", reason: "deadline_soon",     title: "Deadline Approaching", description: "Order #0043 must be shipped by tomorrow",             date: "2025-05-14", status: "open",        isNew: true,  role: "supplier" },
   { id: "s3", orderId: "#0038", reason: "dispute_opened",    title: "Dispute Opened",      description: "A dispute has been opened on order #0038",             date: "2025-05-10", status: "in_progress", isNew: false, role: "supplier" },
   { id: "s4", orderId: "#0033", reason: "payment_received",  title: "Payment Received",    description: "Payment of $14.00 received for order #0033",           date: "2025-05-08", status: "resolved",    isNew: false, role: "supplier" },
@@ -66,6 +66,27 @@ export function markNotificationsSeen(role: NotificationRole): void {
     if (a.role === role) a.isNew = false;
   });
   window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
+}
+
+export function setNotificationStatus(id: string, status: NotificationStatus): void {
+  const notification = mockNotifications.find((n) => n.id === id);
+  if (!notification || notification.status === status) return;
+  notification.status = status;
+  window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
+}
+
+/** Supplier notifications that ask for a step on the order: their status follows the order, wherever it was changed. */
+export function syncNotificationsWithOrder(orderId: string, orderStatus: OrderStatusKey): void {
+  for (const n of mockNotifications) {
+    if (n.orderId !== orderId) continue;
+    if (n.reason === "new_order") {
+      setNotificationStatus(n.id, orderStatus === "pending" ? "open" : "resolved");
+    } else if (n.reason === "deadline_soon") {
+      const waiting = orderStatus === "pending" || orderStatus === "accepted";
+      const sent = orderStatus === "shipped" || orderStatus === "delivered" || orderStatus === "cancelled";
+      setNotificationStatus(n.id, sent ? "resolved" : waiting ? "open" : "in_progress");
+    }
+  }
 }
 
 // ─── Display config ───────────────────────────────────────────────────────────
@@ -130,26 +151,3 @@ export function getNotificationCardClasses(status: NotificationStatus): string {
     NOTIFICATION_STATUS_ACCENT[status],
   ].join(" ");
 }
-
-// ─── Linked order info (mock) ──────────────────────────────────────────────────
-
-export interface LinkedOrderInfo {
-  product: string;
-  supplier: string;
-  status: OrderStatusKey;
-  total: number;
-}
-
-export const mockLinkedOrders: Record<string, LinkedOrderInfo> = {
-  "#0046": { product: "RocketBase",         supplier: "PrintLab Berlin",  status: "pending",       total: 70.00 },
-  "#0042": { product: "SoldierXPT",         supplier: "PrintLab Berlin",  status: "pending",       total: 22.00 },
-  "#0032": { product: "PhoenixV2",          supplier: "FormLabs TLV",     status: "issue",         total: 75.00 },
-  "#0040": { product: "WarriorX",           supplier: "3D Masters NY",    status: "shipped",       total: 67.50 },
-  "#0034": { product: "WarriorX",           supplier: "3D Masters NY",    status: "in_production", total: 67.50 },
-  "#0041": { product: "SoldierXPT",         supplier: "PrintLab Berlin",  status: "in_production", total: 42.00 },
-  "#0038": { product: "RocketBase",         supplier: "FabLab Tokyo",     status: "issue",         total: 89.00 },
-  "#0036": { product: "DragonMini",         supplier: "PrintHub TLV",     status: "shipped",       total: 34.99 },
-  "#0035": { product: "MechBot",            supplier: "PrintLab Berlin",  status: "delivered",     total: 58.00 },
-  "#0043": { product: "DragonMini",         supplier: "PrintLab Berlin",  status: "accepted",      total: 18.00 },
-  "#0033": { product: "RocketBase",         supplier: "PrintLab Berlin",  status: "delivered",     total: 89.00 },
-};

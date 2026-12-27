@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
 import { roundMoney } from "../../../features/dashboard/money.js";
@@ -33,7 +34,7 @@ const attentionOrders: OrderAttention[] = openNotifications
 const ordersPath = (status?: OrderStatusKey) =>
   `/dashboard/admin/orders${status ? `?status=${status}` : ""}`;
 
-const statusCards = [
+const getStatusCards = () => [
   { count: mockOrders.length, label: "Total Orders", accentColor: "green" as const, to: ordersPath() },
   { count: mockOrders.filter((o) => o.status === "pending").length, label: ORDER_STATUS_CONFIG.pending.label, accentColor: ORDER_STATUS_CONFIG.pending.accentColor, to: ordersPath("pending") },
   { count: mockOrders.filter((o) => o.status === "in_production").length, label: ORDER_STATUS_CONFIG.in_production.label, accentColor: ORDER_STATUS_CONFIG.in_production.accentColor, to: ordersPath("in_production") },
@@ -73,7 +74,7 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-const recentOrders: RecentOrder[] = [...mockOrders]
+const getRecentOrders = (): RecentOrder[] => [...mockOrders]
   .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
   .slice(0, 8)
   .map((o) => ({
@@ -88,6 +89,8 @@ const searchInputClass =
   "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
 
 export default function AdminDashboard() {
+  const [statusCards] = useState(getStatusCards);
+  const [recentOrders] = useState(getRecentOrders);
   const navigate = useNavigate();
 
   return (

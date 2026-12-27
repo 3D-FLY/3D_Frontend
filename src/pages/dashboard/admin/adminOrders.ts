@@ -74,11 +74,14 @@ function buildOrderRow(o: Order): AdminOrderRow {
   };
 }
 
-export const ADMIN_ORDERS: AdminOrderRow[] = mockOrders.map(buildOrderRow);
+/** Built on every call, so a new supplier or status shows up right away. */
+export function getAdminOrders(): AdminOrderRow[] {
+  return mockOrders.map(buildOrderRow);
+}
 
 /** Looks up an order by its id without the "#" (the form used in URLs). */
 export function getAdminOrderById(id: string | undefined): AdminOrderRow | undefined {
-  return ADMIN_ORDERS.find((o) => o.orderId === id);
+  return getAdminOrders().find((o) => o.orderId === id);
 }
 
 export function adminOrderPath(orderId: string): string {

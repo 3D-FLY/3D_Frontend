@@ -1,5 +1,6 @@
 import type { OrderStatusKey } from "../constants/orderStatusConfig.js";
 import { demoDate } from "./demoDates.js";
+import { syncNotificationsWithOrder } from "./mockNotifications.js";
 
 export interface ShippingAddress {
   street: string;
@@ -395,5 +396,15 @@ export function getOrdersByProductId(productId: string): Order[] {
 
 export function updateOrderStatus(orderId: string, status: OrderStatusKey): void {
   const order = mockOrders.find((o) => o.id === orderId || o.id.replace("#", "") === orderId);
-  if (order) order.status = status;
+  if (!order) return;
+  order.status = status;
+  syncNotificationsWithOrder(order.id, status);
+}
+
+/** Gives the order to another supplier. It waits for their answer unless a status is passed. */
+export function assignOrderSupplier(orderId: string, supplierId: string, status: OrderStatusKey = "pending"): void {
+  const order = mockOrders.find((o) => o.id === orderId);
+  if (!order) return;
+  order.supplierId = supplierId;
+  updateOrderStatus(order.id, status);
 }

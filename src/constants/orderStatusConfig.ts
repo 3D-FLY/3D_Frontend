@@ -41,3 +41,11 @@ export const getStatusConfig = (status: OrderStatusKey) => ORDER_STATUS_CONFIG[s
  * pending/accepted (set only via the Accept/Reject action), ready and
  * cancelled (not the supplier's call). */
 export const SUPPLIER_EDITABLE_STATUS_KEYS = ["in_production", "shipped", "issue", "delivered"] as const satisfies readonly OrderStatusKey[];
+
+/** The supplier's next step for an order. The button is named after its result. */
+export const SUPPLIER_NEXT_ACTION: Partial<Record<OrderStatusKey, { status: OrderStatusKey; label: string }>> = {
+  pending: { status: "accepted", label: "Accept Order" },
+  accepted: { status: "in_production", label: "Start Printing" },
+  in_production: { status: "ready", label: "Mark as Ready" },
+  ready: { status: "shipped", label: "Mark as Shipped" },
+};
