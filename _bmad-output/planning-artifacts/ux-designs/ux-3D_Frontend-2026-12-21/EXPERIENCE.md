@@ -1,13 +1,13 @@
 ---
 name: 3D-Fly Dashboards
-status: draft
+status: final
 sources:
   - CLAUDE.md
   - .claude/rules/dashboards.md
   - .claude/rules/styling.md
   - .claude/rules/data.md
   - .claude/rules/naming-and-terminology.md
-updated: 2026-12-23
+updated: 2026-12-27
 ---
 
 # 3D-Fly Dashboards: Experience
@@ -17,7 +17,7 @@ updated: 2026-12-23
 
 ## Foundation
 
-Responsive web app. The mobile shell applies below `md`; desktop is out of scope and stays as it is. The UI system is the existing dashboard kit in `src/features/dashboard/components/`. There is no backend yet: all data is mock data.
+Responsive web app. The mobile shell applies below `md`. Desktop keeps its layout; status colors, tiles, buttons, detail pages and motion are shared by both. The UI system is the existing dashboard kit in `src/features/dashboard/components/`. There is no backend yet: all data is mock data.
 
 **Goal:** a store owner or supplier opens the dashboard on a phone, finishes what is waiting, and understands the app without clutter.
 
@@ -45,7 +45,7 @@ The Bottom Bar holds 3 to 5 items by need. Everything else is in the Profile Men
 | Seller `[ASSUMPTION]` | Notifications, Orders, Products, My Store | Integration, Billing, Settings, Sign out |
 | Supplier `[ASSUMPTION]` | Notifications, Orders, Revenues, Home | Capabilities, Settings, Sign out |
 
-- `[OPEN]` Admin: merge Users and Suppliers into one item with a Segmented Control inside. Working name "Partners". It also brings Admin to four items, which is what makes the "Notifications" label fit.
+- Decided, not built: Admin's Users and Suppliers merge into one item with a Segmented Control inside. Working name "Users". It also brings Admin to four items, which is what makes the "Notifications" label fit.
 - Page names Payments, Billing and Revenues stay (team lead's decision).
 - Not reachable on mobile: Admin Supplier Map and Stores, and the map pages of all roles.
 
@@ -55,7 +55,7 @@ Same order in every role. Mock: [all three homes](.working/mobile-homes-uniform.
 
 | Slot | Admin | Seller | Supplier |
 |---|---|---|---|
-| 1. Summary Card: how am I doing | Orders This Month, platform fees `[OPEN]` label | Orders This Month, Revenues | Orders This Month, Revenues |
+| 1. Summary Card: how am I doing | Orders This Month, Commissions Collected | Orders This Month, Revenues | Orders This Month, Revenues |
 | 2. Status Tiles: what is waiting | Pending, Printing, Ready, Issue | Pending, Printing, Shipped, Issue | Pending, Printing, Issue, Ready |
 | 3. Lists to act on | Notifications | Notifications | New Orders, then Notifications |
 | 4. Charts and marketing | (none) | Best Seller, Top Platform | Revenues by Date |
@@ -68,12 +68,12 @@ A new page picks a type instead of inventing a layout.
 
 | Type | Pages | On a phone |
 |---|---|---|
-| List | Orders, Products, Suppliers, Users, Notifications | Search, Filter Chips, then one card per item. No tables. |
+| List | Orders, Products, Suppliers, Users, Notifications | Filter Select, search, then one card per item. No tables. |
 | Detail | Order, Product, Supplier, User, Notification | Back, title and status first; next action second; details after |
-| Form | Add Product, supplier and store forms, Settings, Capabilities, Integration | A page, never a modal. One column. Save stays visible. |
+| Form | Supplier and store forms, Settings, Capabilities, Integration | A page, never a modal. One column. Save stays visible. |
 | Analysis | Payments, Billing, Revenues | Figures, then charts, then tables as rows |
 
-`[OPEN]` Add Product includes a 3D file upload. Decide whether that is a phone task.
+Add Product and Edit Product are desktop only for now; their buttons are not shown on a phone.
 
 ## Voice and Tone
 
@@ -102,7 +102,8 @@ Names match `DESIGN.md`.
 | Order Card | Opens the order. `[OPEN]` Fields per role (team lead). Suppliers never see the store name. |
 | New Order Row | Tapping the text opens the order. Accept sets `accepted` at once and offers Undo; the row stays and its buttons become Start Printing. The row leaves when printing starts. Reject asks for a reason first, then the row leaves. Pending orders come before accepted ones. |
 | Status Pill | Display only. Status changes happen through a named button on the order page. |
-| Filter Chips | Reflect the `status` in the URL, so Back and refresh keep the filter. The selected chip scrolls into view. |
+| Filter Select | On phones: the field always shows the current choice; tapping it opens a popup, and choosing an option applies it and closes. Escape or an outside tap closes without a change. Desktop keeps chips. The orders filter is kept in the URL, so Back and refresh keep it. |
+| Notification actions | They change the real order. Supplier: the button is the order's next step, and the notification becomes Resolved by itself, also when the order was changed elsewhere. Admin: Assign to New Supplier lists matching suppliers first, then the order waits for the chosen one. Seller: Open Dispute moves the notification to In Progress. All offer Undo. Reject asks for a reason and sets the order to Issue. Admin can also use Mark as Resolved. |
 | Segmented Control | Switches the list in place and is kept in the URL. |
 | Best Seller Card | Opens the product. |
 | Chart Card | Title opens the analysis page. No information that needs hover. |
@@ -111,7 +112,7 @@ Names match `DESIGN.md`.
 
 ### Notifications: seen is not handled
 
-Opening the Notifications page marks everything as seen, which clears the badge. That must not clear Home. **Home lists every notification that is not Resolved**, seen or not. Seller already works this way; Admin lists only unseen ones, so items disappear from Home once the list has been opened.
+Opening the Notifications page marks everything as seen, which clears the badge. That must not clear Home. **Home lists every notification that is not Resolved**, seen or not.
 
 ## State Patterns
 
@@ -138,19 +139,20 @@ Opening the Notifications page marks everything as seen, which clears the badge.
 - On Home, everything that shows a number or an item opens something.
 - Detail pages keep the next action within thumb reach: one fixed button above the Bottom Bar. Rare actions open from "⋯". A status change shows a message with Undo for 8 seconds.
 - Back returns to the same list, filter and scroll position.
+- Motion never delays work: the page accepts taps while it enters, and a second tap does not wait for an animation to end. Timing and style are in `DESIGN.md`, Motion.
 - Not used: carousels, popups for detail pages, long-press, swipe actions.
 
 ## Accessibility Floor
 
 Target: WCAG 2.2 AA. Contrast is in `DESIGN.md`.
 
-- Every control is at least 44×44px, including "View All", chips, Back and the avatar. Rows are at least 48px.
+- Every control is at least 44×44px, including "View All", the filter field, Back and the avatar. Rows are at least 48px.
 - Icon-only buttons have an `aria-label`. `title` is not a substitute.
 - Modal and Profile Menu: correct role and name, focus moves in, Escape closes, focus returns.
 - Status changes are announced ("Order #0041 accepted"), and focus moves to the next row.
 - The current Bottom Bar item is marked for screen readers and has a non-color cue. The badge reads "3 unseen".
 - Moving to a new page moves focus to its title. Focused items are never hidden behind the fixed bars.
-- Reduced motion also applies to counting numbers, not only to Framer Motion.
+- With reduced motion on, nothing slides, scales or staggers; changes are short fades.
 - Each chart has a text summary or a data table.
 - Text survives 200% zoom.
 
@@ -158,8 +160,8 @@ Target: WCAG 2.2 AA. Contrast is in `DESIGN.md`.
 
 ## Responsive & Platform
 
-- Below `md`: mobile shell. From `md`: desktop, unchanged.
-- A role gets the mobile shell only when it has an entry in `MOBILE_NAV`. Seller and Supplier have none, and on a 375px phone the fixed 210px sidebar leaves their content less than half the screen. **This is the first thing to fix.**
+- Below `md`: mobile shell. From `md`: the desktop layout.
+- A role gets the mobile shell only when it has an entry in `MOBILE_NAV`. All three roles have one.
 - `[OPEN]` Tablets and landscape phones.
 
 ## Key Flows
@@ -175,7 +177,7 @@ Target: WCAG 2.2 AA. Contrast is in `DESIGN.md`.
 
 If the dispute fails to send, her text stays in the form with Try Again.
 
-`[OPEN]` Dana was described as *approving* new orders. Today a Seller has no approve action: Pending means waiting for a supplier. Either add an approval step, or keep step 5 as "check".
+`[OPEN]` A Seller can approve new orders (decided, not built). Step 5 becomes "approve" once decision 1 is answered.
 
 ### Flow 2: Yossi, print farm owner, between machines
 
@@ -204,7 +206,7 @@ If a list fails to load, it shows Try Again and Home keeps the last known number
 
 Verified in the code on 2026-12-23. Paths are under `src/`. Ordered by value.
 
-**Built on 2026-12-23:** 1, 2, 4, 5, 6, 7 (home), 9, 10 (all but the Cancelled accent), 12 (label and active cue), 15, 8, 11, and 14 for all detail pages. Homes are mobile only; colors apply everywhere. **Still open:** 3, 13, 16, and the rest of 7, 10 and 12.
+**Built on 2026-12-23:** 1, 2, 4, 5, 6, 7 (home), 9, 10 (all but the Cancelled accent), 12 (label and active cue), 15, 8, 11, and 14 for all detail pages. Homes are mobile only; colors apply everywhere. Also built: 2 on Supplier desktop, 3, and 7 on the notification page except Reject. **Still open:** 13, 16, 17, Reject in 7, and the rest of 10 and 12.
 
 | # | Change | Where |
 |---|---|---|
@@ -224,6 +226,7 @@ Verified in the code on 2026-12-23. Paths are under `src/`. Ordered by value.
 | 14 | Remove boxes inside cards; replace teal and inline hex | `admin/UserDetailPage.tsx`, then other detail pages |
 | 15 | Share `OrdersListMobile` with Seller and Supplier | `admin/OrdersListMobile.tsx` |
 | 16 | Quiet text from zinc-500 and faded white to zinc-400; labels of 9px and 10px to 11px | about 140 lines and 63 labels across dashboard code |
+| 17 | Motion as in `DESIGN.md`: page exit, one entrance per element, shared durations in `motion.ts`, no count-up, button press, row leaving a list, reduced motion | `features/dashboard/motion.ts`, `DashboardLayout.tsx`, `StatusBadge.tsx`, the extra `motion.div` in Seller and Supplier pages |
 
 ## Open Items
 
@@ -231,13 +234,12 @@ Verified in the code on 2026-12-23. Paths are under `src/`. Ordered by value.
 
 | # | Question | Who | Recommendation |
 |---|---|---|---|
-| 1 | Status after Reject: the unused home code sets Cancelled, the order page sets Issue | Team lead | Issue, so Admin sees it and can reassign |
-| 2 | Can a Seller approve orders? | Team lead | |
-| 3 | Merge Users and Suppliers in Admin, and its name | Team lead | Merge |
-| 4 | Label for the Admin money figure | Team lead | "Commissions", as on the Payments page (built this way for now) |
-| 5 | Order Card fields per role | Team lead | |
-| 6 | Add Product on a phone | Team lead | |
-| 7 | Tablet, landscape, offline, route loading | Later | |
+| 1 | What an order shows to the Seller and Admin before and after the Seller's approval | User, in the plan of story 13 | |
+| 2 | Final name of the merged Admin item | Team lead | "Users" for now |
+| 3 | Order Card fields per role | Team lead | Keep today's fields until then |
+| 4 | Tablet, landscape, offline, route loading | Later | |
+
+**Decided on 2026-12-27:** a rejected order becomes Issue. A Seller approves new orders, and the supplier sees an order only after that (may change). Admin's Users and Suppliers become one item. The Admin money figure is labelled as on desktop, "Commissions Collected". Adding or editing a product is desktop only for now; its buttons are not shown on a phone. Admin gets a "Mark as Resolved" button on a notification.
 
 **Assumptions to check after launch**
 

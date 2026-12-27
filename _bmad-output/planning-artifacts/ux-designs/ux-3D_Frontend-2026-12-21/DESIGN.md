@@ -1,8 +1,8 @@
 ---
 name: 3D-Fly Dashboards
 description: Visual language of the Admin, Seller and Supplier dashboards on mobile. Dark glass surfaces, one brand green, one home skeleton for all roles. An improvement of what exists, not a redesign.
-status: draft
-updated: 2026-12-23
+status: final
+updated: 2026-12-27
 colors:
   # Alpha tokens. Resolved over surface-page: glass = #2E2E2E, hairline is decorative only.
   surface-page: '#222222'
@@ -69,6 +69,18 @@ spacing:
   tap-target-min: 44px
   row-min: 48px
   tile-height: 110px
+motion:
+  # Extra group, not part of the Google Labs spec. Style "soft", chosen from .working/motion-options.html.
+  duration-exit: 140ms
+  duration-close: 180ms
+  duration-enter: 280ms
+  stagger-step: 40ms
+  stagger-max: 5
+  ease-enter: 'cubic-bezier(0.22, 1, 0.36, 1)'
+  ease-exit: 'cubic-bezier(0.4, 0, 1, 1)'
+  ease-resize: 'cubic-bezier(0.4, 0, 0.2, 1)'
+  distance: 18px
+  press-scale: 0.97
 components:
   card:
     backgroundColor: '{colors.surface-glass}'
@@ -192,16 +204,17 @@ Names match `EXPERIENCE.md`. The code component is in parentheses.
 - **Top Bar** (`MobileTopBar`): logo, role title, profile avatar. Same in all roles.
 - **Bottom Bar** (`MobileBottomNav`): icon above label. The active item is brand green *and* has a second cue: a short bar on its top edge.
 - **Profile Menu** (`UserMenu`): dark panel under the avatar, `{spacing.row-min}` rows, Sign out in red at the end.
-- **Summary Card** (new, shared): two equal figures with a thin divider. Each has a label, a white number, and a trend line. Trend is green when up and `{colors.ink-secondary}` when flat or down. About 105px high.
+- **Summary Card**: two equal figures with a thin divider. Each has a label, a white number, and a trend line. Trend is green when up and `{colors.ink-secondary}` when flat or down. About 105px high.
 - **Status Tile** (`StatusBadge` in `StatusBadgeGrid`): two per row. Centered number in the status color, with the label inside the tile below it. A small chevron next to the label marks a tile that opens something. No colored strip. Same look on mobile and desktop.
 - **Card** (`DashboardCard`): title left, "View All" right, hairline, then rows.
 - **List Row**: title, one quiet line, chevron. No fill or border of its own.
 - **Notification Row** (`NotificationListItem`): a List Row with a 4px status-colored strip on the left. The status label is also available to screen readers.
-- **Order Card** (`OrdersListMobile`, to be shared): one card per order, directly on the page. Number and Status Pill on top.
+- **Order Card** (`OrderCardsMobile`): one card per order, directly on the page. Number and Status Pill on top.
 - **Action Button** (`ActionButton`): pill shape, title case, 44px tall on mobile. Primary is filled green, one per screen. Secondary is outlined. Problem actions are quiet red text; filled red only confirms in a dialog.
 - **New Order Row** (Supplier): order line, then Reject (outlined) and Accept (`{components.button-primary}`) side by side beneath it at full row width, `{spacing.2}` apart. Once accepted, the row shows an Accepted pill and a single Start Printing button.
 - **Status Pill** (`OrderStatusPill`, `ActiveBadge`): text on a 10% tint of its own color, always with the label.
-- **Filter Chips**: single scrolling line, `{spacing.tap-target-min}` touch height. Selected is green text on a green tint with a visible border.
+- **Filter Select** (`FilterSelect`, mobile): a full-width field, `{spacing.tap-target-min}` high, styled like the search field. Quiet label ("Status:"), then the current choice with its status dot, and a chevron. Options open in a popup from the bottom edge, with a check mark on the current one.
+- **Filter Chips** (desktop only): selected is green text on a green tint with a visible border.
 - **Segmented Control** (new, Admin only if Users and Suppliers merge): two halves in a rounded track, selected half filled.
 - **Best Seller Card** (Seller): own card, 120px product image (96px today), name, orders and revenue.
 - **Chart Card**: Recharts defaults from `.claude/rules/styling.md`, about 150px plot height, axis text in `{colors.ink-secondary}`.
@@ -209,7 +222,32 @@ Names match `EXPERIENCE.md`. The code component is in parentheses.
 - **All Clear Line**: check icon in `{colors.status-done}` and one white line, directly under the status tiles.
 - **Modal** (`Modal`): short confirmations only. Labelled close button at `{spacing.tap-target-min}`.
 
+### Motion
+
+Style: **soft**. A short slide that shows where you went, then stillness. Motion explains a change; it never decorates. Applies to all roles, at every width.
+
+| What | Enter | Exit |
+|---|---|---|
+| Page | Blocks slide `{motion.distance}` and fade in, `{motion.duration-enter}`. Forward comes from the right, Back from the left. | Old page fades out, `{motion.duration-exit}`. The bars and the desktop banner stay still. |
+| Cards, tiles and rows | They are the blocks of the page entrance, `{motion.stagger-step}` apart. From item `{motion.stagger-max}` on, all enter together. | With the page |
+| Popup from the bottom edge | Slides up its full height, `{motion.duration-enter}`; the backdrop fades in | Slides down, `{motion.duration-close}` |
+| Centered dialog | Rises `{motion.distance}` and fades in, `{motion.duration-enter}` | Fades out, `{motion.duration-close}` |
+| Small menu | Drops 8px and fades in, `{motion.duration-exit}` | Fades out, `{motion.duration-exit}` |
+| Message with Undo | Rises 16px and fades in, `{motion.duration-enter}` | Fades out, `{motion.duration-exit}` |
+| Row that leaves a list | (none) | Fades, then closes its height with `{motion.ease-resize}`, `{motion.duration-enter}`, so the rows below move up |
+
+- **Button press:** shrinks to `{motion.press-scale}` and back, 160ms in all.
+- **Status change in place:** the pill cross-fades, `{motion.duration-exit}`. The row does not move.
+- **Filter change:** the list cross-fades, `{motion.duration-exit}`, without a stagger.
+- **Numbers** show their real value at once. They never count up from 0.
+- **Charts** `[ASSUMPTION]` fade in with their card; lines and bars are not drawn step by step.
+- Enter uses `{motion.ease-enter}`, exit uses `{motion.ease-exit}`. Exit is always shorter than enter.
+- **One entrance per element.** A block that enters by itself does not sit in a wrapper that also animates.
+- A page is still within 500ms of appearing (280ms plus five steps of 40ms).
+- **Reduced motion:** everything becomes a `{motion.duration-exit}` fade. No slide, scale or stagger.
+
 Visual references:
+- [Motion styles](.working/motion-options.html): option B is the chosen one. The demo removes a row on Accept to show how a row leaves; in the product the row leaves on Start Printing.
 - [All three homes](.working/mobile-homes-uniform.html): the approved skeleton and tile look.
 - [Detail and list pages](.working/mobile-card-combo.html): the "no glass inside glass" rule. Its colors and labels are outdated.
 - [Early options](.working/mobile-card-options.html): superseded, kept for history.
@@ -223,4 +261,5 @@ Visual references:
 | One meaning per color, always with a label | Color as decoration or as the only signal |
 | `{colors.ink-secondary}` for quiet text | Zinc-500 or faded white for text |
 | 11px and up | 9px and 10px labels |
+| Exit faster than enter, and one entrance per element | Bounce, looping motion, or a page and its cards animating on top of each other |
 | Reuse the shared kit | Per-page copies of cards, badges and modals |
