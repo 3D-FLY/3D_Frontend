@@ -1,6 +1,4 @@
 import { type ReactNode } from "react";
-import { motion } from "framer-motion";
-import { EASE_SOFT, staggerDelay } from "../motion.js";
 import ScrollableContent from "./ScrollableContent.js";
 
 export interface DashboardTableColumn {
@@ -30,9 +28,11 @@ export interface DashboardTableProps<TRow> {
   subtle?: boolean;
   /** Row hover highlight (default: true) */
   hoverable?: boolean;
-  /** Rows fade/slide in one after another on mount. */
-  animateRows?: boolean;
 }
+
+/** A column without a visible title still has a name for screen readers. */
+const headerContent = ({ header, key }: DashboardTableColumn) =>
+  header === "" ? <span className="sr-only">{key === "image" || key === "avatar" ? "Picture" : "Actions"}</span> : header;
 
 const alignClass = (align: DashboardTableColumn["align"] = "left") => {
   if (align === "center") return "text-center";
@@ -63,7 +63,6 @@ function ListTable<TRow>({
   emptyMessage,
   scrollbarSide,
   hoverable,
-  animateRows = false,
 }: DashboardTableProps<TRow>) {
   const visibleRows = cap != null ? rows.slice(0, cap) : rows;
   const gridStyle = { gridTemplateColumns: gridTemplateColumns ?? "1fr" };
@@ -78,7 +77,7 @@ function ListTable<TRow>({
     >
       {columns.map((col) => (
         <span key={col.key} role="columnheader" className={listHeaderCellClass(col.align)}>
-          {col.header}
+          {headerContent(col)}
         </span>
       ))}
     </div>
@@ -86,25 +85,21 @@ function ListTable<TRow>({
 
   const bodyRows =
     visibleRows.length === 0 && emptyMessage ? (
-      <p className="py-6 text-center text-sm text-zinc-500">{emptyMessage}</p>
+      <p className="py-6 text-center text-sm text-zinc-400">{emptyMessage}</p>
     ) : (
       visibleRows.map((row, index) => {
         const interactive = Boolean(onRowClick);
         return (
-          <motion.div
+          <div
             key={getRowKey(row)}
             role="row"
-            {...(animateRows && {
-              initial: { opacity: 0, y: 10 },
-              animate: { opacity: 1, y: 0 },
-              transition: { duration: 0.4, ease: EASE_SOFT, delay: 0.1 + staggerDelay(index, 0.05) },
-            })}
             tabIndex={interactive ? 0 : undefined}
             onClick={interactive ? () => onRowClick!(row) : undefined}
             onKeyDown={
               interactive
                 ? (e) => {
-                    if (e.key === "Enter") onRowClick!(row);
+                    // Not from a button or menu inside the row.
+                    if (e.key === "Enter" && e.target === e.currentTarget) onRowClick!(row);
                   }
                 : undefined
             }
@@ -123,7 +118,7 @@ function ListTable<TRow>({
                 {renderCell(row, col.key)}
               </div>
             ))}
-          </motion.div>
+          </div>
         );
       })
     );
@@ -183,7 +178,6 @@ function DataTable<TRow>({
   scrollbarSide,
   subtle = false,
   hoverable = true,
-  animateRows = false,
 }: DashboardTableProps<TRow>) {
   const visibleRows = cap != null ? rows.slice(0, cap) : rows;
   const trClass = dataTrClass(subtle, hoverable);
@@ -198,7 +192,7 @@ function DataTable<TRow>({
               key={col.key}
               className={dataThClass(subtle, col.align, col.headerClassName)}
             >
-              {col.header}
+              {headerContent(col)}
             </th>
           ))}
         </tr>
@@ -206,7 +200,7 @@ function DataTable<TRow>({
       <tbody>
         {visibleRows.length === 0 && emptyMessage ? (
           <tr>
-            <td colSpan={columns.length} className="py-6 text-center text-sm text-zinc-500">
+            <td colSpan={columns.length} className="py-6 text-center text-sm text-zinc-400">
               {emptyMessage}
             </td>
           </tr>
@@ -214,13 +208,8 @@ function DataTable<TRow>({
           visibleRows.map((row, index) => {
             const interactive = Boolean(onRowClick);
             return (
-              <motion.tr
+              <tr
                 key={getRowKey(row)}
-                {...(animateRows && {
-                  initial: { opacity: 0, y: 10 },
-                  animate: { opacity: 1, y: 0 },
-                  transition: { duration: 0.4, ease: EASE_SOFT, delay: 0.1 + staggerDelay(index, 0.05) },
-                })}
                 className={`${trClass}${interactive ? " cursor-pointer" : ""}`}
                 onClick={interactive ? () => onRowClick!(row) : undefined}
               >
@@ -232,7 +221,7 @@ function DataTable<TRow>({
                     {renderCell(row, col.key)}
                   </td>
                 ))}
-              </motion.tr>
+              </tr>
             );
           })
         )}

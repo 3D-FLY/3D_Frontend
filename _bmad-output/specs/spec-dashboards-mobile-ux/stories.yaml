@@ -1,0 +1,65 @@
+- id: "1"
+  title: "Review navigation, homes and status colors"
+  description: "Check what is built for CAP-1, CAP-2, CAP-3, CAP-8 and CAP-14 against SPEC.md and fix what does not match."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "2"
+  title: "Review detail pages and the supplier order flow"
+  description: "Check what is built for CAP-4 and CAP-7 against SPEC.md and fix what does not match."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "3"
+  title: "Review lists, filter select and notification actions"
+  description: "Check the uncommitted work for CAP-5 and CAP-6 against SPEC.md and fix what does not match."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "4"
+  title: "Finish homes and lists"
+  description: "Add the \"All clear\" line and the Admin money label (CAP-2), the Clear Filter link and the return to the same scroll position (CAP-6). Hide the Add Product and Edit Product buttons on a phone (Non-goals)."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "5"
+  title: "Money pages on a phone"
+  description: "Review Payments, Billing and Revenues against CAP-9. Show the Revenues payment history as rows."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "6"
+  title: "Motion"
+  description: "Apply DESIGN.md, Motion, to every dashboard page (CAP-12)."
+  spec_checkpoint: true
+  done_checkpoint: true
+- id: "7"
+  title: "Forms"
+  description: "Field errors, saving state and the unsaved-changes check on settings, capabilities, integration, supplier and store forms (CAP-10). Add Product is out of scope."
+  spec_checkpoint: true
+  done_checkpoint: true
+- id: "8"
+  title: "Empty and failed states"
+  description: "Show the states in EXPERIENCE.md, State Patterns, with Try Again after a failed action (CAP-11)."
+  spec_checkpoint: true
+  done_checkpoint: true
+- id: "9"
+  title: "Readable text"
+  description: "Lift quiet text to the contrast in DESIGN.md and remove labels under 11px (CAP-13, item 16)."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "10"
+  title: "Accessible menus, popups and navigation"
+  description: "Focus, keyboard, spoken labels and 44px targets for the modal, profile menu, bottom bar and page changes (CAP-13, items 12 and 13)."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "11"
+  title: "Reject and Mark as Resolved"
+  description: "Reject on a notification asks for a reason and sets the order to Issue (CAP-4). Admin can resolve a notification by hand (CAP-5)."
+  spec_checkpoint: false
+  done_checkpoint: true
+- id: "12"
+  title: "One Users item for Admin"
+  description: "Join Users and Suppliers in the phone bottom bar, with a switch between stores and suppliers inside (CAP-1)."
+  spec_checkpoint: true
+  done_checkpoint: true
+- id: "14"
+  title: "Final check on real phones"
+  description: "Walk each Key Flow in EXPERIENCE.md on a real phone, with a screen reader once per role (CAP-13 and the success signal)."
+  spec_checkpoint: false
+  done_checkpoint: true

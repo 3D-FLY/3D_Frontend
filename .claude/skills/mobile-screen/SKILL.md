@@ -6,7 +6,7 @@ description: Use when adapting an existing dashboard page (Admin/Seller/Supplier
 # Mobile screen
 
 ## Current state (read before starting)
-- **Dashboard shell:** below `md`, `DashboardLayout.tsx` uses a mobile shell (top bar + bottom nav) for roles configured in `MOBILE_NAV` (`src/features/dashboard/mobileNav.ts`). Admin has one. Seller and Supplier are `null` (to be designed), so they still render the desktop layout (fixed 210px sidebar) on phones. See "Mobile shell" in `.claude/rules/dashboards.md`.
+- **Dashboard shell:** below `md`, `DashboardLayout.tsx` uses a mobile shell (top bar + bottom nav) for roles configured in `MOBILE_NAV` (`src/features/dashboard/mobileNav.ts`). All three roles have one. See "Mobile shell" in `.claude/rules/dashboards.md`.
 - Inside pages, grids are already mostly mobile-first (`grid-cols-1 sm:grid-cols-2 xl:grid-cols-4` in `AdminDashboard.tsx`). `DashboardTable` uses fixed `gridTemplateColumns` (e.g. 11 columns in `SupplierOrders.tsx`), so it won't fit a phone.
 - Landing already has a working pattern: `src/features/home/WhatCanYouSell/WhatCanYouSell.tsx`.
 

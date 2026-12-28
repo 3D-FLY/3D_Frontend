@@ -8,6 +8,7 @@ import { usePartnerLocations } from "../../network/PartnerLocationsContext.jsx";
 import { isWorldGeoReady } from "../../network/worldGeoCache.js";
 import WorldMap, { DEFAULT_CENTER, DEFAULT_ZOOM, FOCUS_ZOOM } from "../../network/WorldMap.jsx";
 import type { SidebarRole } from "./Sidebar.js";
+import { SLIDE_TRANSITION } from "../motion.js";
 
 interface DashboardMapProps {
   role: SidebarRole;
@@ -48,9 +49,9 @@ export default function DashboardMap({ role }: DashboardMapProps) {
         <motion.div
           className="relative w-full overflow-hidden border-none bg-transparent"
           style={{ height: "70vh", minHeight: "400px" }}
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: mapReady ? 1 : 0, scale: mapReady ? 1 : 0.98 }}
-          transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: mapReady ? 1 : 0 }}
+          transition={SLIDE_TRANSITION}
         >
           {!mapReady && <LogoLoaderOverlay label="Loading map" />}
           <WorldMap
@@ -64,11 +65,8 @@ export default function DashboardMap({ role }: DashboardMapProps) {
           />
         </motion.div>
 
-        <motion.div
+        <div
           className="flex flex-col items-center text-center"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut", delay: 0.5 }}
         >
           <div className="flex flex-col items-center justify-center gap-1">
             <p
@@ -81,7 +79,7 @@ export default function DashboardMap({ role }: DashboardMapProps) {
               Worldwide partners!
             </p>
           </div>
-        </motion.div>
+        </div>
 
       </DashboardPage>
     </DashboardLayout>

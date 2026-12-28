@@ -4,14 +4,16 @@ import InstagramSvg from "../../assets/icons/footer/Instagram.svg?react";
 import LinkedInSvg from "../../assets/icons/footer/Linkdin.svg?react";
 
 type SocialIconProps = {
+  label: string;
   href: string;
   icon: React.ReactNode;
 };
 
-function SocialIcon({ href, icon }: SocialIconProps) {
+function SocialIcon({ label, href, icon }: SocialIconProps) {
   return (
     <a
       href={href}
+      aria-label={label}
       target="_blank"
       rel="noopener noreferrer"
       className="block w-8 h-8 md:w-11 md:h-11 flex-shrink-0"
@@ -24,9 +26,9 @@ function SocialIcon({ href, icon }: SocialIconProps) {
 export function FooterSocialIcons({ className = "flex items-center gap-2" }: { className?: string }) {
   return (
     <div className={className}>
-      <SocialIcon href="https://facebook.com/" icon={<FacebookSvg className="w-full h-full" />} />
-      <SocialIcon href="https://instagram.com/" icon={<InstagramSvg className="w-full h-full" />} />
-      <SocialIcon href="https://linkedin.com/" icon={<LinkedInSvg className="w-full h-full" />} />
+      <SocialIcon label="Facebook" href="https://facebook.com/" icon={<FacebookSvg className="w-full h-full" />} />
+      <SocialIcon label="Instagram" href="https://instagram.com/" icon={<InstagramSvg className="w-full h-full" />} />
+      <SocialIcon label="LinkedIn" href="https://linkedin.com/" icon={<LinkedInSvg className="w-full h-full" />} />
     </div>
   );
 }

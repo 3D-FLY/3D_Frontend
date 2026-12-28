@@ -1,4 +1,5 @@
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
+import { isDemoEmpty } from "../../../data/demoMode.js";
 
 // Admin adapter: in-memory supplier list derived from src/data. Edits live for the session only.
 
@@ -13,7 +14,7 @@ export interface AdminSupplierRecord {
 
 export type AdminSupplierInput = Omit<AdminSupplierRecord, "id">;
 
-let suppliers: AdminSupplierRecord[] = mockSuppliers.map((s) => ({
+let suppliers: AdminSupplierRecord[] = (isDemoEmpty ? [] : mockSuppliers).map((s) => ({
   id: s.id,
   name: s.name,
   city: `${s.city}, ${s.country}`,

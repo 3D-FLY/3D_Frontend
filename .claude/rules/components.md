@@ -29,6 +29,8 @@ Before writing new UI, check this list:
 - Table / list rows → `DashboardTable` (`variant="list" | "data"`, `renderCell`, `gridTemplateColumns`, `onRowClick`, `cap`, `emptyMessage`). See `src/pages/dashboard/admin/AdminDashboard.tsx`.
 - KPI tile → `StatusBadge` (`count`, `label`, `accentColor`)
 - Order status chip → `OrderStatusPill status={…}`. Active/inactive chip → `ActiveBadge`.
+- Dashboard button → `ActionButton`. Fixed mobile action + Undo message → `ActionBar`. "⋯" menu → `ActionMenu`. Mobile list filter → `FilterSelect`. Payment, invoice or payout status → `PaymentStatusPill`. Both open an `ActionSheet`, which can also be used directly for a list of choices.
+- Detail page → `DetailHeader`, `DetailRow`, `OrderProduct`, `OrderRows`, `OrderIssueBanner`.
 - Dialog → `Modal` (`onClose`, `size="sm"|"md"|"lg"`)
 - Text input → `Input` from `src/components/ui/Input.tsx` (label, error, password toggle, `endAccessory`)
 - Inner scroll area → `ScrollableContent` (custom green scrollbar, bottom fade)

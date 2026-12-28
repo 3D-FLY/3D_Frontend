@@ -14,17 +14,42 @@ export interface MobileNavConfig {
   profileMenu: ProfileMenuKey[];
 }
 
+/** Bottom bar items that stay active on other pages too: the phone's Users page holds Stores and Suppliers. */
+export const BOTTOM_BAR_ALSO_ACTIVE: Record<string, string[]> = {
+  "/dashboard/admin/users": ["/dashboard/admin/suppliers"],
+};
+
 export const MOBILE_NAV: Record<SidebarRole, MobileNavConfig | null> = {
   admin: {
     bottomBar: [
       "/dashboard/admin/notifications",
       "/dashboard/admin/orders",
-      "/dashboard/admin/suppliers",
       "/dashboard/admin/users",
       "/dashboard/admin",
     ],
     profileMenu: ["/dashboard/admin/payments", "/dashboard/admin/settings", "signout"],
   },
-  seller: null, // to be designed
-  supplier: null, // to be designed
+  seller: {
+    bottomBar: [
+      "/dashboard/seller/notifications",
+      "/dashboard/seller/orders",
+      "/dashboard/seller/products",
+      "/dashboard/seller",
+    ],
+    profileMenu: [
+      "/dashboard/seller/integration",
+      "/dashboard/seller/billing",
+      "/dashboard/seller/settings",
+      "signout",
+    ],
+  },
+  supplier: {
+    bottomBar: [
+      "/dashboard/supplier/notifications",
+      "/dashboard/supplier/orders",
+      "/dashboard/supplier/revenue",
+      "/dashboard/supplier",
+    ],
+    profileMenu: ["/dashboard/supplier/capabilities", "/dashboard/supplier/settings", "signout"],
+  },
 };

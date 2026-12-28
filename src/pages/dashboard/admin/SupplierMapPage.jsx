@@ -1,3 +1,4 @@
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import {
   useCallback,
   useEffect,
@@ -22,6 +23,7 @@ import WorldMap, {
   FOCUS_ZOOM,
 } from "../../../features/network/WorldMap.jsx";
 import { mockSuppliers } from "../../../data/mockSuppliers.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
 
 // ─── react-select dark theme ──────────────────────────────────────────────────
 const selectStyles = {
@@ -63,11 +65,11 @@ const selectStyles = {
   }),
   singleValue:        (base) => ({ ...base, color: "#e8f5e8", fontSize: 13 }),
   input:              (base) => ({ ...base, color: "#e8f5e8" }),
-  placeholder:        (base) => ({ ...base, color: "#6b7280", fontSize: 13 }),
+  placeholder:        (base) => ({ ...base, color: "#a1a1aa", fontSize: 13 }),
   indicatorSeparator: (base) => ({ ...base, background: "rgba(255,255,255,0.1)" }),
   dropdownIndicator:  (base) => ({ ...base, color: "#5ac422", "&:hover": { color: "#5ac422" } }),
   clearIndicator:     (base) => ({ ...base, color: "#5ac422", "&:hover": { color: "#ff6b6b" } }),
-  noOptionsMessage:   (base) => ({ ...base, color: "#6b7280", fontSize: 12 }),
+  noOptionsMessage:   (base) => ({ ...base, color: "#a1a1aa", fontSize: 12 }),
 };
 
 // ─── Mock supplier data ───────────────────────────────────────────────────────
@@ -100,7 +102,7 @@ function getSupplierName(partner, suppliers) {
 }
 
 const inputClassName =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors h-10";
+  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-400 outline-none focus:border-[#5ac422] transition-colors h-10";
 
 // ─── City selector ────────────────────────────────────────────────────────────
 function CitySelector({ onAdd }) {
@@ -186,6 +188,7 @@ function CitySelector({ onAdd }) {
             Search city
           </label>
           <Select
+          aria-label="City"
           options={visibleOptions}
           value={selectedCity}
           inputValue={inputValue}
@@ -207,14 +210,12 @@ function CitySelector({ onAdd }) {
         </div>
       </div>
       <div className="flex flex-col gap-1 shrink-0 md:flex-row md:items-center md:gap-4">
-        <button
-          type="button"
+        <ActionButton
           disabled={!selectedCity || !supplierName.trim()}
-          onClick={handleAdd}
-          className="h-10 min-w-[130px] rounded-md bg-[#5ac422] px-5 text-[13px] font-extrabold uppercase italic tracking-wide text-black transition-opacity disabled:opacity-40 hover:brightness-110"
+          onClick={handleAdd} variant="primary" className="min-w-[130px]"
         >
           Add to Map
-        </button>
+        </ActionButton>
         {error && !success && <p className="text-sm text-rose-400">{error}</p>}
         {success && (
           <p className="text-sm font-semibold text-[#5ac422] flex items-center gap-1.5">
@@ -256,7 +257,7 @@ function LocationsTable({ partners, suppliers, onShowOnMap, onReset, onRemove })
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Filter locations…"
-        className="w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors"
+        className="w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-400 outline-none focus:border-[#5ac422] transition-colors"
       />
 
       {/* Header */}
@@ -271,7 +272,7 @@ function LocationsTable({ partners, suppliers, onShowOnMap, onReset, onRemove })
       <div className="flex min-h-0 flex-col" style={{ height: 272 }}>
         <ScrollableContent scrollbarSide="right">
           {filtered.length === 0 ? (
-            <p className="py-6 text-center text-sm text-zinc-500">No locations found.</p>
+            <EmptyLine className="py-6">No locations found.</EmptyLine>
           ) : (
             filtered.map((p, i) => {
               const { city, country } = splitPartnerName(p.name);
@@ -305,7 +306,7 @@ function LocationsTable({ partners, suppliers, onShowOnMap, onReset, onRemove })
                       type="button"
                       onClick={() => onRemove(p.id)}
                       aria-label={`Remove ${p.name}`}
-                      className="w-6 h-6 flex items-center justify-center rounded text-zinc-500 hover:text-rose-400 hover:bg-rose-400/10 transition-colors text-base leading-none"
+                      className="w-6 h-6 flex items-center justify-center rounded text-zinc-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors text-base leading-none"
                     >
                       ×
                     </button>

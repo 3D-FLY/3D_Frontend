@@ -2,21 +2,24 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Eye, EyeOff } from "lucide-react";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton, { actionButtonClass } from "../../../features/dashboard/components/ActionButton.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage, { DashboardPageTitle } from "../../../features/dashboard/components/DashboardPage.js";
-import Modal from "../../../features/dashboard/components/Modal.js";
-import Input from "../../../components/ui/Input.js";
-
-const INPUT =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
-const SAVE_BTN =
-  "h-10 px-6 rounded-md bg-[#5ac422] text-[13px] font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-opacity";
-const LABEL =
-  "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
+import ChangePasswordDialog from "../../../features/dashboard/components/ChangePasswordDialog.js";
+import FormActions, { SaveButton } from "../../../features/dashboard/components/FormActions.js";
+import FormField from "../../../features/dashboard/components/FormField.js";
+import {
+  checkEmail,
+  checkPhone,
+  checkRequired,
+  useDashboardForm,
+  type DashboardForm,
+} from "../../../features/dashboard/useDashboardForm.js";
+import { useNotice } from "../../../features/dashboard/useNotice.js";
+import { supplierSettings } from "../../../data/mockSettings.js";
 
 const MOCK_SUPPLIER = {
   name:  "David Print",
-  email: "david@printlab.io",
   plan:  "Supplier",
 };
 
@@ -29,54 +32,10 @@ function initialsOf(name: string): string {
     .toUpperCase();
 }
 
-function ChangePasswordModal({ onClose }: { onClose: () => void }) {
-  const [pwForm, setPwForm] = useState({ newPw: "", confirm: "" });
+type SettingsForm = DashboardForm<ReturnType<typeof supplierSettings.get>>;
 
-  return (
-    <Modal onClose={onClose} size="sm">
-      <h2 className="text-base font-bold uppercase tracking-widest text-white">
-        Change Password
-      </h2>
-
-      <Input
-        label="New Password"
-        password
-        placeholder="Enter new password"
-        value={pwForm.newPw}
-        onChange={(e) => setPwForm((f) => ({ ...f, newPw: e.target.value }))}
-        wrapperClassName="w-full"
-      />
-      <Input
-        label="Confirm Password"
-        password
-        placeholder="Confirm new password"
-        value={pwForm.confirm}
-        onChange={(e) => setPwForm((f) => ({ ...f, confirm: e.target.value }))}
-        wrapperClassName="w-full"
-      />
-
-      <div className="flex gap-3 pt-1">
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex-1 rounded-md border border-white/10 py-2 text-sm text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
-        >
-          Cancel
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="flex-1 rounded-md bg-[#5ac422] py-2 text-sm font-extrabold uppercase italic tracking-wide text-black transition-all hover:brightness-110"
-        >
-          Save
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-function ProfileHeader() {
-  const [photo, setPhoto]       = useState<string | null>(null);
+function ProfileHeader({ form }: { form: SettingsForm }) {
+  const { photo } = form.values;
   const [hovering, setHovering] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -84,16 +43,16 @@ function ProfileHeader() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setPhoto(ev.target?.result as string);
+    reader.onload = (ev) => form.set("photo")(ev.target?.result as string);
     reader.readAsDataURL(file);
   };
 
   const initials = initialsOf(MOCK_SUPPLIER.name);
 
   return (
-    <div className="flex items-center gap-10 py-10">
+    <div className="flex items-center gap-10 py-10 max-md:gap-4 max-md:py-2">
       <div
-        className="relative h-32 w-32 flex-shrink-0 cursor-pointer rounded-full"
+        className="relative h-32 w-32 max-md:h-20 max-md:w-20 flex-shrink-0 cursor-pointer rounded-full"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onClick={() => fileRef.current?.click()}
@@ -102,7 +61,7 @@ function ProfileHeader() {
           <img src={photo} alt="Profile" className="h-full w-full rounded-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#5ac422]/40 bg-[#5ac422]/20 select-none">
-            <span className="text-4xl font-bold text-[#5ac422]">{initials}</span>
+            <span className="text-4xl max-md:text-2xl font-bold text-[#5ac422]">{initials}</span>
           </div>
         )}
 
@@ -123,9 +82,9 @@ function ProfileHeader() {
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4">
-        <span className="text-[36px] font-bold leading-none text-white">{MOCK_SUPPLIER.name}</span>
-        <span className="text-lg text-zinc-400">{MOCK_SUPPLIER.email}</span>
+      <div className="flex min-w-0 flex-col gap-4 max-md:gap-2">
+        <span className="break-words text-[36px] max-md:text-2xl font-bold leading-none text-white">{MOCK_SUPPLIER.name}</span>
+        <span className="text-lg max-md:truncate max-md:text-sm text-zinc-400">{form.saved.email}</span>
         <span className="w-fit rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-4 py-1.5 text-[13px] font-bold text-[#5ac422]">
           {MOCK_SUPPLIER.plan}
         </span>
@@ -134,49 +93,19 @@ function ProfileHeader() {
   );
 }
 
-function ProfileSection() {
-  const [form, setForm] = useState({
-    companyName: "PrintLab Berlin",
-    street:      "Alexanderplatz 1",
-    postalCode:  "10178",
-    country:     "Germany",
-    email:       "david@printlab.io",
-    phone:       "+49-30-0000000",
-  });
+function ProfileSection({ form, onPasswordSaved }: { form: SettingsForm; onPasswordSaved: () => void }) {
   const [pwVisible, setPwVisible]   = useState(false);
   const [changingPw, setChangingPw] = useState(false);
-  const set =
-    (k: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="md:col-span-2">
-          <label className={LABEL}>Company Name</label>
-          <input className={INPUT} value={form.companyName} onChange={set("companyName")} placeholder="Company Name" />
-        </div>
-        <div className="md:col-span-2">
-          <label className={LABEL}>Street</label>
-          <input className={INPUT} value={form.street} onChange={set("street")} placeholder="Street and number" />
-        </div>
-        <div>
-          <label className={LABEL}>Postal Code</label>
-          <input className={INPUT} value={form.postalCode} onChange={set("postalCode")} placeholder="Postal code" />
-        </div>
-        <div>
-          <label className={LABEL}>Country</label>
-          <input className={INPUT} value={form.country} onChange={set("country")} placeholder="Country" />
-        </div>
-        <div>
-          <label className={LABEL}>Email</label>
-          <input type="email" className={INPUT} value={form.email} onChange={set("email")} placeholder="Email" />
-        </div>
-        <div>
-          <label className={LABEL}>Phone</label>
-          <input className={INPUT} value={form.phone} onChange={set("phone")} placeholder="Phone" />
-        </div>
+        <FormField className="md:col-span-2" label="Company Name" autoComplete="organization" value={form.values.companyName} onChange={form.set("companyName")} error={form.errors.companyName} placeholder="Company Name" />
+        <FormField className="md:col-span-2" label="Street" autoComplete="street-address" value={form.values.street} onChange={form.set("street")} error={form.errors.street} placeholder="Street and number" />
+        <FormField label="Postal Code" autoComplete="postal-code" value={form.values.postalCode} onChange={form.set("postalCode")} error={form.errors.postalCode} placeholder="Postal code" />
+        <FormField label="Country" autoComplete="country-name" value={form.values.country} onChange={form.set("country")} error={form.errors.country} placeholder="Country" />
+        <FormField label="Email" type="email" autoComplete="email" value={form.values.email} onChange={form.set("email")} error={form.errors.email} placeholder="Email" />
+        <FormField label="Phone" type="tel" autoComplete="tel" value={form.values.phone} onChange={form.set("phone")} error={form.errors.phone} placeholder="Phone" />
       </div>
 
       <div className="h-px w-full bg-white/10" />
@@ -190,7 +119,8 @@ function ProfileSection() {
           <button
             type="button"
             onClick={() => setPwVisible((v) => !v)}
-            className="text-zinc-500 transition-colors hover:text-zinc-300"
+            aria-label={pwVisible ? "Hide password" : "Show password"}
+            className="text-zinc-400 transition-colors hover:text-zinc-200 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
           >
             {pwVisible ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -198,17 +128,19 @@ function ProfileSection() {
         <button
           type="button"
           onClick={() => setChangingPw(true)}
-          className="w-fit text-[15px] font-semibold text-[#5ac422] hover:underline"
+          className="w-fit text-[15px] font-semibold text-[#5ac422] hover:underline max-md:min-h-11"
         >
           Change Password
         </button>
       </div>
 
-      <div className="flex justify-end">
-        <button className={SAVE_BTN}>Save</button>
+      <div className="flex justify-end max-md:hidden">
+        <SaveButton form={form} />
       </div>
 
-      {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      <AnimatePresence>
+        {changingPw && <ChangePasswordDialog onClose={() => setChangingPw(false)} onSaved={onPasswordSaved} />}
+      </AnimatePresence>
     </div>
   );
 }
@@ -229,7 +161,7 @@ function LegalSection() {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-white/40 transition-colors hover:border-white/30 hover:text-white"
+            className={actionButtonClass("secondary", "sm")}
           >
             View →
           </a>
@@ -248,7 +180,7 @@ function EndPartnershipSection() {
       </p>
       <a
         href="mailto:support@3dfly.com?subject=End%20Supplier%20Partnership"
-        className="flex w-fit items-center gap-2 rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white/60 transition-colors hover:border-white/40 hover:text-white"
+        className={`${actionButtonClass()} self-start`}
       >
         Contact Support →
       </a>
@@ -257,30 +189,35 @@ function EndPartnershipSection() {
 }
 
 export default function SupplierSettings() {
+  const [notice, showNotice] = useNotice();
+  const form = useDashboardForm({
+    initial: supplierSettings.get(),
+    validate: (v) => ({
+      companyName: checkRequired(v.companyName, "Company name"),
+      email: checkEmail(v.email),
+      phone: checkPhone(v.phone),
+    }),
+    onSave: supplierSettings.save,
+  });
+
   return (
     <DashboardLayout role="supplier">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage header={<DashboardPageTitle>SETTINGS</DashboardPageTitle>}>
-          <ProfileHeader />
+      <DashboardPage header={<DashboardPageTitle className="md:uppercase">Settings</DashboardPageTitle>}>
+        <ProfileHeader form={form} />
 
-          <DashboardCard index={0} title="PROFILE" autoHeight withBackground={false}>
-            <ProfileSection />
-          </DashboardCard>
+        <DashboardCard title="PROFILE" autoHeight withBackground={false}>
+          <ProfileSection form={form} onPasswordSaved={() => showNotice("Password changed")} />
+        </DashboardCard>
 
-          <DashboardCard index={1} title="LEGAL" autoHeight withBackground={false}>
-            <LegalSection />
-          </DashboardCard>
+        <DashboardCard title="LEGAL" autoHeight withBackground={false}>
+          <LegalSection />
+        </DashboardCard>
 
-          <DashboardCard index={2} title="END PARTNERSHIP" autoHeight withBackground={false}>
-            <EndPartnershipSection />
-          </DashboardCard>
-        </DashboardPage>
-      </motion.div>
+        <DashboardCard title="END PARTNERSHIP" autoHeight withBackground={false}>
+          <EndPartnershipSection />
+        </DashboardCard>
+      </DashboardPage>
+      <FormActions form={form} notice={notice} />
     </DashboardLayout>
   );
 }

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin mobile: minimal card combo (working draft)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*
+  Brand tokens (tailwind.config.js, .claude/rules/styling.md):
+  page bg #222222 | glass rgba(149,149,149,0.10) + border rgba(255,255,255,0.10), radius 16px
+  green-500 #5ac422 | text #fff, secondary #a1a1aa, tertiary #71717a | divider rgba(255,255,255,0.10)
+  Mock content for illustration only.
+*/
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
+h1{font-size:20px;margin-bottom:6px}
+.lead{color:#a1a1aa;font-size:13px;max-width:760px;margin-bottom:20px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap}
+.opt{width:340px}
+.opt h2{font-size:14px;margin-bottom:4px}
+.opt p.why{font-size:12px;color:#a1a1aa;line-height:1.5;margin-bottom:12px;min-height:54px}
+.phone{width:340px;height:720px;border:6px solid #000;border-radius:34px;background:#222222;overflow:hidden;position:relative}
+.top{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-style:italic;font-size:18px}
+.dot{width:26px;height:26px;border-radius:8px;background:#5ac422}
+.av{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15)}
+.body{padding:8px 16px 90px;height:calc(100% - 56px);overflow:hidden}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:64px;background:#1a1a1a;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#a1a1aa}
+.bottom span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bottom i{width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.2);display:block}
+.bottom .on{color:#5ac422}.bottom .on i{background:#5ac422}
+.glass{background:rgba(149,149,149,.10);border:1px solid rgba(255,255,255,.10);border-radius:16px;backdrop-filter:blur(12px)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid rgba(90,196,34,.4);color:#5ac422;background:rgba(90,196,34,.1)}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a1a1aa}
+.hr{height:1px;background:rgba(255,255,255,.10)}
+.title{font-size:22px;font-weight:600;margin:6px 0 8px}
+/* figures span the full width: equal columns, centered, thin dividers; each has its own accent color (illustrative hex, real accents come from the KPI palette: green, yellow, orange, blue, red) */
+.figs{display:grid;grid-template-columns:repeat(var(--n,3),1fr);margin:14px 0 18px;text-align:center}
+.figs>div{padding:4px 0;border-left:1px solid rgba(255,255,255,.10)}
+.figs>div:first-child{border-left:0}
+.figs b{display:block;font-size:24px;line-height:1.1}
+.figs small{font-size:10px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;display:block;margin-top:6px}
+.figs>div:after{content:"";display:block;width:24px;height:3px;border-radius:2px;margin:8px auto 0;background:var(--c,#5ac422)}
+.c-blue{--c:#3b82f6}.c-blue b{color:#3b82f6}
+.c-green{--c:#5ac422}.c-green b{color:#5ac422}
+.c-red{--c:#ef4444}.c-red b{color:#ef4444}
+.c-orange{--c:#f97316}.c-orange b{color:#f97316}
+.pill.p-yellow{color:#eab308;border-color:rgba(234,179,8,.4);background:rgba(234,179,8,.1)}
+.pill.p-blue{color:#3b82f6;border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.1)}
+.card{padding:4px 16px;margin-top:12px}
+.card .head{padding:12px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:11px 0}
+.kv span:first-child{color:#a1a1aa}
+/* tappable rows inside a card: no own box, just a 44px+ target and a chevron */
+.tap{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:13px}
+.tap em{font-style:normal;color:#71717a;margin-left:8px}
+.empty{padding:22px 0;text-align:center;font-size:12px;color:#71717a}
+.tag{font-size:10px;color:#71717a;margin-top:16px;max-width:720px;line-height:1.5}
+</style>
+</head>
+<body>
+<p id="notice" style="background:#fb923c;color:#111;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-weight:700">Use only for the layering rule (no glass inside glass). Status colors, labels and the bottom bar here are outdated; see DESIGN.md.</p>
+<h1>Admin mobile: minimal card combo</h1>
+<p class="lead">Rule set: key figures sit flat on the page; each content section is one glass card; inside a card there are no more boxes, only hairlines and spacing; tappable rows keep a tall tap target and a chevron instead of their own border. Left: detail page. Right: same rules on a list page, including an empty state.</p>
+
+<div class="row">
+
+<div class="opt">
+  <h2>Detail page</h2>
+  <p class="why">Figures flat on top, then one card per section. Nothing inside a card has its own background or border.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="body">
+      <div class="title">UrbanPrints NYC</div>
+      <span class="pill">Active</span>
+      <div class="figs">
+        <div class="c-blue"><b>38</b><small>Orders</small></div>
+        <div class="c-green"><b>$4,210</b><small>Revenue</small></div>
+        <div class="c-red"><b>2</b><small>Issues</small></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">Details</span></div>
+        <div class="hr"></div>
+        <div class="kv"><span>City</span><span>New York</span></div><div class="hr"></div>
+        <div class="kv"><span>Plan</span><span>Pro</span></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">Recent Orders</span><span style="font-size:12px;color:#5ac422;font-weight:600">View all</span></div>
+        <div class="hr"></div>
+        <div class="tap"><span>#0041</span><span><span class="pill p-yellow">Printing</span><em>&rsaquo;</em></span></div><div class="hr"></div>
+        <div class="tap"><span>#0039</span><span><span class="pill p-blue">Shipped</span><em>&rsaquo;</em></span></div>
+      </div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span class="on"><i></i>Home</span></div>
+  </div>
+</div>
+
+<div class="opt">
+  <h2>List page with empty state</h2>
+  <p class="why">One card holds the whole list. A section with nothing in it keeps its card and shows one quiet line.</p>
+  <div class="phone">
+    <div class="top"><div class="logo"><div class="dot"></div>ADMIN</div><div class="av"></div></div>
+    <div class="body">
+      <div class="title">Orders</div>
+      <div class="figs" style="--n:3;margin-bottom:12px">
+        <div class="c-orange"><b>12</b><small>Open</small></div>
+        <div class="c-red"><b>2</b><small>Issues</small></div>
+        <div class="c-green"><b>26</b><small>Done</small></div>
+      </div>
+      <div class="glass card" style="margin-top:0">
+        <div class="head"><span class="lbl">All Orders</span></div>
+        <div class="hr"></div>
+        <div class="tap"><span>#0041 &middot; UrbanPrints</span><span><span class="pill p-yellow">Printing</span><em>&rsaquo;</em></span></div><div class="hr"></div>
+        <div class="tap"><span>#0039 &middot; UrbanPrints</span><span><span class="pill p-blue">Shipped</span><em>&rsaquo;</em></span></div><div class="hr"></div>
+        <div class="tap"><span>#0036 &middot; UrbanPrints</span><span><span class="pill">DONE</span><em>&rsaquo;</em></span></div>
+      </div>
+      <div class="glass card">
+        <div class="head"><span class="lbl">Print History</span></div>
+        <div class="hr"></div>
+        <div class="empty">No orders in print history yet.</div>
+      </div>
+    </div>
+    <div class="bottom"><span><i></i>Notifications</span><span class="on"><i></i>Orders</span><span><i></i>Suppliers</span><span><i></i>Users</span><span><i></i>Home</span></div>
+  </div>
+</div>
+
+</div>
+<p class="tag">Working draft in .working/. Names, numbers and status labels are illustrative; real labels come from orderStatusConfig.ts. Not yet checked in a browser or against contrast and tap-size targets.</p>
+</body>
+</html>

@@ -1,52 +1,31 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { EASE_SOFT, staggerDelay } from "../motion.js";
-
-type AccentColor = "green" | "yellow" | "orange" | "blue" | "red";
-
-function useCountUp(target: number, duration = 800): number {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    let current = 0;
-    const step = target / (duration / 16);
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [target, duration]);
-  return count;
-}
+import { ChevronRight } from "lucide-react";
+import type { StatusAccentColor } from "../../../constants/orderStatusConfig.js";
+import { LOADING_VALUE_CLASS } from "../pageLoading.js";
 
 interface StatusBadgeProps {
   count: string | number;
   label: string;
-  accentColor?: AccentColor;
+  accentColor?: StatusAccentColor;
   color?: string;
   className?: string;
   onClick?: () => void;
-  /** Position in the tile row, used to stagger the entrance animation. */
-  index?: number;
+  loading?: boolean;
 }
 
 /** Mobile number size by text length, so long values (e.g. "$12,345") still fit. Desktop keeps its own size. */
 function mobileNumberClass(text: string): string {
-  if (text.length <= 4) return "max-md:text-[clamp(28px,36cqw,48px)]";
-  if (text.length <= 6) return "max-md:text-[clamp(24px,26cqw,40px)]";
-  return "max-md:text-[clamp(20px,20cqw,32px)]";
+  if (text.length <= 4) return "max-md:text-[clamp(26px,28cqw,42px)]";
+  if (text.length <= 6) return "max-md:text-[clamp(20px,24cqw,36px)]";
+  return "max-md:text-[clamp(16px,19cqw,30px)]";
 }
 
-const accentClasses: Record<AccentColor, string> = {
+const accentClasses: Record<StatusAccentColor, string> = {
   green: "text-green-400",
   yellow: "text-yellow-400",
   orange: "text-orange-400",
   blue: "text-sky-400",
   red: "text-red-400",
+  grey: "text-zinc-400",
 };
 
 export default function StatusBadge({
@@ -56,38 +35,35 @@ export default function StatusBadge({
   color,
   className = "",
   onClick,
-  index = 0,
+  loading = false,
 }: StatusBadgeProps) {
-  const numericTarget = typeof count === "number" ? count : NaN;
-  const animated = useCountUp(isNaN(numericTarget) ? 0 : numericTarget);
-  const display = isNaN(numericTarget)
-    ? count
-    : animated.toLocaleString("en-US");
+  // The real number at once: counting up from 0 looks as if nothing is waiting.
+  const display = typeof count === "number" ? count.toLocaleString("en-US") : count;
 
-  const Tag = onClick ? motion.button : motion.div;
+  const Tag = onClick ? "button" : "div";
 
   return (
     <Tag
-      initial={{ opacity: 0, y: 14, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, ease: EASE_SOFT, delay: staggerDelay(index, 0.07) }}
+      data-enter=""
       {...(onClick ? { type: "button" as const, onClick } : {})}
-      className={`flex h-full w-full flex-col items-center justify-center gap-2 py-2 text-center ${
-        onClick
-          ? "cursor-pointer border-0 bg-transparent p-0 font-inherit text-inherit transition-opacity hover:opacity-80"
-          : ""
+      className={`flex h-full w-full flex-col items-center justify-center gap-2 text-center max-md:@container max-md:gap-2.5 max-md:rounded-2xl max-md:border max-md:border-white/10 max-md:bg-[rgba(149,149,149,0.1)] max-md:px-3 max-md:py-4 md:py-2 ${
+        onClick ? "cursor-pointer transition-opacity md:hover:opacity-80" : ""
       } ${className}`}
     >
-      <div className="@container flex h-[80%] w-full items-center justify-center rounded-2xl border border-white/10 bg-[rgba(149,149,149,0.1)] px-3 py-4">
+      {/* Desktop: the box holds only the number and the label sits under it. Mobile: the whole tile is the box. */}
+      <span className="max-md:contents md:@container md:flex md:h-[80%] md:w-full md:items-center md:justify-center md:rounded-2xl md:border md:border-white/10 md:bg-[rgba(149,149,149,0.1)] md:px-3 md:py-4">
         <span
-          className={`mx-auto block max-w-[90%] min-w-0 text-center text-[clamp(16px,17cqw,48px)] ${mobileNumberClass(String(display))} font-extrabold leading-none ${color ? "" : accentClasses[accentColor]}`}
+          className={`block max-w-full min-w-0 text-[clamp(16px,17cqw,48px)] md:max-w-[90%] ${mobileNumberClass(String(display))} font-extrabold leading-none ${color ? "" : accentClasses[accentColor]} ${loading ? LOADING_VALUE_CLASS : ""}`}
+          aria-hidden={loading}
           style={color ? { color } : undefined}
         >
           {display}
         </span>
-      </div>
-      <span className="text-[clamp(11px,1vw,14px)] font-semibold uppercase tracking-[0.05em] text-zinc-100">
+      </span>
+      <span className="flex max-w-full items-center justify-center gap-1 text-[clamp(11px,1vw,14px)] font-semibold uppercase tracking-[0.05em] text-zinc-100 max-md:leading-tight">
         {label}
+        {/* The arrow marks tiles that open something (mobile only) */}
+        {onClick && <ChevronRight size={14} aria-hidden className="shrink-0 text-zinc-400 md:hidden" />}
       </span>
     </Tag>
   );

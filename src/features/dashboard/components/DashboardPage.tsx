@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 
 const PAGE_CLASS = "w-full space-y-6 box-border";
 export const DASHBOARD_PAGE_TITLE_CLASS =
-  "text-[clamp(22px,2.5vw,32px)] font-semibold text-white";
+  "text-[clamp(22px,2.5vw,32px)] font-semibold text-white outline-none";
 
 interface DashboardPageTitleProps {
   children: ReactNode;
@@ -36,7 +36,7 @@ export default function DashboardPage({
   const rootClass = className ? `${PAGE_CLASS} ${className}` : PAGE_CLASS;
 
   return (
-    <div className={rootClass}>
+    <div className={rootClass} data-enter-group>
       {header ??
         (title != null ? (
           <DashboardPageTitle className={titleClassName}>{title}</DashboardPageTitle>

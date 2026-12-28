@@ -69,7 +69,7 @@ export default function Sidebar({ role }: SidebarProps) {
   const items = getNavItems(role);
 
   return (
-    <nav className="flex flex-col gap-1 w-full">
+    <nav aria-label="Main" className="flex flex-col gap-1 w-full">
       {items.map((item) => {
         const Icon = item.icon;
         return (
@@ -98,7 +98,7 @@ export default function Sidebar({ role }: SidebarProps) {
               }`}
             />
 
-            <Icon size={16} className="shrink-0" />
+            <Icon size={16} aria-hidden className="shrink-0" />
             {item.label}
           </NavLink>
         );

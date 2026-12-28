@@ -20,7 +20,7 @@ All three dashboards read the same arrays in `src/data/`. One record shows up in
 1. Next id is `"#00nn"` (currently up to `#0047`). Check for collisions with `grep -o 'id: "#[0-9]*"' src/data/mockOrders.ts`.
 2. `productId` must exist in `mockProducts`, **and its `sellerId` must equal the order's `sellerId`**. `supplierId` must exist in `mockSuppliers`.
 3. `status` is an `OrderStatusKey`. Build `timeline` with the matching factory (`PENDING_TIMELINE`, `ACCEPTED_TIMELINE`, `PRINTING_TIMELINE`, `READY_TIMELINE`, `SHIPPED_TIMELINE`, `ISSUE_TIMELINE`, `DONE_TIMELINE`, `CANCELLED_TIMELINE`).
-4. `createdAt` is ISO UTC and the timeline's first date is the same moment as `"YYYY-MM-DD HH:mm"`.
+4. `createdAt` is ISO UTC and the timeline's first date is the same moment as `"YYYY-MM-DD HH:mm"`. Write literals no later than `DEMO_TODAY` (2025-05-14, `src/data/demoDates.ts`); they move to the present automatically. For an old completed order use `pastOrder({...})`, which builds the timeline.
 5. Money: `sellerPrice`, `supplierCost`, `platformFee` as numbers. A cancelled order has `platformFee: 0` (see `#0045`).
 
 ## Adding a notification

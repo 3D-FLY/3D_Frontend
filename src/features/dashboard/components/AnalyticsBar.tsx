@@ -40,13 +40,13 @@ export default function AnalyticsBar({ items }: AnalyticsBarProps) {
           </span>
 
           {/* Label */}
-          <span className="relative z-10 text-[clamp(10px,0.8vw,14px)] font-semibold uppercase tracking-wide text-black whitespace-nowrap">
+          <span className="relative z-10 text-[clamp(11px,0.8vw,14px)] font-semibold uppercase tracking-wide text-black whitespace-nowrap">
             {item.label}
           </span>
 
           {/* Change */}
           <span
-            className={`relative z-10 min-h-[1.2em] text-[clamp(10px,0.8vw,13px)] font-semibold whitespace-nowrap ${
+            className={`relative z-10 min-h-[1.2em] text-[clamp(11px,0.8vw,13px)] font-semibold whitespace-nowrap ${
               item.change
                 ? item.change.percent >= 0
                   ? "text-green"

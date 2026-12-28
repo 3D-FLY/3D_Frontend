@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D-Fly: motion options</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161616;color:#fff;font:500 14px/1.45 Montserrat,system-ui,sans-serif;padding:24px}
+h1{font-size:22px;margin:0 0 4px}p{margin:0;color:#a1a1aa}
+.ctl{position:sticky;top:0;z-index:9;background:#161616;display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.ctl button{font:600 14px Montserrat,system-ui;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid #ffffff40;background:none;color:#fff;cursor:pointer}
+.ctl button.main{background:#5ac422;color:#000;border-color:#5ac422}.ctl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}.opt{width:300px}.opt h2{font-size:17px;margin:0}.opt p{font-size:13px;min-height:58px}
+.phone{direction:ltr;position:relative;height:540px;border-radius:28px;border:1px solid #ffffff30;background:#222;overflow:hidden;font-size:13px}
+.top{position:absolute;inset:0 0 auto;height:48px;padding:14px 16px;font-weight:800;font-style:italic;background:#222;z-index:3}
+.bar{position:absolute;inset:auto 0 0;height:52px;background:#222;border-top:1px solid #ffffff1a;display:flex;justify-content:space-around;align-items:center;color:#a1a1aa;font-size:11px;z-index:3}.bar b{color:#5ac422}
+.scr{position:absolute;inset:48px 0 52px;padding:12px 14px;overflow:hidden}
+.card{background:#ffffff12;border:1px solid #ffffff1a;border-radius:16px;padding:12px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.tile{margin:0;text-align:center;font-size:11px}.tile b{display:block;font-size:26px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden}.btn{background:#5ac422;color:#000;border-radius:99px;padding:9px 16px;font-weight:700;text-align:center}
+.q{color:#a1a1aa;font-size:12px}.dim{position:absolute;inset:0;background:#0009;z-index:5;display:none}
+.sheet{position:absolute;inset:auto 0 0;background:#18181b;border:1px solid #ffffff1a;border-radius:18px 18px 0 0;padding:16px;z-index:6;display:none}.sheet div{padding:11px 4px}
+.toast{position:absolute;left:12px;right:12px;bottom:62px;background:#27272a;border:1px solid #ffffff26;border-radius:14px;padding:11px 14px;display:none;z-index:4;justify-content:space-between}
+</style></head><body>
+<h1>איך הדשבורד זז? שלוש אפשרויות</h1><p>כל כפתור מפעיל את אותה פעולה בשלושת הטלפונים יחד, כדי שאפשר יהיה להשוות.</p>
+<div class="ctl"><button class="main" data-a="all">הצג הכול ברצף</button><button data-a="enter">כניסה לעמוד</button><button data-a="back">חזרה</button><button data-a="open">פתיחת חלון</button><button data-a="close">סגירת חלון</button><button data-a="accept">אישור הזמנה</button></div>
+<div class="row" id="row"></div>
+<script>
+const OUT="cubic-bezier(.22,1,.36,1)",IN="cubic-bezier(.4,0,1,1)",SPR="cubic-bezier(.34,1.5,.64,1)";
+const O=[
+{n:"א. שקטה",d:"דברים מופיעים ונעלמים בעדינות, כמעט בלי תזוזה. הכי מהירה.",x:0,s:1,t:180,st:0,ease:"ease-out",out:120,sheet:12,sf:0,sh:180,press:1,pop:1},
+{n:"ב. רכה",d:"החלקה קצרה לפי הכיוון: קדימה מימין, חזרה משמאל. קרובה למה שיש היום, אבל קצרה יותר.",x:18,s:1,t:280,st:40,ease:OUT,out:140,sheet:"100%",sf:1,sh:280,press:.97,pop:1},
+{n:"ג. חיה",d:"תנועה גדולה עם קפיצה קטנה בסוף. הכי בולטת, וגם הכי ארוכה.",x:60,s:.95,t:460,st:80,ease:SPR,out:200,sheet:"100%",sf:1,sh:460,press:.92,pop:1.35}];
+const home=`<div class="card it"><span class="q">ORDERS THIS MONTH</span><b style="font-size:24px;display:block">8</b></div><div class="tiles"><div class="card tile it"><b class="num" style="color:#fb923c">2</b>PENDING ›</div><div class="card tile it"><b style="color:#38bdf8">1</b>PRINTING ›</div></div><div class="order it" style="overflow:hidden"><div class="card"><b>#0042 · SoldierXPT</b><div class="q">FDM · PLA Blue · $8.00</div><div class="btn acc" style="margin-top:10px">Accept</div></div></div><div class="card it"><b>#0046 · RocketBase</b><div class="q">SLS · ABS Gray · $28.00</div></div><div class="card it line"><span>Deadline Approaching</span>›</div>`;
+const det=`<div class="it" style="font-size:18px;font-weight:700;font-style:italic;margin:4px 0 14px">‹ &nbsp;Order #0046</div><div class="card it"><b>Product</b><div class="q" style="margin-top:8px">RocketBase · ABS · ×2</div></div><div class="card it"><b>Revenue</b><div style="color:#5ac422;font-weight:700;margin-top:8px">$28.00</div></div><div class="card it"><b>Shipping</b><div class="q" style="margin-top:8px">55 Potsdamer Platz, Berlin</div></div><div class="btn it">Start Printing</div>`;
+const P=O.map(o=>{const e=document.createElement("div");e.className="opt";e.innerHTML=`<h2>${o.n}</h2><p>${o.d}</p><div class="phone"><div class="top">SUPPLIER</div><div class="scr home">${home}</div><div class="scr det" style="display:none">${det}</div><div class="toast"><span>Order #0042 accepted</span><b>Undo</b></div><div class="bar"><span>Notifications</span><span>Orders</span><span>Revenues</span><b>Home</b></div><div class="dim"></div><div class="sheet"><span class="q">Filter by Status</span><div>All ✓</div><div>Pending</div><div>Printing</div><div>Ready</div></div></div>`;row.append(e);return{o,q:s=>e.querySelector(s),a:s=>[...e.querySelectorAll(s)]}});
+const an=(el,k,t,ease,delay=0)=>el.animate(k,{duration:t,easing:ease,delay,fill:"both"}).finished;
+const wait=t=>new Promise(r=>setTimeout(r,t));
+const clear=el=>el.getAnimations().forEach(x=>x.cancel());
+function page(p,from,to,dir){const{o}=p;if(p.q(to).style.display!=="none")return;const f=p.q(from),n=p.q(to);
+ return an(f,[{opacity:1},{opacity:0}],o.out,IN).then(()=>{f.style.display="none";clear(f);n.style.display="block";
+  return Promise.all([...n.querySelectorAll(".it")].map((c,i)=>{clear(c);return an(c,[{opacity:0,transform:`translateX(${dir*o.x}px) scale(${o.s})`},{opacity:1,transform:"none"}],o.t,o.ease,Math.min(i,5)*o.st)}))})}
+const A={enter:p=>page(p,".home",".det",1),back:p=>page(p,".det",".home",-1),
+open(p){const d=p.q(".dim"),s=p.q(".sheet"),{o}=p;if(s.style.display==="block")return;d.style.display=s.style.display="block";an(d,[{opacity:0},{opacity:1}],200,"ease-out");const y=o.sf?o.sheet:o.sheet+"px";return an(s,[{transform:`translateY(${y})`,opacity:o.sf?1:0},{transform:"none",opacity:1}],o.sh,o.ease)},
+close(p){const d=p.q(".dim"),s=p.q(".sheet"),{o}=p;if(s.style.display!=="block")return;const y=o.sf?o.sheet:o.sheet+"px";an(d,[{opacity:1},{opacity:0}],o.out+40,IN);return an(s,[{transform:"none",opacity:1},{transform:`translateY(${y})`,opacity:o.sf?1:0}],o.out+40,IN).then(()=>{d.style.display=s.style.display="none"})},
+async accept(p){const{o}=p,r=p.q(".order"),t=p.q(".toast"),n=p.q(".num");if(p.q(".home").style.display==="none")await A.back(p);clear(r);r.style.display="";n.textContent=2;t.style.display="none";await wait(250);
+ await an(p.q(".acc"),[{transform:"none",opacity:1},{transform:`scale(${o.press})`,opacity:.75},{transform:"none",opacity:1}],160,"ease-out");const h=r.offsetHeight;
+ await an(r,[{height:h+"px",opacity:1},{height:h+"px",opacity:0,offset:.4},{height:"0px",opacity:0}],o.t,"cubic-bezier(.4,0,.2,1)");r.style.display="none";clear(r);n.textContent=1;an(n,[{transform:"none"},{transform:`scale(${o.pop})`},{transform:"none"}],o.t,"ease-out");
+ t.style.display="flex";await an(t,[{opacity:0,transform:`translateY(${o.sf?16:0}px)`},{opacity:1,transform:"none"}],o.t,o.ease);await wait(1600);await an(t,[{opacity:1},{opacity:0}],o.out,IN);t.style.display="none";r.style.display="";n.textContent=2;await an(r,[{opacity:0},{opacity:1}],200,"ease-out")}};
+let busy=false;const run=a=>Promise.all(P.map(p=>A[a](p)));
+document.querySelector(".ctl").onclick=async e=>{const a=e.target.dataset.a;if(!a||busy)return;busy=true;try{if(a!=="close"&&a!=="open")await run("close");if(a==="all")for(const s of["back","enter","back","open","close","accept"]){await run(s);await wait(600)}else await run(a)}finally{busy=false}};
+</script></body></html>

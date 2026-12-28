@@ -32,7 +32,7 @@ export default function EntityCard({
 
   return (
     <div
-      className="flex aspect-square flex-col overflow-hidden rounded-2xl border bg-[rgba(149,149,149,0.1)] backdrop-blur-[12px] hover:brightness-110 transition-all md:aspect-auto md:overflow-visible"
+      className="flex h-full flex-col rounded-2xl border bg-[rgba(149,149,149,0.1)] backdrop-blur-[12px] hover:brightness-110 transition-all md:h-auto"
       style={{ borderColor: cardHovered ? `${accentColor}80` : "rgba(255,255,255,0.1)" }}
       onMouseEnter={() => setCardHovered(true)}
       onMouseLeave={() => setCardHovered(false)}
@@ -42,8 +42,12 @@ export default function EntityCard({
         role="button"
         tabIndex={0}
         onClick={onClick}
-        onKeyDown={(e) => e.key === "Enter" && onClick?.()}
-        className="flex min-h-0 flex-1 flex-col gap-1.5 p-3 cursor-pointer md:flex-none md:gap-2 md:px-5 md:pt-5 md:pb-4"
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          onClick?.();
+        }}
+        className="flex flex-1 flex-col gap-1.5 p-3 cursor-pointer md:flex-none md:gap-2 md:px-5 md:pt-5 md:pb-4"
       >
         <div className="[&_svg]:h-6 [&_svg]:w-6 md:[&_svg]:h-8 md:[&_svg]:w-8">{icon}</div>
 
@@ -57,7 +61,7 @@ export default function EntityCard({
         </div>
 
         {badges && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[10px] md:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] md:gap-2">
             {badges}
           </div>
         )}
@@ -67,23 +71,25 @@ export default function EntityCard({
       <div className="h-px bg-white/10" />
 
       {/* Action row */}
-      <div className="flex items-center justify-between px-2 py-1.5 md:px-4 md:py-3">
+      <div className="flex items-center justify-between px-2 py-0.5 md:px-4 md:py-3">
         {confirmDelete ? (
           <div className="flex items-center gap-2 w-full">
-            <span className="text-[11px] text-zinc-300 flex-1">Delete?</span>
+            <span className="text-[11px] text-zinc-300 flex-1 max-md:hidden">Delete?</span>
             <button
               type="button"
               onClick={onDelete}
-              className="rounded px-2 py-1 text-[11px] font-bold text-rose-400 border border-rose-400/40 hover:bg-rose-400/10 transition-colors"
+              className="rounded px-2 py-1 max-md:min-h-11 max-md:flex-1 text-[11px] font-bold text-rose-400 border border-rose-400/40 hover:bg-rose-400/10 transition-colors"
             >
-              Yes
+              <span className="md:hidden">Delete</span>
+              <span className="max-md:hidden">Yes</span>
             </button>
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
-              className="rounded px-2 py-1 text-[11px] font-bold text-zinc-400 border border-zinc-600/40 hover:bg-zinc-700/40 transition-colors"
+              className="rounded px-2 py-1 max-md:min-h-11 max-md:flex-1 text-[11px] font-bold text-zinc-400 border border-zinc-600/40 hover:bg-zinc-700/40 transition-colors"
             >
-              No
+              <span className="md:hidden">Cancel</span>
+              <span className="max-md:hidden">No</span>
             </button>
           </div>
         ) : (
@@ -92,7 +98,8 @@ export default function EntityCard({
               type="button"
               onClick={(e) => { e.stopPropagation(); onEdit(); }}
               title="Edit"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+              aria-label={`Edit ${name}`}
+              className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
             >
               <Pencil size={16} />
             </button>
@@ -100,18 +107,21 @@ export default function EntityCard({
               type="button"
               onClick={(e) => { e.stopPropagation(); setConfirmDelete(true); }}
               title="Delete"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors"
+              aria-label={`Delete ${name}`}
+              className="flex h-8 w-8 max-md:h-11 max-md:w-11 items-center justify-center rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-400/10 transition-colors"
             >
               <Trash2 size={16} />
             </button>
+            {/* On phones the card itself opens the page */}
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); onNavigate(); }}
               title={navigateLabel}
+              aria-label={`${navigateLabel} ${name}`}
               onMouseEnter={() => setNavHovered(true)}
               onMouseLeave={() => setNavHovered(false)}
               style={navHovered ? { color: accentColor, backgroundColor: `${accentColor}1a` } : undefined}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors"
+              className="flex h-8 w-8 max-md:hidden items-center justify-center rounded-lg text-zinc-400 transition-colors"
             >
               <ArrowRight size={16} />
             </button>

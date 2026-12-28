@@ -1,17 +1,22 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Package } from "lucide-react";
+import { isSameMonth, monthTrend, previousMonth } from "../../../features/dashboard/monthStats.js";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import { roundMoney } from "../../../features/dashboard/money.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
 import StatusBadge from "../../../features/dashboard/components/StatusBadge.js";
 import ScrollableContent from "../../../features/dashboard/components/ScrollableContent.js";
 import OrderStatusPill from "../../../features/dashboard/components/OrderStatusPill.js";
+import AllClearLine from "../../../features/dashboard/components/AllClearLine.js";
+import SummaryCard from "../../../features/dashboard/components/SummaryCard.js";
+import StatusBadgeGrid from "../../../features/dashboard/components/StatusBadgeGrid.js";
+import NotificationRowsMobile from "../../../features/dashboard/components/NotificationRowsMobile.js";
 import NotificationListItem from "../../../features/dashboard/components/NotificationListItem.js";
 import { getNotificationsByRole } from "../../../data/mockNotifications.js";
 import { getStatusConfig, type OrderStatusKey as OrderStatus } from "../../../constants/orderStatusConfig.js";
@@ -24,6 +29,12 @@ import shopifyIcon     from "../../../assets/icons/shops/shopify-icon.svg?url";
 import ebayIcon        from "../../../assets/icons/shops/ebay-icon.svg?url";
 import woocommerceIcon from "../../../assets/icons/shops/woocommerce-icon.svg?url";
 import wixIcon         from "../../../assets/icons/shops/wix-company-icon.svg?url";
+import amazonIcon      from "../../../assets/icons/shops/amazon-icon.svg?url";
+import etsyIcon        from "../../../assets/icons/shops/etsy-icon.svg?url";
+import { useChartDraw } from "../../../features/dashboard/motion.js";
+import ChartText from "../../../features/dashboard/components/ChartText.js";
+import EmptyLine from "../../../features/dashboard/components/EmptyLine.js";
+import { LOADING_VALUE_CLASS, useHomeLoading } from "../../../features/dashboard/pageLoading.js";
 
 // ── Derived seller data ──────────────────────────────────────────────────────
 
@@ -31,7 +42,8 @@ const sellerOrders = mockOrders.filter((o) => o.sellerId === CURRENT_SELLER_ID);
 
 const HOME_STATUSES = ["pending", "in_production", "shipped", "issue"] as const satisfies readonly OrderStatus[];
 
-const SELLER_STATUS: { status: OrderStatus; count: number }[] = HOME_STATUSES.map((status) => ({
+/** Counted on every render, so a status changed elsewhere shows up right away. */
+const getStatusCounts = (): { status: OrderStatus; count: number }[] => HOME_STATUSES.map((status) => ({
   status,
   count: sellerOrders.filter((o) => o.status === status).length,
 }));
@@ -74,7 +86,7 @@ interface ProductionOrderRow {
   status: OrderStatus;
 }
 
-const productionOrders: ProductionOrderRow[] = sellerOrders
+const getProductionOrders = (): ProductionOrderRow[] => sellerOrders
   .filter((o) => o.status === "accepted" || o.status === "in_production" || o.status === "ready")
   .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
   .map((o) => {
@@ -157,19 +169,8 @@ const bestSeller = (() => {
 
 // ── Monthly stats ─────────────────────────────────────────────────────────
 
-function isSameMonth(iso: string, ref: Date): boolean {
-  const d = new Date(iso);
-  return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
-}
-
-function pctChange(curr: number, prev: number): string {
-  if (prev === 0) return curr > 0 ? "+100%" : "0%";
-  const pct = Math.round(((curr - prev) / prev) * 100);
-  return `${pct >= 0 ? "+" : ""}${pct}%`;
-}
-
 const now = new Date();
-const lastMonthRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+const lastMonthRef = previousMonth(now);
 
 const ordersThisMonth = sellerOrders.filter((o) => isSameMonth(o.createdAt, now));
 const ordersLastMonth = sellerOrders.filter((o) => isSameMonth(o.createdAt, lastMonthRef));
@@ -188,16 +189,40 @@ function PlatformTick({ x, y, payload }: any) {
   return (
     <g>
       {icon && <image href={icon} x={cx - 16} y={cy + 4} width={32} height={32} />}
-      <text x={cx} y={cy + 54} textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize={12}>
+      <text x={cx} y={cy + 54} textAnchor="middle" fill="#a1a1aa" fontSize={12}>
         {payload?.value}
       </text>
     </g>
   );
 }
 
+const MOBILE_PLATFORM_ICONS: Record<string, string> = { ...PLATFORM_ICONS, Amazon: amazonIcon, Etsy: etsyIcon };
+
+/** Mobile version of the Top Platform chart: every platform keeps its icon, even at 320px. */
+function PlatformBarsMobile() {
+  const max = Math.max(...platformChartData.map((p) => p.orders), 1);
+  return (
+    <ul className="m-0 flex list-none items-end justify-between gap-2 p-0">
+      {platformChartData.map((p) => (
+        <li key={p.name} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+          <span className="text-[12px] font-semibold text-zinc-100">{p.orders}</span>
+          <span
+            aria-hidden
+            className="w-full max-w-10 rounded-t-md"
+            style={{ height: (p.orders / max) * 100, backgroundColor: PLATFORM_COLORS[p.name] ?? "#5ac422" }}
+          />
+          <img src={MOBILE_PLATFORM_ICONS[p.name]} alt={p.name} className="h-6 w-6 object-contain" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export default function MyStore() {
+  const chartDraw = useChartDraw();
+  const loading = useHomeLoading();
   const navigate = useNavigate();
 
   const sellerNotifications = useMemo(
@@ -207,204 +232,277 @@ export default function MyStore() {
 
   return (
     <DashboardLayout role="seller">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-full"
-      >
-        <DashboardPage title="Welcome, Raz" titleClassName="italic">
+      <DashboardPage title="Welcome, Raz" titleClassName="italic">
 
-          {/* ── 1. ANALYTICS ─────────────────────────────────────────────── */}
-          <div
-            className={`flex items-stretch py-8 gap-0 ${dashboardCardSurface}`}
-            style={{ minHeight: "160px" }}
-          >
-            {/* 1/3: Orders This Month */}
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-[1.5px]"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                Orders This Month
-              </span>
-              <span
-                className="text-[52px] font-bold leading-none text-white"
-                style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
-              >
-                {ordersThisMonth.length}
-              </span>
-              <span className="text-[15px] font-semibold text-green">
-                {pctChange(ordersThisMonth.length, ordersLastMonth.length)} from last month
-              </span>
-            </div>
+        {/* ── MOBILE: summary ───────────────────────────── */}
+        <SummaryCard
+          className="md:hidden"
+          loading={loading}
+          figures={[
+            {
+              label: "Orders This Month",
+              value: ordersThisMonth.length,
+              ...monthTrend(ordersThisMonth.length, ordersLastMonth.length),
+              to: "/dashboard/seller/orders",
+            },
+            {
+              label: "Revenues",
+              value: roundMoney(revenueThisMonth),
+              ...monthTrend(revenueThisMonth, revenueLastMonth),
+              to: "/dashboard/seller/billing",
+            },
+          ]}
+        />
 
-            <div className="mx-6 w-px self-stretch bg-white/10" />
+        {/* ── 1. ANALYTICS ─────────────────────────────────────────────── */}
+        <div
+          className={`hidden md:flex items-stretch py-8 gap-0 ${dashboardCardSurface}`}
+          style={{ minHeight: "160px" }}
+        >
+          {/* 1/3: Orders This Month */}
+          <div className="flex flex-1 flex-col items-center justify-center gap-2">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-[1.5px]"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
+              Orders This Month
+            </span>
+            <span
+              className={`text-[52px] font-bold leading-none text-white ${loading ? LOADING_VALUE_CLASS : ""}`}
+              style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
+            >
+              {ordersThisMonth.length}
+            </span>
+            <span className={`text-[15px] font-semibold text-green ${loading ? "invisible" : ""}`}>
+              {monthTrend(ordersThisMonth.length, ordersLastMonth.length).trend}
+            </span>
+          </div>
 
-            {/* 1/3: Revenues */}
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-[1.5px]"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                Revenues
-              </span>
-              <span
-                className="text-[52px] font-bold leading-none text-white"
-                style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
-              >
-                ${revenueThisMonth.toLocaleString()}
-              </span>
-              <span className="text-[15px] font-semibold text-green">
-                {pctChange(revenueThisMonth, revenueLastMonth)} from last month
-              </span>
-            </div>
+          <div className="mx-6 w-px self-stretch bg-white/10" />
 
-            <div className="mx-6 w-px self-stretch bg-white/10" />
+          {/* 1/3: Revenues */}
+          <div className="flex flex-1 flex-col items-center justify-center gap-2">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-[1.5px]"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
+              Revenues
+            </span>
+            <span
+              className={`text-[52px] font-bold leading-none text-white ${loading ? LOADING_VALUE_CLASS : ""}`}
+              style={{ textShadow: "0 0 40px rgba(255, 255, 255, 0.15)" }}
+            >
+              ${revenueThisMonth.toLocaleString()}
+            </span>
+            <span className={`text-[15px] font-semibold text-green ${loading ? "invisible" : ""}`}>
+              {monthTrend(revenueThisMonth, revenueLastMonth).trend}
+            </span>
+          </div>
 
-            {/* 1/3: Best Seller */}
-            <div className="flex flex-1 flex-col items-center justify-center gap-2">
-              <span
-                className="text-[11px] font-semibold uppercase tracking-[1.5px]"
-                style={{ color: "rgba(255,255,255,0.55)" }}
-              >
-                Best Seller
-              </span>
-              <img
-                src={bestSeller.product?.image || soldierXPTImg}
-                alt={bestSeller.product?.name ?? "Best Seller"}
-                className="h-24 w-24 rounded-full object-cover"
+          <div className="mx-6 w-px self-stretch bg-white/10" />
+
+          {/* 1/3: Best Seller */}
+          <div className="flex flex-1 flex-col items-center justify-center gap-2">
+            <span
+              className="text-[11px] font-semibold uppercase tracking-[1.5px]"
+              style={{ color: "rgba(255,255,255,0.55)" }}
+            >
+              Best Seller
+            </span>
+            {loading ? (
+              <span aria-hidden className={`h-24 w-24 ${LOADING_VALUE_CLASS} rounded-full`} />
+            ) : bestSeller.product ? (
+              <>
+            <img
+              src={bestSeller.product?.image || soldierXPTImg}
+              alt={bestSeller.product?.name ?? "Best Seller"}
+              className="h-24 w-24 rounded-full object-cover"
+            />
+            <p className="font-staatliches text-[24px] uppercase leading-none text-white">
+              {bestSeller.product?.name ?? "—"}
+            </p>
+            <span className="text-[15px] font-semibold text-green-500">
+              {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
+            </span>
+              </>
+            ) : (
+              <EmptyLine>No orders yet.</EmptyLine>
+            )}
+          </div>
+        </div>
+  
+
+        {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
+        <StatusBadgeGrid className="[--tile-min-h:240px]">
+          {getStatusCounts().map(({ status, count }, i) => {
+            const cfg = getStatusConfig(status);
+            return (
+              <StatusBadge
+                key={status}
+                loading={loading}
+                count={count}
+                label={cfg.label}
+                accentColor={cfg.accentColor}
+                onClick={() => navigate(`/dashboard/seller/orders?status=${status}`)}
               />
-              <p className="font-staatliches text-[24px] uppercase leading-none text-white">
+            );
+          })}
+        </StatusBadgeGrid>
+        {!loading && sellerNotifications.length === 0 && !sellerOrders.some((o) => o.status === "pending" || o.status === "issue") && (
+          <AllClearLine />
+        )}
+
+        {/* ── 3 + 4. NOTIFICATIONS + TOP PLATFORM (2-col) ────────────────────── */}
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
+
+          {/* NOTIFICATIONS */}
+          <DashboardCard loading={loading} title="Notifications" autoHeight className="h-full lg:col-span-2" viewAllTo="/dashboard/seller/notifications">
+            <div className="md:hidden">
+              <NotificationRowsMobile role="seller" notifications={sellerNotifications} />
+            </div>
+            <div className="hidden min-h-0 w-full flex-1 flex-col overflow-hidden md:flex">
+              <ScrollableContent scrollbarSide="left">
+                {sellerNotifications.length === 0 && <EmptyLine>No open notifications.</EmptyLine>}
+                {sellerNotifications.map((notification) => (
+                  <NotificationListItem
+                    key={notification.id}
+                    orderId={notification.orderId}
+                    title={notification.title}
+                    description={notification.description}
+                    status={notification.status}
+                    onClick={() => navigate(`/dashboard/seller/notifications/${notification.id}`)}
+                  />
+                ))}
+              </ScrollableContent>
+            </div>
+          </DashboardCard>
+
+          {/* BEST SELLER — mobile only; on desktop it is part of the analytics card */}
+          {(loading || !bestSeller.product) && (
+            <DashboardCard title="Best Seller" autoHeight loading={loading} className="md:hidden">
+              <EmptyLine>No orders yet.</EmptyLine>
+            </DashboardCard>
+          )}
+          {!loading && bestSeller.product && (
+          <button
+            type="button"
+            onClick={() => bestSeller.product && navigate(`/dashboard/seller/products/${bestSeller.product.id}`)}
+            className={`flex w-full items-center gap-4 p-4 text-left md:hidden ${dashboardCardSurface}`}
+          >
+            <img
+              src={bestSeller.product?.image || soldierXPTImg}
+              alt=""
+              className="h-[120px] w-[120px] shrink-0 rounded-full object-cover"
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith(soldierXPTImg)) e.currentTarget.src = soldierXPTImg;
+              }}
+            />
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Best Seller</span>
+              <span className="break-words font-staatliches text-[26px] uppercase leading-none text-white">
                 {bestSeller.product?.name ?? "—"}
-              </p>
-              <span className="text-[15px] font-semibold text-green-500">
+              </span>
+              <span className="text-[13px] font-semibold text-green-500">
                 {bestSeller.count} orders · ${bestSeller.revenue.toLocaleString()}
               </span>
             </div>
-          </div>
-    
+          </button>
+          )}
 
-          {/* ── 2. ORDER STATUS ──────────────────────────────────────────── */}
-          <div className="grid w-full auto-rows-[minmax(240px,auto)] grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {SELLER_STATUS.map(({ status, count }) => {
-              const cfg = getStatusConfig(status);
-              return (
-                <StatusBadge
-                  key={status}
-                  count={count}
-                  label={cfg.label}
-                  accentColor={cfg.accentColor}
-                  onClick={() => navigate(`/dashboard/seller/orders?status=${status}`)}
-                />
-              );
-            })}
-          </div>
-
-          {/* ── 3 + 4. NOTIFICATIONS + TOP PLATFORM (2-col) ────────────────────── */}
-          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-
-            {/* NOTIFICATIONS */}
-            <DashboardCard title="Notifications" autoHeight className="h-full col-span-2" index={2} viewAllTo="/dashboard/seller/notifications">
-              <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
-                <ScrollableContent scrollbarSide="left">
-                  {sellerNotifications.map((notification) => (
-                    <NotificationListItem
-                      key={notification.id}
-                      orderId={notification.orderId}
-                      title={notification.title}
-                      description={notification.description}
-                      reason={notification.reason}
-                      onClick={() => navigate(`/dashboard/seller/notifications/${notification.id}`)}
+          {/* TOP PLATFORM */}
+          <DashboardCard loading={loading} title="Top Platform" fill className="h-full">
+            {platformChartData.length === 0 ? (
+              <EmptyLine>No orders yet.</EmptyLine>
+            ) : (
+            <>
+            <div className="md:hidden">
+              <PlatformBarsMobile />
+            </div>
+            <div className="hidden min-h-0 w-full flex-1 items-center justify-center md:flex">
+              <ChartText
+                text={`Orders by platform: ${platformChartData.map((p) => `${p.name} ${p.orders}`).join(", ")}`}
+                className="h-[180px] w-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart accessibilityLayer={false} data={platformChartData} barSize={40} barCategoryGap="15%">
+                    <Bar {...chartDraw} dataKey="orders" radius={[6, 6, 0, 0]} barSize={40}>
+                      {platformChartData.map((entry) => (
+                        <Cell key={entry.name} fill={PLATFORM_COLORS[entry.name] ?? "#5ac422"} />
+                      ))}
+                    </Bar>
+                    <XAxis
+                      dataKey="name"
+                      tick={<PlatformTick />}
+                      axisLine={false}
+                      tickLine={false}
+                      height={70}
                     />
-                  ))}
-                </ScrollableContent>
-              </div>
-            </DashboardCard>
-
-            {/* TOP PLATFORM */}
-            <DashboardCard title="Top Platform" fill className="h-full" index={3}>
-              <div className="flex min-h-0 w-full flex-1 items-center justify-center">
-                <div className="h-[180px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={platformChartData} barSize={40} barCategoryGap="15%">
-                      <Bar dataKey="orders" radius={[6, 6, 0, 0]} barSize={40}>
-                        {platformChartData.map((entry) => (
-                          <Cell key={entry.name} fill={PLATFORM_COLORS[entry.name] ?? "#5ac422"} />
-                        ))}
-                      </Bar>
-                      <XAxis
-                        dataKey="name"
-                        tick={<PlatformTick />}
-                        axisLine={false}
-                        tickLine={false}
-                        height={70}
-                      />
-                      <YAxis hide />
-                      <Tooltip
-                        contentStyle={{
-                          background: "rgba(0,0,0,0.8)",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderRadius: "8px",
-                          color: "#fff",
-                          fontSize: 12,
-                        }}
-                        cursor={{ fill: "rgba(255,255,255,0.04)" }}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            </DashboardCard>
-
-          </div>
-
-          {/* ── 5. ORDERS IN PRODUCTION ──────────────────────────────────── */}
-          <DashboardCard title="Orders in Production" index={4} autoHeight viewAllTo="/dashboard/seller/orders">
-            <DashboardTable
-              variant="list"
-              gridTemplateColumns={PRODUCTION_TABLE_GRID}
-              columns={PRODUCTION_TABLE_COLUMNS}
-              rows={productionOrders}
-              getRowKey={(o) => o.id}
-              scrollable={false}
-              hoverable
-              emptyMessage="No orders currently in production."
-              renderCell={(o, key) => {
-                if (key === "product") {
-                  return <ProductionProductCell product={o.product} />;
-                }
-                if (key === "id") {
-                  return (
-                    <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
-                      {o.id}
-                    </span>
-                  );
-                }
-                if (key === "date") {
-                  return (
-                    <span className="text-[11px] text-zinc-300">
-                      {formatProductionDate(o.date)}
-                    </span>
-                  );
-                }
-                if (key === "supplier") {
-                  return (
-                    <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
-                      {o.supplier}
-                    </span>
-                  );
-                }
-                if (key === "status") {
-                  return <OrderStatusPill status={o.status} />;
-                }
-                return null;
-              }}
-            />
+                    <YAxis hide />
+                    <Tooltip
+                      contentStyle={{
+                        background: "rgba(0,0,0,0.8)",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "8px",
+                        color: "#fff",
+                        fontSize: 12,
+                      }}
+                      cursor={{ fill: "rgba(255,255,255,0.04)" }}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartText>
+            </div>
+            </>
+            )}
           </DashboardCard>
 
-        </DashboardPage>
-      </motion.div>
+        </div>
+
+        {/* ── 5. ORDERS IN PRODUCTION ──────────────────────────────────── */}
+        <DashboardCard loading={loading} title="Orders in Production" autoHeight className="max-md:hidden" viewAllTo="/dashboard/seller/orders">
+          <DashboardTable
+            variant="list"
+            gridTemplateColumns={PRODUCTION_TABLE_GRID}
+            columns={PRODUCTION_TABLE_COLUMNS}
+            rows={getProductionOrders()}
+            getRowKey={(o) => o.id}
+            scrollable={false}
+            hoverable
+            emptyMessage="No orders currently in production."
+            renderCell={(o, key) => {
+              if (key === "product") {
+                return <ProductionProductCell product={o.product} />;
+              }
+              if (key === "id") {
+                return (
+                  <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
+                    {o.id}
+                  </span>
+                );
+              }
+              if (key === "date") {
+                return (
+                  <span className="text-[11px] text-zinc-300">
+                    {formatProductionDate(o.date)}
+                  </span>
+                );
+              }
+              if (key === "supplier") {
+                return (
+                  <span className="truncate text-[clamp(12px,1vw,14px)] text-white/50">
+                    {o.supplier}
+                  </span>
+                );
+              }
+              if (key === "status") {
+                return <OrderStatusPill status={o.status} />;
+              }
+              return null;
+            }}
+          />
+        </DashboardCard>
+
+      </DashboardPage>
     </DashboardLayout>
   );
 }

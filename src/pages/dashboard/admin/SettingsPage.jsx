@@ -1,29 +1,19 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Camera, Eye, EyeOff, Trash2, Check, X } from "lucide-react";
-import Modal from "../../../features/dashboard/components/Modal.js";
 import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import ActionButton from "../../../features/dashboard/components/ActionButton.js";
 import DashboardPage from "../../../features/dashboard/components/DashboardPage.js";
 import DashboardCard from "../../../features/dashboard/components/DashboardCard.js";
-import StaggerItem from "../../../features/dashboard/components/StaggerItem.js";
 import DashboardTable from "../../../features/dashboard/components/DashboardTable.js";
-import Input from "../../../components/ui/Input.js";
-
-// ─── Shared constants ─────────────────────────────────────────────────────────
-
-const INPUT =
-  "w-full rounded-md border border-white/10 bg-[rgba(5,10,7,0.7)] px-3 py-2 text-sm text-white placeholder:text-zinc-500 outline-none focus:border-[#5ac422] transition-colors";
-const SAVE_BTN =
-  "h-10 px-6 rounded-md bg-[#5ac422] text-[13px] font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-opacity";
-const LABEL =
-  "block text-[11px] font-bold uppercase tracking-[0.12em] text-zinc-400 mb-1.5";
-
-const EXPAND = {
-  initial:    { height: 0, opacity: 0 },
-  animate:    { height: "auto", opacity: 1 },
-  exit:       { height: 0, opacity: 0 },
-  transition: { duration: 0.25, ease: "easeInOut" },
-};
+import ChangePasswordDialog from "../../../features/dashboard/components/ChangePasswordDialog.js";
+import FormActions, { SaveButton } from "../../../features/dashboard/components/FormActions.js";
+import FormField from "../../../features/dashboard/components/FormField.js";
+import { checkEmail, checkPhone, checkRequired, useDashboardForm } from "../../../features/dashboard/useDashboardForm.js";
+import { useNotice } from "../../../features/dashboard/useNotice.js";
+import { adminNotificationToggles, adminSettings, adminUsers } from "../../../data/mockSettings.js";
+import { useMotionPresets } from "../../../features/dashboard/motion.js";
+import FailedLine from "../../../features/dashboard/components/FailedLine.js";
 
 // ─── Shared: Initials circle ──────────────────────────────────────────────────
 
@@ -40,65 +30,17 @@ function InitialsAvatar({ name, size = 32 }) {
   return (
     <div
       style={{ width: size, height: size, minWidth: size, fontSize: size * 0.35 }}
-      className="rounded-full bg-[#5ac422]/20 border border-[#5ac422]/30 flex items-center justify-center select-none font-bold text-[#5ac422] leading-none"
+      className="rounded-full bg-[#5ac422]/10 border border-[#5ac422]/30 flex items-center justify-center select-none font-bold text-[#5ac422] leading-none"
     >
       {initialsOf(name)}
     </div>
   );
 }
 
-// ─── Change Password Modal ────────────────────────────────────────────────────
-
-function ChangePasswordModal({ onClose }) {
-  const [pwForm, setPwForm] = useState({ newPw: "", confirm: "" });
-
-  return (
-    <Modal onClose={onClose} size="sm">
-        <h2 className="text-base font-bold uppercase tracking-widest text-white">
-          Change Password
-        </h2>
-
-        <Input
-          label="New Password"
-          password
-          placeholder="Enter new password"
-          value={pwForm.newPw}
-          onChange={(e) => setPwForm((f) => ({ ...f, newPw: e.target.value }))}
-          wrapperClassName="w-full"
-        />
-        <Input
-          label="Confirm Password"
-          password
-          placeholder="Confirm new password"
-          value={pwForm.confirm}
-          onChange={(e) => setPwForm((f) => ({ ...f, confirm: e.target.value }))}
-          wrapperClassName="w-full"
-        />
-
-        <div className="flex gap-3 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-md border border-white/10 py-2 text-sm text-zinc-300 hover:text-white hover:border-white/30 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-md bg-[#5ac422] py-2 text-sm font-extrabold uppercase italic tracking-wide text-black hover:brightness-110 transition-all"
-          >
-            Save
-          </button>
-        </div>
-    </Modal>
-  );
-}
-
 // ─── Section 1: Profile Header (no card) ─────────────────────────────────────
 
-function ProfileHeader() {
-  const [photo, setPhoto]       = useState(null);
+function ProfileHeader({ form }) {
+  const { photo } = form.values;
   const [hovering, setHovering] = useState(false);
   const fileRef = useRef(null);
 
@@ -106,16 +48,16 @@ function ProfileHeader() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => setPhoto(ev.target.result);
+    reader.onload = (ev) => form.set("photo")(ev.target.result);
     reader.readAsDataURL(file);
   };
 
   return (
-    <div className="flex items-center gap-10 py-10">
+    <div className="flex items-center gap-10 py-10 max-md:gap-4 max-md:py-2">
 
       {/* Avatar */}
       <div
-        className="relative flex-shrink-0 w-32 h-32 rounded-full cursor-pointer"
+        className="relative flex-shrink-0 w-32 h-32 max-md:h-20 max-md:w-20 rounded-full cursor-pointer"
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onClick={() => fileRef.current?.click()}
@@ -127,8 +69,8 @@ function ProfileHeader() {
             className="w-full h-full rounded-full object-cover"
           />
         ) : (
-          <div className="w-full h-full rounded-full bg-[#5ac422]/20 border-2 border-[#5ac422]/40 flex items-center justify-center select-none">
-            <span className="text-[#5ac422] font-bold text-4xl">RM</span>
+          <div className="w-full h-full rounded-full bg-[#5ac422]/10 border-2 border-[#5ac422]/40 flex items-center justify-center select-none">
+            <span className="text-[#5ac422] font-bold text-4xl max-md:text-2xl">{initialsOf(form.saved.name)}</span>
           </div>
         )}
         <AnimatePresence>
@@ -154,9 +96,9 @@ function ProfileHeader() {
       </div>
 
       {/* User info */}
-      <div className="flex flex-col gap-4 min-w-0">
-        <span className="text-white font-bold text-[36px] leading-none">Raz Malka</span>
-        <span className="text-zinc-400 text-lg">raz@3dfly.io</span>
+      <div className="flex flex-col gap-4 min-w-0 max-md:gap-2">
+        <span className="text-white font-bold text-[36px] max-md:text-2xl leading-none break-words">{form.saved.name}</span>
+        <span className="text-zinc-400 text-lg max-md:truncate max-md:text-sm">{form.saved.email}</span>
         <span className="rounded-full border border-[#5ac422]/30 bg-[#5ac422]/15 px-4 py-1.5 text-[13px] font-bold text-[#5ac422] w-fit">
           Super Admin
         </span>
@@ -165,31 +107,16 @@ function ProfileHeader() {
   );
 }
 
-function ProfileSection() {
-  const [form, setForm] = useState({
-    name:  "Raz Malka",
-    email: "raz@3dfly.io",
-    phone: "+972-50-0000000",
-  });
+function ProfileSection({ form, onPasswordSaved }) {
   const [pwVisible, setPwVisible]     = useState(false);
   const [changingPw, setChangingPw]   = useState(false);
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <label className={LABEL}>Name</label>
-          <input className={INPUT} value={form.name} onChange={set("name")} placeholder="Name" />
-        </div>
-        <div>
-          <label className={LABEL}>Email</label>
-          <input type="email" className={INPUT} value={form.email} onChange={set("email")} placeholder="Email" />
-        </div>
-        <div>
-          <label className={LABEL}>Phone</label>
-          <input className={INPUT} value={form.phone} onChange={set("phone")} placeholder="Phone" />
-        </div>
+        <FormField label="Name" value={form.values.name} onChange={form.set("name")} error={form.errors.name} placeholder="Name" />
+        <FormField label="Email" type="email" autoComplete="email" value={form.values.email} onChange={form.set("email")} error={form.errors.email} placeholder="Email" />
+        <FormField label="Phone" type="tel" autoComplete="tel" value={form.values.phone} onChange={form.set("phone")} error={form.errors.phone} placeholder="Phone" />
       </div>
 
       <div className="h-px w-full bg-white/10" />
@@ -203,7 +130,8 @@ function ProfileSection() {
           <button
             type="button"
             onClick={() => setPwVisible((v) => !v)}
-            className="text-zinc-500 transition-colors hover:text-zinc-300"
+            aria-label={pwVisible ? "Hide password" : "Show password"}
+            className="text-zinc-400 transition-colors hover:text-zinc-200 max-md:-my-3 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center"
           >
             {pwVisible ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
@@ -211,46 +139,105 @@ function ProfileSection() {
         <button
           type="button"
           onClick={() => setChangingPw(true)}
-          className="w-fit text-[15px] font-semibold text-[#5ac422] hover:underline"
+          className="w-fit text-[15px] font-semibold text-[#5ac422] hover:underline max-md:min-h-11"
         >
           Change Password
         </button>
       </div>
 
-      <div className="flex justify-end">
-        <button className={SAVE_BTN}>Save</button>
+      <div className="flex justify-end max-md:hidden">
+        <SaveButton form={form} />
       </div>
 
-      {changingPw && <ChangePasswordModal onClose={() => setChangingPw(false)} />}
+      <AnimatePresence>
+        {changingPw && <ChangePasswordDialog onClose={() => setChangingPw(false)} onSaved={onPasswordSaved} />}
+      </AnimatePresence>
     </div>
   );
 }
 
 // ─── Section 2: Admin Users ───────────────────────────────────────────────────
 
-const INITIAL_ADMINS = [
-  { id: 1, name: "Raz Malka", email: "raz@3dfly.io",   role: "Super Admin" },
-  { id: 2, name: "Rotem",     email: "rotem@3dfly.io", role: "Admin" },
+const ROLE_OPTIONS = [
+  { value: "Admin", label: "Admin" },
+  { value: "Super Admin", label: "Super Admin" },
 ];
 
-function AdminUsersSection() {
-  const [admins, setAdmins]       = useState(INITIAL_ADMINS);
+function RoleBadge({ role }) {
+  return (
+    <span
+      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
+        role === "Super Admin"
+          ? "border border-[#5ac422]/30 bg-[#5ac422]/15 text-[#5ac422]"
+          : "border border-white/10 bg-white/5 text-zinc-300"
+      }`}
+    >
+      {role}
+    </span>
+  );
+}
+
+function RemoveAdminButton({ admin, onRemove, className = "" }) {
+  const isFixed = admin.role === "Super Admin";
+  return (
+    <button
+      type="button"
+      onClick={onRemove}
+      disabled={isFixed}
+      aria-label={`Remove ${admin.name}`}
+      title={isFixed ? "Cannot remove Super Admin" : "Remove"}
+      className={`rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-red-400/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-400 ${className}`}
+    >
+      <Trash2 size={15} />
+    </button>
+  );
+}
+
+function AdminUsersSection({ onInvited }) {
+  const presets = useMotionPresets();
+  const [admins, setAdmins]       = useState(adminUsers.get);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [invite, setInvite]       = useState({ email: "", role: "Admin" });
+  const invite = useDashboardForm({
+    initial: { email: "", role: "Admin" },
+    validate: (v) => ({ email: checkEmail(v.email) }),
+    onSave: ({ email }) => {
+      setInviteOpen(false);
+      invite.setValues({ email: "", role: "Admin" });
+      onInvited(email.trim());
+    },
+  });
 
-  const setField = (k) => (e) => setInvite((f) => ({ ...f, [k]: e.target.value }));
-
-  const handleSend = () => {
-    setInviteOpen(false);
-    setInvite({ email: "", role: "Admin" });
+  const removeAdmin = (id) => {
+    const next = admins.filter((a) => a.id !== id);
+    adminUsers.save(next);
+    setAdmins(next);
   };
 
   return (
     <div className="flex flex-col gap-5">
 
+      <ul className="-my-3 list-none divide-y divide-white/10 p-0 md:hidden">
+        {admins.map((admin) => (
+          <li key={admin.id} className="flex min-h-16 items-center gap-3 py-3">
+            <InitialsAvatar name={admin.name} size={36} />
+            <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+              <span className="max-w-full truncate text-[14px] font-semibold text-white">{admin.name}</span>
+              <span className="max-w-full truncate text-[12px] text-zinc-400">{admin.email}</span>
+              <RoleBadge role={admin.role} />
+            </span>
+            {admin.role !== "Super Admin" && (
+              <RemoveAdminButton
+                admin={admin}
+                onRemove={() => removeAdmin(admin.id)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center"
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="hidden md:block">
       <DashboardTable
         variant="data"
-        animateRows
         scrollable={false}
         subtle
         columns={[
@@ -270,78 +257,52 @@ function AdminUsersSection() {
             return admin.name;
           }
           if (key === "email") return admin.email;
-          if (key === "role") {
-            return (
-              <span
-                className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold ${
-                  admin.role === "Super Admin"
-                    ? "border border-[#5ac422]/30 bg-[#5ac422]/15 text-[#5ac422]"
-                    : "border border-white/10 bg-white/5 text-zinc-300"
-                }`}
-              >
-                {admin.role}
-              </span>
-            );
-          }
-          if (key === "actions") {
-            return (
-              <button
-                type="button"
-                onClick={() => setAdmins((a) => a.filter((x) => x.id !== admin.id))}
-                disabled={admin.role === "Super Admin"}
-                title={admin.role === "Super Admin" ? "Cannot remove Super Admin" : "Remove"}
-                className="rounded-md p-1.5 text-zinc-600 transition-colors hover:bg-red-400/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-zinc-600"
-              >
-                <Trash2 size={15} />
-              </button>
-            );
-          }
+          if (key === "role") return <RoleBadge role={admin.role} />;
+          if (key === "actions") return <RemoveAdminButton admin={admin} onRemove={() => removeAdmin(admin.id)} />;
           return null;
         }}
       />
+      </div>
 
       {/* Invite toggle */}
       <div>
-        <button
-          onClick={() => setInviteOpen((o) => !o)}
-          className="h-9 rounded-md border border-[#5ac422]/50 px-5 text-[13px] font-bold italic uppercase tracking-wide text-[#5ac422] transition-colors hover:bg-[#5ac422]/10"
+        <ActionButton
+          onClick={() => setInviteOpen((o) => !o)} size="sm"
         >
           {inviteOpen ? "Cancel" : "+ Invite Admin"}
-        </button>
+        </ActionButton>
       </div>
 
       {/* Animated invite form */}
       <AnimatePresence initial={false}>
         {inviteOpen && (
-          <motion.div {...EXPAND} className="overflow-hidden">
-            <div className="flex flex-wrap items-end gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
-              <div>
-                <label className={LABEL}>Email</label>
-                <input
-                  type="email"
-                  className={INPUT}
-                  style={{ width: "240px" }}
-                  value={invite.email}
-                  onChange={setField("email")}
-                  placeholder="new.admin@example.com"
-                  autoFocus
-                />
-              </div>
-              <div>
-                <label className={LABEL}>Role</label>
-                <select
-                  className={INPUT}
-                  style={{ width: "150px" }}
-                  value={invite.role}
-                  onChange={setField("role")}
-                >
-                  <option value="Admin">Admin</option>
-                  <option value="Super Admin">Super Admin</option>
-                </select>
-              </div>
-              <button className={SAVE_BTN} onClick={handleSend}>
-                Send
-              </button>
+          <motion.div {...presets.row}>
+            <div ref={invite.rootRef} className="flex flex-wrap items-start gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-4">
+              <FormField
+                className="w-full md:w-[240px]"
+                label="Email"
+                type="email"
+                value={invite.values.email}
+                onChange={invite.set("email")}
+                error={invite.errors.email}
+                placeholder="new.admin@example.com"
+              />
+              <FormField
+                className="w-full md:w-[150px]"
+                as="select"
+                label="Role"
+                value={invite.values.role}
+                onChange={invite.set("role")}
+                options={ROLE_OPTIONS}
+              />
+              <ActionButton variant="primary" className="max-md:w-full md:mt-[18px]" disabled={invite.saving} onClick={invite.submit}>
+                {invite.saving ? "Sending…" : invite.failed ? "Try Again" : "Send"}
+              </ActionButton>
+              {invite.failed && (
+                <div className="w-full">
+                  <FailedLine>Couldn't send the invitation. Try again.</FailedLine>
+                </div>
+              )}
             </div>
           </motion.div>
         )}
@@ -360,14 +321,15 @@ const NOTIF_ITEMS = [
   { id: "new_store",         label: "New store registered" },
 ];
 
-function Toggle({ checked, onChange }) {
+function Toggle({ label, checked, onChange }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus:outline-none ${
+      className={`relative inline-flex h-5 w-9 max-md:after:absolute max-md:after:-inset-3.5 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
         checked
           ? "border-[#5ac422] bg-[#5ac422]"
           : "border-white/10 bg-white/10"
@@ -383,9 +345,7 @@ function Toggle({ checked, onChange }) {
 }
 
 function NotificationsSection() {
-  const [toggles, setToggles] = useState(() =>
-    Object.fromEntries(NOTIF_ITEMS.map((n) => [n.id, true]))
-  );
+  const [toggles, setToggles] = useState(adminNotificationToggles.get);
 
   return (
     <div className="flex flex-col divide-y divide-white/5">
@@ -393,8 +353,13 @@ function NotificationsSection() {
         <div key={id} className="flex items-center justify-between py-3">
           <span className="text-sm text-white">{label}</span>
           <Toggle
+            label={label}
             checked={toggles[id]}
-            onChange={(v) => setToggles((t) => ({ ...t, [id]: v }))}
+            onChange={(v) => {
+              const next = { ...toggles, [id]: v };
+              adminNotificationToggles.save(next);
+              setToggles(next);
+            }}
           />
         </div>
       ))}
@@ -404,35 +369,20 @@ function NotificationsSection() {
 
 // ─── Section 4: Platform ──────────────────────────────────────────────────────
 
-function PlatformSection() {
-  const [form, setForm] = useState({ name: "3D Fly", currency: "USD", language: "English" });
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+const asOptions = (values) => values.map((value) => ({ value, label: value }));
+const CURRENCY_OPTIONS = asOptions(["USD", "EUR", "ILS"]);
+const LANGUAGE_OPTIONS = asOptions(["English", "Hebrew"]);
 
+function PlatformSection({ form }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <label className={LABEL}>Platform Name</label>
-          <input className={INPUT} value={form.name} onChange={set("name")} placeholder="Platform Name" />
-        </div>
-        <div>
-          <label className={LABEL}>Default Currency</label>
-          <select className={INPUT} value={form.currency} onChange={set("currency")}>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="ILS">ILS</option>
-          </select>
-        </div>
-        <div>
-          <label className={LABEL}>Language</label>
-          <select className={INPUT} value={form.language} onChange={set("language")}>
-            <option value="English">English</option>
-            <option value="Hebrew">Hebrew</option>
-          </select>
-        </div>
+        <FormField label="Platform Name" value={form.values.platformName} onChange={form.set("platformName")} error={form.errors.platformName} placeholder="Platform Name" />
+        <FormField as="select" label="Default Currency" value={form.values.currency} onChange={form.set("currency")} options={CURRENCY_OPTIONS} />
+        <FormField as="select" label="Language" value={form.values.language} onChange={form.set("language")} options={LANGUAGE_OPTIONS} />
       </div>
-      <div className="flex justify-end">
-        <button className={SAVE_BTN}>Save</button>
+      <div className="flex justify-end max-md:hidden">
+        <SaveButton form={form} />
       </div>
     </div>
   );
@@ -470,9 +420,29 @@ const ROLES_PERMS = {
 
 function RolesPermissionsSection() {
   return (
+    <>
+    <div className="-my-4 divide-y divide-white/10 md:hidden">
+      {Object.entries(ROLES_PERMS).map(([role, perms]) => (
+        <div key={role} className="flex flex-col gap-2.5 py-4">
+          <h3 className="m-0 text-[14px] font-semibold not-italic text-white">{role}</h3>
+          <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0">
+            {PERMISSIONS.map((permission) => (
+              <li key={permission} className="flex items-center justify-between gap-3 text-[13px] text-zinc-300">
+                {permission}
+                {perms[permission] ? (
+                  <Check size={16} role="img" aria-label="Allowed" className="shrink-0 text-green-500" strokeWidth={2.5} />
+                ) : (
+                  <X size={16} role="img" aria-label="Not allowed" className="shrink-0 text-red-400" strokeWidth={2.5} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div className="hidden md:block">
     <DashboardTable
       variant="data"
-      animateRows
       scrollable={false}
       subtle
       hoverable={false}
@@ -500,40 +470,56 @@ function RolesPermissionsSection() {
         );
       }}
     />
+    </div>
+    </>
   );
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SettingsPage() {
+  const [notice, showNotice] = useNotice();
+  // Profile and Platform are one form: either Save button saves both, like the single one on phones.
+  const form = useDashboardForm({
+    initial: adminSettings.get(),
+    validate: (v) => ({
+      name: checkRequired(v.name, "Name"),
+      email: checkEmail(v.email),
+      phone: checkPhone(v.phone),
+      platformName: checkRequired(v.platformName, "Platform name"),
+    }),
+    onSave: adminSettings.save,
+  });
+
   return (
     <DashboardLayout role="admin">
       <DashboardPage title="Settings">
-        <StaggerItem>
-          <ProfileHeader />
-        </StaggerItem>
+        <div data-enter>
+          <ProfileHeader form={form} />
+        </div>
 
-        <DashboardCard index={0} title="Profile" autoHeight>
-          <ProfileSection />
+        <DashboardCard title="Profile" autoHeight>
+          <ProfileSection form={form} onPasswordSaved={() => showNotice("Password changed")} />
         </DashboardCard>
 
-        <DashboardCard index={1} title="Admin Users" autoHeight>
-          <AdminUsersSection />
+        <DashboardCard title="Admin Users" autoHeight>
+          <AdminUsersSection onInvited={(email) => showNotice(`Invitation sent to ${email}`)} />
         </DashboardCard>
 
-        <DashboardCard index={2} title="Notifications" autoHeight>
+        <DashboardCard title="Notifications" autoHeight>
           <NotificationsSection />
         </DashboardCard>
 
-        <DashboardCard index={3} title="Platform" autoHeight>
-          <PlatformSection />
+        <DashboardCard title="Platform" autoHeight>
+          <PlatformSection form={form} />
         </DashboardCard>
 
-        <DashboardCard index={4} title="Roles & Permissions" autoHeight>
+        <DashboardCard title="Roles & Permissions" autoHeight>
           <RolesPermissionsSection />
         </DashboardCard>
 
       </DashboardPage>
+      <FormActions form={form} notice={notice} />
     </DashboardLayout>
   );
 }

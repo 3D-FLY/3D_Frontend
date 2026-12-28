@@ -8,8 +8,10 @@ import { mockProducts } from "../../../data/mockProducts.js";
 
 export interface AdminOrderItem {
   name: string;
+  image: string;
   material: string;
   color: string;
+  colorHex: string;
   qty: number;
   unitPrice: string;
 }
@@ -55,14 +57,18 @@ function buildOrderRow(o: Order): AdminOrderRow {
     supplier: supplier?.name ?? null,
     tracking: null,
     issue:
-      o.status === "issue"
-        ? { type: "shipping_issue", detail: "There is an issue with this order that requires attention." }
-        : null,
+      o.status !== "issue"
+        ? null
+        : o.supplierIssue
+          ? { type: o.supplierIssue.rejected ? "supplier_rejected" : "supplier_issue", detail: `Reason: ${o.supplierIssue.reason}` }
+          : { type: "shipping_issue", detail: "There is an issue with this order that requires attention." },
     items: [
       {
         name: product?.name ?? "Unknown",
+        image: product?.image ?? "",
         material: o.material,
         color: o.colorName,
+        colorHex: o.color,
         qty: o.quantity,
         unitPrice: `$${o.sellerPrice.toFixed(2)}`,
       },
@@ -70,11 +76,14 @@ function buildOrderRow(o: Order): AdminOrderRow {
   };
 }
 
-export const ADMIN_ORDERS: AdminOrderRow[] = mockOrders.map(buildOrderRow);
+/** Built on every call, so a new supplier or status shows up right away. */
+export function getAdminOrders(): AdminOrderRow[] {
+  return mockOrders.map(buildOrderRow);
+}
 
 /** Looks up an order by its id without the "#" (the form used in URLs). */
 export function getAdminOrderById(id: string | undefined): AdminOrderRow | undefined {
-  return ADMIN_ORDERS.find((o) => o.orderId === id);
+  return getAdminOrders().find((o) => o.orderId === id);
 }
 
 export function adminOrderPath(orderId: string): string {
@@ -96,6 +105,7 @@ export function formatDateTime(iso: string): string {
 
 export const ISSUE_TYPE_LABEL: Record<string, string> = {
   supplier_rejected: "Supplier Rejected",
+  supplier_issue:    "Reported by Supplier",
   shipping_issue:    "Shipping Issue",
   missing_data:      "Missing Data",
   no_supplier:       "No Supplier Found",

@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Settings, LogOut } from "lucide-react";
 import LogoSvg from "../../../assets/icons/logo.svg?react";
 import GlobalIcon from "../../../components/icons/GlobalIcon.js";
-import { getNewNotificationsCount, NOTIFICATIONS_UPDATED_EVENT } from "../../../data/mockNotifications.js";
+import { useUnseenCount } from "../useUnseenCount.js";
 import type { SidebarRole } from "./Sidebar.js";
 import { roleInboxPath } from "./Sidebar.js";
 import UserMenu, { type UserMenuItem } from "./UserMenu.js";
@@ -38,14 +37,7 @@ interface DashboardNavbarProps {
 
 export default function DashboardNavbar({ role }: DashboardNavbarProps) {
   const navigate = useNavigate();
-  const [unreadCount, setUnreadCount] = useState(() => getNewNotificationsCount(role));
-
-  useEffect(() => {
-    const refresh = () => setUnreadCount(getNewNotificationsCount(role));
-    refresh();
-    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, refresh);
-    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, refresh);
-  }, [role]);
+  const unseen = useUnseenCount(role);
 
   return (
     <header className="fixed top-0 right-0 left-0 z-50 flex h-[72px] items-center justify-between bg-dark px-5 italic">
@@ -66,6 +58,7 @@ export default function DashboardNavbar({ role }: DashboardNavbarProps) {
           <input
             type="text"
             placeholder="SEARCH"
+            aria-label="Search"
             className="h-full flex-1 bg-transparent pl-4 text-[11px] font-medium italic text-dark placeholder:text-dark/90 outline-none tracking-wide uppercase"
           />
           {/* Search button — circle inside the pill on the right */}
@@ -93,13 +86,13 @@ export default function DashboardNavbar({ role }: DashboardNavbarProps) {
             type="button"
             onClick={() => navigate(roleInboxPath(role))}
             className="flex items-center justify-center rounded-full p-1 transition-opacity hover:opacity-70"
-            aria-label="Notifications"
+            aria-label={unseen.count > 0 ? `Notifications, ${unseen.count} unseen` : "Notifications"}
           >
             <BellIcon />
           </button>
-          {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-500 px-1 text-[10px] font-bold text-black not-italic">
-              {unreadCount}
+          {unseen.count > 0 && (
+            <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-green-500 px-1 text-[11px] font-bold text-black not-italic">
+              {unseen.badge}
             </span>
           )}
         </div>

@@ -1,6 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import DashboardLayout from "../../../features/dashboard/DashboardLayout.js";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import EntityFormPage, {
   EMPTY_ENTITY_FORM,
   type EntityFormValues,
@@ -11,6 +9,8 @@ import {
   updateAdminStore,
   type StorePlan,
 } from "./adminStores.js";
+import { showNoticeOnNextPage } from "../../../features/dashboard/useNotice.js";
+import NotFound from "../../../features/dashboard/components/NotFound.js";
 
 const LIST_PATH = "/dashboard/admin/users";
 
@@ -18,23 +18,13 @@ const LIST_PATH = "/dashboard/admin/users";
 export default function AdminStoreForm() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  // Edit opened from a detail page returns there; otherwise to the list.
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  const backTo = from ?? LIST_PATH;
   const existing = id ? getAdminStoreById(id) : undefined;
 
   if (id && !existing) {
-    return (
-      <DashboardLayout role="admin">
-        <div className="flex flex-col items-center justify-center gap-4 py-24">
-          <p className="text-sm text-zinc-400">Store not found.</p>
-          <button
-            type="button"
-            onClick={() => navigate(LIST_PATH)}
-            className="flex items-center gap-2 text-sm text-green-500 hover:underline"
-          >
-            <ArrowLeft size={15} /> Back to Stores
-          </button>
-        </div>
-      </DashboardLayout>
-    );
+    return <NotFound role="admin" item="Store" backTo={LIST_PATH} backLabel="Back to Stores" />;
   }
 
   const handleSubmit = (v: EntityFormValues) => {
@@ -48,15 +38,16 @@ export default function AdminStoreForm() {
     };
     if (existing) updateAdminStore(existing.id, input);
     else addAdminStore(input);
-    navigate(LIST_PATH, { replace: true });
+    showNoticeOnNextPage("Store saved");
+    navigate(backTo, { replace: true });
   };
 
   return (
     <EntityFormPage
       title={existing ? "Edit Store" : "Add Store"}
-      backTo={LIST_PATH}
-      backLabel="Back to Stores"
-      accentColor="#22a8c4"
+      backTo={backTo}
+      backLabel={from ? "Back" : "Back to Stores"}
+      accentColor="#5ac422"
       withPlan
       namePlaceholder="e.g. UrbanPrints NYC"
       cityPlaceholder="e.g. New York, United States"
