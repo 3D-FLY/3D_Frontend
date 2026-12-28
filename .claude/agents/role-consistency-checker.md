@@ -17,7 +17,7 @@ You audit consistency across the three role dashboards of the 3D-Fly frontend. Y
 3. **Same feature, different implementation:** features present in more than one role (orders, notifications, map, payments) that should share a component taking `role: SidebarRole`.
 4. **Data links:** pages read from `src/data/` or a role adapter and filter by `CURRENT_SELLER_ID` / `CURRENT_SUPPLIER_ID`. IDs stay linked across roles (`SEL-001`, `SUP-001`, `${sellerId}-PRD-001`, `#0041`).
 5. **Status handling:** only through `src/constants/orderStatusConfig.ts`.
-6. **Routing and sidebar:** each sidebar item in `Sidebar.tsx` has a route in `src/App.jsx` under `/dashboard/<role>/<page>`, and routes sit above the role's catch-all.
+6. **Routing and sidebar:** each sidebar item in `Sidebar.tsx` has a route in `src/pages/dashboard/DashboardRoutes.tsx` (paths there start at the role: `<role>/<page>`), and routes sit above the role's catch-all.
 7. **Terminology and strings:** "Notifications", title case in source.
 
 ## Output format

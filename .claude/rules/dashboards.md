@@ -13,9 +13,10 @@ paths:
 - Page files live in `src/pages/dashboard/<role>/`.
 - Role banner labels come from `roleLabels` in `src/features/dashboard/DashboardLayout.tsx`: `ADMIN`, `MY STORE`, `SUPPLIER`.
 
-## Routing (src/App.jsx)
+## Routing (src/pages/dashboard/DashboardRoutes.tsx)
+- `src/App.jsx` mounts this file at `/dashboard/*`, only when `SHOW_DASHBOARDS` (`src/constants/showDashboards.ts`) is on. Paths here start at the role: `path="supplier/orders"`, not `/dashboard/supplier/orders`. Links and `navigate()` keep the full URL.
 - Routes are flat (no nested `<Outlet>` layout routes for dashboards). Declare **more specific paths before less specific ones** (`orders/:id` before `orders`, before `<role>/*`).
-- Dashboard pages are lazy: `const SupplierOrdersPage = lazyPage(() => import("./pages/dashboard/supplier/SupplierOrders.tsx"));`, rendered inside `<Suspense fallback={<DashboardPageFallback />}>`.
+- Dashboard pages are lazy: `const SupplierOrdersPage = lazyPage(() => import("./supplier/SupplierOrders.js"));`, rendered inside `<Suspense fallback={<DashboardPageFallback />}>`.
 - Dashboard routes sit **outside** `MainLayout`, so the landing Navbar/Footer don't render there.
 - Renamed paths use `<Navigate replace>` (see `/dashboard/supplier/payments` → `/revenue`).
 

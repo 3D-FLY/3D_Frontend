@@ -11,7 +11,7 @@ paths:
 # Landing site (public pages)
 
 ## Structure
-- Public routes are children of `MainLayout` in `src/App.jsx` (Navbar + `<main>` + Footer). Pages: `Home, About, Explore, FAQPage, Store, Blog, STLPricing, JoinAsPartnerPage, PartnerMapPage`, plus `/login` and `/register` (from `src/features/auth/`).
+- Public routes are children of `MainLayout` in `src/App.jsx` (Navbar + `<main>` + Footer). Pages: `Home, About, Explore, FAQPage, Store, Blog, STLPricing, JoinAsPartnerPage, PartnerMapPage`, plus `/login` and `/register` (from `src/features/auth/`), which exist only when `SHOW_DASHBOARDS` is on. Otherwise they redirect to `/` and `/join`. "Join Now" links use `JOIN_PATH` (`src/constants/showDashboards.ts`).
 - `src/pages/Home.jsx` is a stack of full-width `<section>`s. The hero (`MainSection`) loads eagerly, and every other section is `lazy()` inside one `<Suspense fallback={null}>`.
 - Section wrapper pattern (in `Home.jsx`): `relative isolate z-0 w-full overflow-hidden` + alternating `bg-dark` / `bg-gray` + viewport heights via `h-[calc(100svh-var(--nav-h))]` on mobile and `lg:h-[calc(100dvh-var(--nav-h))]` on desktop. Use `--nav-h` (defined in `src/index.css`) and never a literal 72px.
 - Each section is a folder in `src/features/home/<Section>/` with its main component, sub-components, a data file (`featuresData.tsx`, `howItWorksData.js`), `assets/{icons,images}/`, and `icons/` (JSX icon components plus an `index.js` barrel, see `src/features/home/Features/icons/index.js`).
