@@ -121,7 +121,39 @@ declare module "*.png" {
   export default src;
 }
 
+declare module "*/admin/OrdersPage.jsx" {
+  import type { ComponentType } from "react";
+  const OrdersPage: ComponentType;
+  export default OrdersPage;
+}
+
+declare module "*/admin/SettingsPage.jsx" {
+  import type { ComponentType } from "react";
+  const SettingsPage: ComponentType;
+  export default SettingsPage;
+}
+
+declare module "*/admin/SupplierDetailPage.jsx" {
+  import type { ComponentType } from "react";
+  const SupplierDetailPage: ComponentType;
+  export default SupplierDetailPage;
+}
+
+declare module "*/admin/SupplierMapPage.jsx" {
+  import type { ComponentType } from "react";
+  const SupplierMapPage: ComponentType;
+  export default SupplierMapPage;
+}
+
+declare module "*/admin/SuppliersPage.jsx" {
+  import type { ComponentType } from "react";
+  const SuppliersPage: ComponentType;
+  export default SuppliersPage;
+}
+
 interface ImportMetaEnv {
+  /** Exactly "true" adds the dashboards, login and registration to a build (the demo site). `npm run dev` always has them. */
+  readonly VITE_SHOW_DASHBOARDS?: string;
   /** Google Apps Script web app URL for the Join form */
   readonly VITE_JOIN_SHEET_URL?: string;
   /** Google Apps Script web app URL for the supplier application form */

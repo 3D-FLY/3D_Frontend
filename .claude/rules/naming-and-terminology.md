@@ -12,7 +12,7 @@ paths:
 - JSX icon components: `Icon<Name>.jsx|tsx` (`IconEyeHide.jsx`, `IconArrow.jsx`).
 - Mobile/desktop variants: `<Name>Mobile.tsx` / `<Name>Desktop.tsx` (`WhatCanYouSellMobile.tsx`).
 - **New dashboard page files: `<Role><Name>.tsx`** in every role, e.g. `SupplierOrders.tsx`, `SellerAnalytics.tsx`, `AdminReports.tsx`. Existing admin (`UsersPage.tsx`, `OrdersPage.jsx`) and seller (`Orders.tsx`) files keep their names for now. Open question: rename them in a separate task.
-- New lazy import consts in `App.jsx`: `<Role><Name>Page` (`SupplierOrdersPage`, `SellerBillingPage`, `AdminNotificationsPage`). Older admin consts have no prefix (`OrdersPage`, `UsersPage`).
+- New lazy import consts in `src/pages/dashboard/DashboardRoutes.tsx`: `<Role><Name>Page` (`SupplierOrdersPage`, `SellerBillingPage`, `AdminNotificationsPage`). Older admin consts have no prefix (`OrdersPage`, `UsersPage`).
 
 ## Code identifiers
 - Props interface: `<Component>Props`. Union string types for variants: `variant?: "list" | "data"`, `size?: "sm" | "md" | "lg"`.

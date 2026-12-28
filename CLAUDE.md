@@ -4,7 +4,7 @@
 This repo is the web frontend: a public landing site and three role dashboards (Admin, Seller, Supplier). There is no backend yet, and all data is mock data in `src/data/`.
 
 ## Stack
-Vite 7 · React 18 · React Router 7 (data router with one catch-all route, flat `<Routes>` in `src/App.jsx`) · Tailwind CSS v4 (PostCSS plugin, legacy config loaded via `@config` in `src/index.css`) · Framer Motion · lucide-react · Recharts · react-simple-maps · react-select · country-state-city · vite-plugin-svgr.
+Vite 7 · React 18 · React Router 7 (data router with one catch-all route, flat `<Routes>` in `src/App.jsx`, dashboard routes in `src/pages/dashboard/DashboardRoutes.tsx`) · Tailwind CSS v4 (PostCSS plugin, legacy config loaded via `@config` in `src/index.css`) · Framer Motion · lucide-react · Recharts · react-simple-maps · react-select · country-state-city · vite-plugin-svgr.
 TypeScript is strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `module: nodenext`). There are no path aliases, so every import is relative.
 
 ## Commands
@@ -16,9 +16,12 @@ npx tsc --noEmit   # typecheck (no npm script exists)
 ```
 Baseline: `tsc` and `lint` already report errors on `main` (3 and 16 as of 2026-12-27). Don't add new ones. Compare the counts before and after a change.
 
+## Dashboards switch
+Dashboards, `/login` and `/register` exist only in `npm run dev` or when `VITE_SHOW_DASHBOARDS` is exactly `"true"` (the demo site). The flag is `SHOW_DASHBOARDS` in `src/constants/showDashboards.ts`. Dashboard routes live in `src/pages/dashboard/DashboardRoutes.tsx`, which `App.jsx` loads with a conditional `import()`. Never import dashboard pages or `src/data/` from public pages.
+
 ## Folder map (src/)
 ```
-App.jsx, main.jsx        routes + entry (all routes live in App.jsx)
+App.jsx, main.jsx        routes + entry (dashboard routes live in pages/dashboard/DashboardRoutes.tsx)
 pages/                   landing route pages (Home, Explore, FAQPage, ...)
 pages/dashboard/{admin,seller,supplier}/   one file per dashboard page + role mock adapters
 features/dashboard/      DashboardLayout + shared dashboard kit (components/)

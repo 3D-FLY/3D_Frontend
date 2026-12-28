@@ -1,6 +1,6 @@
 ---
 name: new-dashboard-page
-description: Use when adding a new page (list, detail, settings, placeholder) to the Admin, Seller, or Supplier dashboard. Covers the page file, the route in src/App.jsx, the sidebar item, layout and cards, and wiring mock data.
+description: Use when adding a new page (list, detail, settings, placeholder) to the Admin, Seller, or Supplier dashboard. Covers the page file, the route in src/pages/dashboard/DashboardRoutes.tsx, the sidebar item, layout and cards, and wiring mock data.
 ---
 
 # New dashboard page
@@ -30,11 +30,11 @@ Reference pages: `src/pages/dashboard/admin/AdminDashboard.tsx` (cards + table),
 - Need a role-specific shape? Add a derive-only function to the role adapter (`src/pages/dashboard/supplier/mockSupplier.ts`, `src/pages/dashboard/seller/mockProducts.ts`). Need new records? Use the `add-mock-data` skill.
 - Status labels and colors only from `src/constants/orderStatusConfig.ts`.
 
-## 5. Route (src/App.jsx)
-- Add a lazy import next to the role's others: `const SupplierReportsPage = lazyPage(() => import("./pages/dashboard/supplier/SupplierReports.tsx"));`
-- Add the `<Route>` **above** the role's `/dashboard/<role>/*` catch-all and above any less specific sibling:
+## 5. Route (src/pages/dashboard/DashboardRoutes.tsx)
+- Add a lazy import next to the role's others: `const SupplierReportsPage = lazyPage(() => import("./supplier/SupplierReports.js"));`
+- Add the `<Route>` **above** the role's `<role>/*` catch-all and above any less specific sibling. Paths start at the role, without `/dashboard/`:
   ```jsx
-  <Route path="/dashboard/supplier/reports" element={<Suspense fallback={<DashboardPageFallback />}><SupplierReportsPage /></Suspense>} />
+  <Route path="supplier/reports" element={<Suspense fallback={<DashboardPageFallback />}><SupplierReportsPage /></Suspense>} />
   ```
   Fallback: `<DashboardPageFallback />` for supplier, `null` for admin/seller (current convention, still an open question).
 
