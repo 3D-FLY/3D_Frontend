@@ -18,7 +18,6 @@ State of the code on branch `feat/dashboard-ux`, 2026-12-27. "Built" means prese
 | CAP-12 | Built in story 6 | Not seen on a real phone |
 | CAP-13 | Partly built | Screen reader check (story 14) |
 | CAP-14 | Built | (nothing known) |
-| CAP-15 | Not built | Everything; open question in SPEC.md |
 
 Commits: `18861c0` (shell, homes, colors, detail pages, buttons), `4c4ba6c` (Admin Payments), `5d9d9c6` (current demo data). `5d000ac` (filter select, notification actions). Story 1 is done and committed after these; story 12 (one Users item for Admin) was built with it.
 
@@ -40,6 +39,8 @@ Story 10 is done; the user approved it.
 
 Story 11 is done; the user approved it.
 
-**Next:** story 13 in `stories.yaml`. Stories 13 (plan first) and 14 follow in order.
+Story 13 (seller approves an order) is cancelled by the user: an order goes to the matching supplier automatically.
+
+**Next:** story 14, the check on a real phone. The checklist is in `stories/14-final-check-on-real-phones.md`; the user runs it.
 
 Known gap in the demo data: order pictures are missing, so a placeholder icon is shown.

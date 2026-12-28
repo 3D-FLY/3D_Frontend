@@ -59,9 +59,6 @@ A pain to solve. Store owners, print-farm suppliers and the platform admin check
 - **CAP-14**
   - **intent:** Someone presenting the demo sees current data on any day.
   - **success:** Whatever today's date is, the newest orders are from today, none is in the future, and earlier months have orders to compare with.
-- **CAP-15**
-  - **intent:** A seller can approve a new order.
-  - **success:** The seller approves a waiting order from Home or the order page with one tap and can undo it. The supplier sees the order only after that.
 
 ## Constraints
 
@@ -77,6 +74,7 @@ A pain to solve. Store owners, print-farm suppliers and the platform admin check
 
 - A new desktop layout. Desktop shares only colors, buttons, detail pages and motion; its status tiles keep their original design.
 - A server, real payments, real messages to sellers or suppliers.
+- Approval of an order by the seller (was CAP-15). A new order goes to the matching supplier automatically.
 - Maps and the Admin Stores page on phones.
 - Tablet and landscape layouts, and offline use.
 - Renaming pages or merging duplicate routes.
@@ -91,7 +89,6 @@ A pain to solve. Store owners, print-farm suppliers and the platform admin check
 - The Seller and Supplier bottom bar items are a best guess without usage data.
 - The merged Admin item is called "Users", because it holds everyone who uses the app; the name may change.
 - Order cards keep today's fields until the team lead decides.
-- Seller approval may change later.
 - Editing a product uses the same page as adding one, so it is desktop only too.
 - For Admin, "needs attention" means stuck orders and unresolved notifications.
 - Charts appear with their card and are not drawn step by step.
@@ -99,6 +96,5 @@ A pain to solve. Store owners, print-farm suppliers and the platform admin check
 
 ## Open Questions
 
-- What does an order show to the seller and to Admin before and after the seller's approval (CAP-15)? Settled in the plan of story 13.
 - Which fields does an order card show per role (CAP-6)?
 - Final name of the merged Users and Suppliers item (CAP-1).

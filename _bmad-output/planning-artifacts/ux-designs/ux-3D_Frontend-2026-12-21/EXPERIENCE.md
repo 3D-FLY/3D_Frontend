@@ -177,8 +177,6 @@ Target: WCAG 2.2 AA. Contrast is in `DESIGN.md`.
 
 If the dispute fails to send, her text stays in the form with Try Again.
 
-`[OPEN]` A Seller can approve new orders (decided, not built). Step 5 becomes "approve" once decision 1 is answered.
-
 ### Flow 2: Yossi, print farm owner, between machines
 
 1. Yossi opens Home. Pending shows 2, and both orders are listed under New Orders.
@@ -234,12 +232,11 @@ Verified in the code on 2026-12-23. Paths are under `src/`. Ordered by value.
 
 | # | Question | Who | Recommendation |
 |---|---|---|---|
-| 1 | What an order shows to the Seller and Admin before and after the Seller's approval | User, in the plan of story 13 | |
 | 2 | Final name of the merged Admin item | Team lead | "Users" for now |
 | 3 | Order Card fields per role | Team lead | Keep today's fields until then |
 | 4 | Tablet, landscape, offline, route loading | Later | |
 
-**Decided on 2026-12-27:** a rejected order becomes Issue. A Seller approves new orders, and the supplier sees an order only after that (may change). Admin's Users and Suppliers become one item. The Admin money figure is labelled as on desktop, "Commissions Collected". Adding or editing a product is desktop only for now; its buttons are not shown on a phone. Admin gets a "Mark as Resolved" button on a notification.
+**Decided on 2026-12-27:** a rejected order becomes Issue. A new order goes to the matching supplier automatically; the Seller does not approve it. Admin's Users and Suppliers become one item. The Admin money figure is labelled as on desktop, "Commissions Collected". Adding or editing a product is desktop only for now; its buttons are not shown on a phone. Admin gets a "Mark as Resolved" button on a notification.
 
 **Assumptions to check after launch**
 

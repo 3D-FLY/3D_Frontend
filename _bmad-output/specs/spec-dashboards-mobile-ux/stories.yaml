@@ -58,11 +58,6 @@
   description: "Join Users and Suppliers in the phone bottom bar, with a switch between stores and suppliers inside (CAP-1)."
   spec_checkpoint: true
   done_checkpoint: true
-- id: "13"
-  title: "Seller approves an order"
-  description: "Let a seller approve a new order from Home and the order page (CAP-15). The supplier sees the order only after that; the plan proposes what the order shows while it waits."
-  spec_checkpoint: true
-  done_checkpoint: true
 - id: "14"
   title: "Final check on real phones"
   description: "Walk each Key Flow in EXPERIENCE.md on a real phone, with a screen reader once per role (CAP-13 and the success signal)."
