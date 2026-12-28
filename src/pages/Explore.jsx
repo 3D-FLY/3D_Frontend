@@ -8,7 +8,6 @@ import { EXPLORE_CONTENT } from "../features/Explore/exploreContent";
 import ExploreStepMobile from "../features/Explore/ExploreStepMobile";
 import ExploreProgressBar from "../features/Explore/ExploreProgressBar";
 import useNavbarHeight from "../components/layout/useNavbarHeight";
-import { JOIN_PATH } from "../constants/showDashboards";
 
 function ProgressDots({ activeIndex, total }) {
   return (
@@ -316,7 +315,7 @@ export default function Explore() {
           <span className="text-[clamp(20px,7vw,80px)] whitespace-nowrap">WHEN</span>{" "}
           <span className="text-[clamp(20px,7vw,80px)] whitespace-nowrap">YOU ARE!</span>
         </motion.h2>
-        <Button size="lg" className="mt-8" onClick={() => navigate(JOIN_PATH)}>
+        <Button size="lg" className="mt-8" onClick={() => navigate("/join")}>
           TRY NOW
         </Button>
       </section>

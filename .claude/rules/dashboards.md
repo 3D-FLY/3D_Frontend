@@ -14,7 +14,7 @@ paths:
 - Role banner labels come from `roleLabels` in `src/features/dashboard/DashboardLayout.tsx`: `ADMIN`, `MY STORE`, `SUPPLIER`.
 
 ## Routing (src/pages/dashboard/DashboardRoutes.tsx)
-- `src/App.jsx` mounts this file at `/dashboard/*`, only when `SHOW_DASHBOARDS` (`src/constants/showDashboards.ts`) is on. Paths here start at the role: `path="supplier/orders"`, not `/dashboard/supplier/orders`. Links and `navigate()` keep the full URL.
+- `src/App.jsx` mounts this file at `/dashboard/*`, unless `VITE_HIDE_DASHBOARDS` is exactly `"true"` (`SHOW_DASHBOARDS` in `src/constants/showDashboards.ts`). Paths here start at the role: `path="supplier/orders"`, not `/dashboard/supplier/orders`. Links and `navigate()` keep the full URL.
 - Routes are flat (no nested `<Outlet>` layout routes for dashboards). Declare **more specific paths before less specific ones** (`orders/:id` before `orders`, before `<role>/*`).
 - Dashboard pages are lazy: `const SupplierOrdersPage = lazyPage(() => import("./supplier/SupplierOrders.js"));`, rendered inside `<Suspense fallback={<DashboardPageFallback />}>`.
 - Dashboard routes sit **outside** `MainLayout`, so the landing Navbar/Footer don't render there.
@@ -24,6 +24,7 @@ paths:
 - Nav items are static arrays `adminItems` / `sellerItems` / `supplierItems` of `{ label, to, icon }`, where `icon` is a lucide-react component. To add a page to the nav, append to the role's array. The order of the array is the display order.
 - The role home item (`/dashboard/<role>`) needs `end` matching. That's already handled in the `end={…}` expression, so a new home-level path must be added there.
 - Notifications links are built with `roleInboxPath(role, id?)`.
+- `RoleSwitcher` (`src/components/ui/`, three quiet grey dots, one per role) sits at the very bottom of the sidebar (it moves up with `FooterSlim` at the end of the page) and, on phones, in `MobileTopBar` next to the avatar. No visible text: each dot has an `aria-label` and a `title`. The dots are close together, so the tap area is 44px high but only 18px wide (30px for the outer two), the one exception to the 44px rule.
 
 ## Page anatomy (reference: `src/pages/dashboard/admin/AdminDashboard.tsx`, `src/pages/dashboard/supplier/SupplierPayments.tsx`)
 ```tsx

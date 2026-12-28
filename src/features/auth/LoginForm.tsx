@@ -167,7 +167,7 @@ export default function LoginForm() {
           <p className="text-center text-[10px] font-medium italic text-[#DFDFDF] uppercase tracking-widest mt-2">
             Don&apos;t have an account?{" "}
             <Link
-              to="/register"
+              to="/join"
               className="text-[#DFDFDF] font-bold underline underline-offset-2 hover:text-green transition-colors"
             >
               Create one

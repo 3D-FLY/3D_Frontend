@@ -1,5 +1,6 @@
 import { LogOut, User } from "lucide-react";
 import LogoSvg from "../../../assets/icons/logo.svg?react";
+import RoleSwitcher from "../../../components/ui/RoleSwitcher.js";
 import { getNavItems, roleLabels, type SidebarRole } from "./Sidebar.js";
 import UserMenu, { type UserMenuItem } from "./UserMenu.js";
 import type { ProfileMenuKey } from "../mobileNav.js";
@@ -31,11 +32,14 @@ export default function MobileTopBar({ role, profileMenu, className = "" }: Mobi
     >
       <div className="flex min-w-0 items-center gap-2">
         <LogoSvg className="h-10 w-auto shrink-0 text-green-500" aria-label="3D-Fly logo" />
-        <span className="truncate font-sans text-xl font-extrabold italic leading-none text-white">
+        <span className="truncate font-sans text-xl max-[359px]:text-[15px] font-extrabold italic leading-none text-white">
           {roleLabels[role]}
         </span>
       </div>
-      <UserMenu role={role} items={resolveProfileMenu(role, profileMenu)} />
+      <div className="flex shrink-0 items-center gap-4">
+        <RoleSwitcher role={role} />
+        <UserMenu role={role} items={resolveProfileMenu(role, profileMenu)} />
+      </div>
     </header>
   );
 }

@@ -7,7 +7,7 @@ sources:
   - .claude/rules/styling.md
   - .claude/rules/data.md
   - .claude/rules/naming-and-terminology.md
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # 3D-Fly Dashboards: Experience
@@ -94,6 +94,7 @@ Names match `DESIGN.md`.
 | Top Bar | Fixed. Logo goes to the role's Home. |
 | Bottom Bar | Fixed. Home is active only on Home itself; other items stay active on their sub-pages. The Notifications badge counts unseen items and shows "99+" above 99. |
 | Profile Menu | Opens from the avatar. Closes on selection, outside tap or Escape. |
+| Role Dots | Each dot opens that role's Home. Named for screen readers and on hover ("Admin dashboard"); the current role is marked. On a phone they are in the Top Bar. The one exception to the 44px width, because the dots sit close together. |
 | Summary Card | Each figure opens its source page: orders figure to Orders; money figure to Payments, Billing or Revenues. Both figures cover the current calendar month and compare with the previous one. |
 | Status Tile | Opens `/dashboard/<role>/orders?status=<key>`. **The number on the tile always equals the number of orders in the list it opens.** A tile showing 0 still opens. |
 | Card | "View All" opens the full page. |

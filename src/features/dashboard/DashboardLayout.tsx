@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useState, useEffect, useCallback } from "react";
+import { type CSSProperties, type ReactNode, useState, useEffect, useCallback, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { SLIDE_TRANSITION } from "./motion.js";
@@ -14,6 +14,7 @@ import MobileTopBar, { MOBILE_TOPBAR_H } from "./components/MobileTopBar.js";
 import MobileBottomNav, { MOBILE_BOTTOM_NAV_H } from "./components/MobileBottomNav.js";
 import { MOBILE_NAV } from "./mobileNav.js";
 import Turtle from "../../components/ui/Turtle.jsx";
+import RoleSwitcher from "../../components/ui/RoleSwitcher.js";
 import LogoLoader from "../../components/ui/LogoLoader.js";
 import { usePageLoading } from "./pageLoading.js";
 import FooterSlim from "../../components/layout/FooterSlim.js";
@@ -59,6 +60,8 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
   // The Stores / Suppliers switch: the page stays still, only the list inside changes.
   const inPlace = useOpenedInPlace();
   const [collapsed, setCollapsed] = useState(false);
+  const roleDotsRef = useRef<HTMLDivElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
   const [notice, showNotice] = useNotice();
   const pageLoading = usePageLoading();
 
@@ -71,12 +74,21 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
 
   const handleScroll = useCallback(() => {
     setCollapsed(window.scrollY > 0);
+    // At the end of the page the footer slides over the sidebar: keep the role dots just above it.
+    if (roleDotsRef.current && footerRef.current) {
+      const covered = window.innerHeight - footerRef.current.getBoundingClientRect().top;
+      roleDotsRef.current.style.paddingBottom = `${Math.max(0, covered)}px`;
+    }
   }, []);
 
   useEffect(() => {
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, [handleScroll]);
 
   return (
@@ -132,7 +144,7 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
       </div>
       {/* SIDEBAR — fixed, always visible, z:100 */}
       <aside
-        className={`${mobileNav ? "hidden md:flex" : "flex"} flex-col bg-dark`}
+        className={`${mobileNav ? "hidden md:flex" : "flex"} scrollbar-native-hidden flex-col bg-dark`}
         style={{
           position: "fixed",
           top: NAVBAR_H,
@@ -140,12 +152,15 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
           width: SIDEBAR_W,
           height: `calc(100dvh - ${NAVBAR_H}px)`,
           zIndex: 100,
-          overflowY: "hidden",
+          overflowY: "auto",
           flexShrink: 0,
         }}
       >
         <div style={{ paddingTop: BANNER_SLOT, flexShrink: 0 }} />
         <Sidebar role={role} />
+        <div ref={roleDotsRef} className="mt-auto shrink-0">
+          <RoleSwitcher role={role} />
+        </div>
       </aside>
 
       {/* MAIN — normal page flow, pushed right of sidebar and below navbar */}
@@ -224,7 +239,7 @@ export default function DashboardLayout({ role, children }: DashboardLayoutProps
       )}
 
       {/* FOOTER — full width, z:1100 → floats above sidebar+navbar when scrolled to */}
-      <div className={desktopOnly} style={{ position: "relative", zIndex: 1100 }}>
+      <div ref={footerRef} className={desktopOnly} style={{ position: "relative", zIndex: 1100 }}>
         <FooterSlim />
       </div>
 

@@ -2,10 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import Button from "../ui/Button";
 import Turtle from "../ui/Turtle";
-import UserIcon from "../../icons/UserIcon";
 import IconNavMenu from "../../icons/IconNavMenu";
 import IconClose from "../../icons/IconClose";
-import { JOIN_PATH, SHOW_DASHBOARDS } from "../../constants/showDashboards";
 
 const navItems = [
   { label: "Home", to: "/" },
@@ -105,23 +103,12 @@ export default function Navbar() {
         </ul>
 
         <div className="hidden flex-shrink-0 items-center gap-2 xl:flex">
-          {SHOW_DASHBOARDS && (
-            <Button
-              type="button"
-              hovering="darkBg"
-              variant="secondary"
-              className="h-[44px] w-[143px] text-base font-extrabold italic"
-              onClick={() => navigate("/login")}
-            >
-              sign in
-            </Button>
-          )}
           <Button
             type="button"
             hovering="darkBg"
             variant="secondary"
             className="h-[44px] w-[143px] text-base font-extrabold italic"
-            onClick={() => navigate(JOIN_PATH)}
+            onClick={() => navigate("/join")}
           >
             join now
           </Button>
@@ -139,18 +126,8 @@ export default function Navbar() {
           </span>
         </div>
 
-        {/* Right group: user icon + hamburger (Figma: user 27 px, gap ~8 px, hamburger 32 px) */}
+        {/* Right group: hamburger (Figma: 32 px) */}
         <div className="flex flex-shrink-0 items-center gap-1 xl:hidden">
-          {SHOW_DASHBOARDS && (
-            <button
-              type="button"
-              aria-label="Log in"
-              onClick={() => navigate("/login")}
-              className="inline-flex items-center justify-center rounded-md p-1 text-green transition hover:opacity-80"
-            >
-              <UserIcon className="h-[27px] w-[27px]" />
-            </button>
-          )}
           <button
             type="button"
             aria-label="Open menu"

@@ -2,7 +2,7 @@
 name: 3D-Fly Dashboards
 description: Visual language of the Admin, Seller and Supplier dashboards on mobile. Dark glass surfaces, one brand green, one home skeleton for all roles. An improvement of what exists, not a redesign.
 status: final
-updated: 2026-12-27
+updated: 2026-12-28
 colors:
   # Alpha tokens. Resolved over surface-page: glass = #2E2E2E, hairline is decorative only.
   surface-page: '#222222'
@@ -204,6 +204,7 @@ Names match `EXPERIENCE.md`. The code component is in parentheses.
 - **Top Bar** (`MobileTopBar`): logo, role title, profile avatar. Same in all roles.
 - **Bottom Bar** (`MobileBottomNav`): icon above label. The active item is brand green *and* has a second cue: a short bar on its top edge.
 - **Profile Menu** (`UserMenu`): dark panel under the avatar, `{spacing.row-min}` rows, Sign out in red at the end.
+- **Role Dots** (`RoleSwitcher`): three solid grey dots, one per role, close together (18px between centers). At the very bottom of the desktop sidebar, in the phone's Top Bar next to the avatar, and in the landing footer. 8px in `{colors.ink-decorative}`; the current role is 10px in `{colors.ink-secondary}`. No visible text. Tap area 44px high and 18px wide, 30px for the outer two: an exception to `{spacing.tap-target-min}`.
 - **Summary Card**: two equal figures with a thin divider. Each has a label, a white number, and a trend line. Trend is green when up and `{colors.ink-secondary}` when flat or down. About 105px high.
 - **Status Tile** (`StatusBadge` in `StatusBadgeGrid`): two per row. Centered number in the status color, with the label inside the tile below it. A small chevron next to the label marks a tile that opens something. No colored strip. This look is **mobile only**. Desktop keeps its original tile: the number in a box, the label under the box, no chevron.
 - **Card** (`DashboardCard`): title left, "View All" right, hairline, then rows.

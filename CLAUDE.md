@@ -17,7 +17,7 @@ npx tsc --noEmit   # typecheck (no npm script exists)
 Baseline: `tsc` and `lint` already report errors on `main` (3 and 16 as of 2026-12-27). Don't add new ones. Compare the counts before and after a change.
 
 ## Dashboards switch
-Dashboards, `/login` and `/register` exist only in `npm run dev` or when `VITE_SHOW_DASHBOARDS` is exactly `"true"` (the demo site). The flag is `SHOW_DASHBOARDS` in `src/constants/showDashboards.ts`. Dashboard routes live in `src/pages/dashboard/DashboardRoutes.tsx`, which `App.jsx` loads with a conditional `import()`. Never import dashboard pages or `src/data/` from public pages.
+Dashboards, `/login` and `/register` are in every build, including www.3d-fly.com. Only `VITE_HIDE_DASHBOARDS` set to exactly `"true"` leaves them out. They have no real sign-in, so they may hold mock data only. The ways in are quiet: three grey role dots without text (`src/components/ui/RoleSwitcher.tsx`) in the landing footer and in the dashboards. "Join Now" and "Try Now" always lead to `/join`, because `/register` saves nothing. The flag is `SHOW_DASHBOARDS` in `src/constants/showDashboards.ts`. Dashboard routes live in `src/pages/dashboard/DashboardRoutes.tsx`, which `App.jsx` loads with a conditional `import()`. Never import dashboard pages or `src/data/` from public pages.
 
 ## Folder map (src/)
 ```
