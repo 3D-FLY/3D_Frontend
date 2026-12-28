@@ -1,9 +1,11 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Turtle from "../ui/Turtle.jsx";
+import RoleSwitcher from "../ui/RoleSwitcher.js";
 import { footerSections } from "./footerConfig.js";
 import type { FooterItem } from "./footerConfig.js";
 import { FooterSocialIcons } from "./SocialIcons.js";
+import { SHOW_DASHBOARDS } from "../../constants/showDashboards.js";
 
 function SmartLink({
   item,
@@ -118,11 +120,12 @@ export default function Footer() {
         </div>
 
       {/* BOTTOM SECTION */}
-      <div className="relative z-20 w-full bg-dark border-t border-white/15 mt-8 py-2">
-        <div className="flex items-center justify-center gap-4">
+      <div className={`relative z-20 w-full bg-dark border-t border-white/15 mt-8 ${SHOW_DASHBOARDS ? "pt-2" : "py-2"}`}>
+        <div className="flex flex-col items-center justify-center">
           <span className="text-center text-white text-[10px] tracking-wide uppercase">
             © 2025 3D-FLY | ALL RIGHTS RESERVED
           </span>
+          {SHOW_DASHBOARDS && <RoleSwitcher />}
         </div>
       </div>
 
@@ -205,6 +208,8 @@ export default function Footer() {
             <span className="text-center text-white text-[12px] text-medium tracking-wide uppercase">
               © 2025 3D-FLY | ALL RIGHTS RESERVED
             </span>
+            {/* Negative margin: the tap area is taller than the row */}
+            {SHOW_DASHBOARDS && <RoleSwitcher className="-my-3.5" />}
           </div>
         </div>
 

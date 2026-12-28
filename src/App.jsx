@@ -25,10 +25,10 @@ import JoinPage from "./pages/JoinPage";
 import ScrollToTop from "./components/ui/ScrollToTop.tsx";
 import LoadingPage from "./pages/LoadingPage.tsx";
 import PartnerMapPage from "./pages/PartnerMapPage.jsx";
-import { JOIN_PATH, SHOW_DASHBOARDS } from "./constants/showDashboards.ts";
+import { SHOW_DASHBOARDS } from "./constants/showDashboards.ts";
 import { PartnerLocationsProvider } from "./features/network/PartnerLocationsContext.jsx";
 
-// The import() calls must stay inside the condition: this keeps the code out of the public build.
+// The import() calls must stay inside the condition: this keeps the code out of a build with VITE_HIDE_DASHBOARDS="true".
 const DashboardRoutes = SHOW_DASHBOARDS ? lazy(() => import("./pages/dashboard/DashboardRoutes.tsx")) : null;
 const LoginForm = SHOW_DASHBOARDS ? lazy(() => import("./features/auth/LoginForm.tsx")) : null;
 const RegistrationForm = SHOW_DASHBOARDS ? lazy(() => import("./features/auth/RegistrationForm.tsx")) : null;
@@ -84,7 +84,7 @@ function AppRoutes() {
           <Route path="/join-as-partner" element={<JoinAsPartnerPage />} />
           <Route
             path="/register"
-            element={RegistrationForm ? <Suspense fallback={null}><RegistrationForm /></Suspense> : <Navigate to={JOIN_PATH} replace />}
+            element={RegistrationForm ? <Suspense fallback={null}><RegistrationForm /></Suspense> : <Navigate to="/join" replace />}
           />
           <Route
             path="/login"

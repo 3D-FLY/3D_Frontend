@@ -152,8 +152,8 @@ declare module "*/admin/SuppliersPage.jsx" {
 }
 
 interface ImportMetaEnv {
-  /** Exactly "true" adds the dashboards, login and registration to a build (the demo site). `npm run dev` always has them. */
-  readonly VITE_SHOW_DASHBOARDS?: string;
+  /** Exactly "true" leaves the dashboards, login and registration out. Any other value, or none, keeps them. */
+  readonly VITE_HIDE_DASHBOARDS?: string;
   /** Google Apps Script web app URL for the Join form */
   readonly VITE_JOIN_SHEET_URL?: string;
   /** Google Apps Script web app URL for the supplier application form */
